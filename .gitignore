@@ -16,6 +16,7 @@ __pycache__/
 data/cache/
 data/sessions/
 data/briefforge.db
+data/checkpoints.db
 node_modules/
 .next/
 .DS_Store

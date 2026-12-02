@@ -27,6 +27,7 @@ import hashlib
 import json
 import logging
 import re
+import time
 from typing import Any, Callable, cast
 
 from pydantic import TypeAdapter, ValidationError
@@ -95,7 +96,8 @@ def _gemini_chat(model: str, messages: list[dict], temperature: float) -> str:
     if system:
         body["systemInstruction"] = {"parts": [{"text": system}]}
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    r = httpx.post(url, json=body, headers={"x-goog-api-key": config.GEMINI_API_KEY}, timeout=40)
+    r = httpx.post(url, json=body, headers={"x-goog-api-key": config.GEMINI_API_KEY},
+                   timeout=config.LLM_TIMEOUT_S)
     if r.status_code == 429 or r.status_code >= 500:
         raise _HTTPTransient(f"Gemini HTTP {r.status_code}")
     if r.status_code == 404:
@@ -114,34 +116,61 @@ def _gemini_chat(model: str, messages: list[dict], temperature: float) -> str:
 PROVIDERS: dict[str, ChatFn] = {"groq": _groq_chat, "gemini": _gemini_chat}
 
 
+_TIMEOUT_ERRORS = {"ReadTimeout", "APITimeoutError", "WriteTimeout", "PoolTimeout"}
+
+
 def _transient(exc: BaseException) -> bool:
+    """Quick failures worth one more try on the SAME model (overload, rate limit, dropped connection)."""
     name = type(exc).__name__
     return isinstance(exc, _HTTPTransient) or name in {
-        "APIConnectionError", "APITimeoutError", "RateLimitError", "InternalServerError",
-        "ConnectError", "ReadTimeout", "ConnectTimeout", "RemoteProtocolError"}
+        "APIConnectionError", "RateLimitError", "InternalServerError",
+        "ConnectError", "ConnectTimeout", "RemoteProtocolError"}
 
 
 class _Transient(Exception):
-    pass
+    """Retry this model once more, then fall back."""
+
+
+class _Slow(Exception):
+    """The model did not answer within LLM_TIMEOUT_S: do NOT retry it (that would double the wait);
+    go straight to the next fallback model."""
 
 
 last_model_used: str | None = None
+
+# Circuit breaker: model -> time.monotonic() until which it is skipped (tried last) after a failure.
+# During a demo this means only the FIRST call pays for a busy model; later calls go straight to
+# the model that is answering.
+COOLDOWN_S = 300.0
+_cooldown_until: dict[str, float] = {}
+
+
+def _order(chain: list[str]) -> list[str]:
+    """Healthy models first (in configured order), cooling-down ones last — never dropped entirely."""
+    now = time.monotonic()
+    healthy = [m for m in chain if _cooldown_until.get(m, 0.0) <= now]
+    cooling = [m for m in chain if _cooldown_until.get(m, 0.0) > now]
+    return healthy + cooling
 
 
 def _call(model: str, messages: list[dict], temperature: float) -> str:
     """One logical call. Each model gets a short retry; if it stays busy or is retired,
     the next model in config.MODEL_FALLBACKS is tried. Finally surfaces LLMUnavailable."""
     global last_model_used
-    chain = [model] + [m for m in config.MODEL_FALLBACKS if m != model]
-    errors = []
+    chain = _order([model] + [m for m in config.MODEL_FALLBACKS if m != model])
+    errors: list[str] = []
     for m in chain:
+        t0 = time.monotonic()
         try:
             out = _call_with_retry(m, messages, temperature)
             if m != model:
                 log.warning("model %s unavailable, answered by fallback %s", model, m)
+            _cooldown_until.pop(m, None)
             last_model_used = m
             return out
-        except (_Transient, _ModelGone) as exc:
+        except (_Transient, _Slow, _ModelGone) as exc:
+            _cooldown_until[m] = time.monotonic() + COOLDOWN_S
+            log.info("model %s failed after %.1fs: %s", m, time.monotonic() - t0, exc)
             errors.append(f"{m}: {exc}")
     raise LLMUnavailable("all models busy or unavailable — " + "; ".join(errors))
 
@@ -158,6 +187,8 @@ def _call_with_retry(model: str, messages: list[dict], temperature: float) -> st
     except (LLMUnavailable, LLMBadOutput):
         raise
     except Exception as exc:  # noqa: BLE001 — provider SDKs raise many types
+        if type(exc).__name__ in _TIMEOUT_ERRORS:
+            raise _Slow(f"no answer within {config.LLM_TIMEOUT_S:g}s") from exc
         if _transient(exc):
             raise _Transient(str(exc)) from exc
         raise LLMUnavailable(f"{type(exc).__name__}: {exc}") from exc

@@ -28,14 +28,14 @@ The core idea: **the LLM proposes, deterministic code verifies.** Locations and 
 
 | Requirement from the problem statement | How BriefForge handles it | Status |
 |---|---|---|
-| Read the email and extract every requested change | LLM parser produces atomic changes (C1…Cn); every quote is checked to be an exact substring of the email | Planned (M3) |
+| Read the email and extract every requested change | LLM parser produces atomic changes (C1…Cn); every quote is checked to be an exact substring of the email | Done (M3) |
 | Locate each affected element on the artwork | Deterministic PDF extraction plus exact/fuzzy search, all occurrences, with bounding boxes | Extraction done; locator planned (M4) |
-| Find changes the email did not mention | Ripple Engine: an editable YAML rule pack, plus LLM suggestions checked against the artwork | Rules written; engine planned (M5) |
+| Find changes the email did not mention | Ripple Engine: an editable YAML rule pack, plus LLM suggestions checked against the artwork | Done (M5) |
 | Detect conflicts and ask the user to resolve them | Compares email, artwork and content sheet; each conflict carries evidence and a default | Planned (M6) |
 | Ask follow-up questions for missing information | At most 6 questions, each with a reason and a default; skipping never blocks | Planned (M6) |
 | Brief as a table: Element, Current value, New value, Location, Reason, Source | Assembler plus verifier produce exactly these six columns | Planned (M7) |
 | List elements the designer must not change | Do-Not-Change list, grouped, with protected neighbours | Planned (M7) |
-| Accept, edit or reject each row before finalising | Review table with per-row controls and an audit log; Finalize is blocked while rows are pending | Planned (M9) |
+| Accept, edit or reject each row before finalising | Review table with per-row controls and an audit log; Finalize is blocked while rows are pending | Backend done (M6a); UI next (M9) |
 
 ### What the sample case shows
 
@@ -56,19 +56,19 @@ The sample email asks for 5 atomic changes: net weight, oil, honey, tagline and 
  Email ──┐                                       ┌── Questions / conflicts ◄─┐ (user answers)
          ▼                                       │                           │
  PDF ─► extract ─► parse_email ─► locate ─► ripple ─► reconcile ─► ask_user ─┘
-         (code)      (LLM 70B)   (code+8B)  (rules+LLM)   (code)
+         (code)      (LLM)   (code+LLM)  (rules+LLM)   (code)
  XLSX ─┘                                         │
                                                  ▼
                                    assemble ─► verify ─► review ◄─┐ (accept / edit / reject)
-                                    (code+8B)   (code)      │      │
+                                    (code+LLM)   (code)      │      │
                                                             └──────┘ ─► finalize ─► export
 ```
 
 | Stage | What it does | AI or code |
 |---|---|---|
 | **extract** | PyMuPDF reads every text block with its exact string, bounding box and font size. Fold lines and dieline labels identify panels (front, back, side, flaps). Printer marks are separated from artwork copy. Curved headlines are rebuilt. The barcode is detected from vector bars. | Code |
-| **parse_email** | Splits the email into numbered sentences S1…Sn and extracts atomic changes as JSON | LLM (Llama 3.3 70B), post-checked by code |
-| **locate** | Exact, then fuzzy, then LLM adjudication. Returns *every* occurrence; nothing found becomes a visible conflict | Code; LLM (8B) only for ties |
+| **parse_email** | Splits the email into numbered sentences S1…Sn and extracts atomic changes as JSON | LLM (Gemini Flash), post-checked by code |
+| **locate** | Exact, then fuzzy, then LLM adjudication. Returns *every* occurrence; nothing found becomes a visible conflict | Code; fast LLM only for ties |
 | **ripple** | Applies `ripple_rules.yaml` (weight, ingredient, copy, barcode rules), then asks the LLM for extra affected elements, which must cite real element IDs | Rules + LLM |
 | **reconcile** | Finds value mismatches, not-found items, sheet-vs-artwork differences and claim conflicts; writes questions with defaults | Code |
 | **ask_user / review** | LangGraph interrupts: the graph pauses, the UI collects answers or row decisions, the graph resumes | Human |
@@ -83,7 +83,7 @@ The sample email asks for 5 atomic changes: net weight, oil, honey, tagline and 
 | Agent orchestration | LangGraph (state machine with human-in-the-loop interrupts) |
 | PDF | PyMuPDF |
 | Matching | RapidFuzz |
-| LLM | Groq: Llama 3.3 70B (reasoning), Llama 3.1 8B (light tasks). Model IDs set in `.env` |
+| LLM | Google Gemini: `gemini-3.5-flash` (reasoning), `gemini-3.5-flash-lite` (light tasks), automatic fallback to other Flash models when one is overloaded. Groq (Llama) supported as a backup provider. All set in `.env` |
 | Validation | Pydantic v2 |
 | Persistence | SQLite (Postgres-ready via SQLAlchemy) |
 | Frontend | Next.js + React + Tailwind |
@@ -98,7 +98,7 @@ The sample email asks for 5 atomic changes: net weight, oil, honey, tagline and 
 - **Python 3.12.** PyMuPDF does not yet ship wheels for 3.14+; the Makefile creates a 3.12 virtualenv for you.
 - **[uv](https://docs.astral.sh/uv/)** (Python package manager): `curl -LsSf https://astral.sh/uv/install.sh | sh`
 - **Node.js 20+** and npm (for the frontend, from M9 onwards)
-- A **Groq API key** (free tier is enough): <https://console.groq.com/keys>
+- A **Gemini API key** (free, no card): <https://aistudio.google.com> → *Get API key* → *Create API key*. Each team member uses their own.
 
 ### Setup
 
@@ -110,9 +110,12 @@ make setup
 
 # 2. Configuration
 cp .env.example .env
-#    then edit .env and set GROQ_API_KEY=...
+#    then edit .env and set GEMINI_API_KEY=...
 
-# 3. Frontend dependencies (once the frontend exists, M9+)
+# 3. Check the key and models work (never prints the key)
+cd backend && ../.venv/bin/python -m app.llm.check && cd ..
+
+# 4. Frontend dependencies (once the frontend exists, M9+)
 cd frontend && npm install && cd ..
 ```
 
@@ -120,9 +123,13 @@ cd frontend && npm install && cd ..
 
 | Variable | Purpose | Default |
 |---|---|---|
-| `GROQ_API_KEY` | LLM provider key | (required for live runs) |
-| `REASONING_MODEL` | Model for email parsing and ripple suggestions | `llama-3.3-70b-versatile` |
-| `FAST_MODEL` | Model for adjudication and wording | `llama-3.1-8b-instant` |
+| `LLM_PROVIDER` | `gemini` or `groq` | `gemini` |
+| `GEMINI_API_KEY` | Gemini key (required for live runs) | — |
+| `GROQ_API_KEY` | Only if `LLM_PROVIDER=groq` | — |
+| `REASONING_MODEL` | Model for email parsing and ripple suggestions | `gemini-3.5-flash` |
+| `FAST_MODEL` | Model for adjudication and wording | `gemini-3.5-flash-lite` |
+| `MODEL_FALLBACKS` | Comma list tried when a model is overloaded (503) or retired (404) | `gemini-3-flash-preview,gemini-3.5-flash-lite,gemini-3.1-flash-lite` |
+| `LLM_TIMEOUT_S` | Seconds to wait for one model before moving to the next | `25` |
 | `DEMO_OFFLINE` | `1` replays cached LLM responses, so no network is needed | `0` |
 | `CONF_HIGH`, `CONF_LOW` | Confidence thresholds for row colouring | `0.85`, `0.6` |
 | `ALLOWED_ORIGIN` | CORS origin for the frontend | `http://localhost:3000` |
@@ -139,6 +146,7 @@ make backend    # FastAPI on http://localhost:8000  (health check: /health)
 make frontend   # Next.js on http://localhost:3000  (M9+)
 make dev        # both together
 make test       # backend test suite
+make typecheck  # pyright (same checker as VS Code Pylance); must report 0 errors
 ```
 
 To inspect what the extractor sees on any artwork:
@@ -173,7 +181,8 @@ for e in r['elements']:
 ├── README.md                 ← you are here
 ├── ROADMAP.md                ← scope decisions and findings from the sample files
 ├── ASSUMPTIONS.md            ← every assumption made where the brief was ambiguous
-├── Makefile                  ← setup / backend / frontend / dev / test
+├── Makefile                  ← setup / backend / frontend / dev / test / typecheck
+├── pyrightconfig.json        ← type-checker settings shared by VS Code and `make typecheck`
 ├── .env.example              ← configuration template (copy to .env)
 ├── data/
 │   └── samples/              ← artwork.pdf, content_sheet.xlsx, email.txt
@@ -183,20 +192,34 @@ for e in r['elements']:
 │   │   ├── main.py           ← FastAPI app, CORS, /health
 │   │   ├── config.py         ← env vars, thresholds, data paths
 │   │   ├── models.py         ← Pydantic models (elements, changes, conflicts, rows …)
+│   │   ├── graph.py          ← LangGraph agent: runs the stages, pauses for the user, session interface for routes
+│   │   ├── db.py             ← sessions + audit log + agent checkpoints (SQLite)
 │   │   ├── pipeline/
-│   │   │   └── extract.py    ← PDF → elements, panels, barcode, page renders
+│   │   │   ├── extract.py    ← PDF → elements, panels, barcode, page renders
+│   │   │   ├── email_parser.py ← (M3) email → sentences + atomic changes
+│   │   │   ├── locator.py    ← (M4) where each change sits on the artwork
+│   │   │   ├── ripple.py     ← (M5) implied changes from the rule pack + LLM
+│   │   │   ├── verify.py     ← (M5) deterministic row checks
+│   │   │   ├── sheet.py      ← (M6) content-sheet reader
+│   │   │   ├── conflicts.py  ← (M6) conflicts + follow-up questions
+│   │   │   └── assemble.py   ← (M7) six-column rows + Do-Not-Change list
 │   │   ├── knowledge/
 │   │   │   ├── units.py            ← all arithmetic: g↔oz, lb-oz, servings
 │   │   │   ├── ripple_rules.yaml   ← editable ripple-effect rule pack
 │   │   │   └── rules.py            ← rule pack loader
-│   │   ├── llm/              ← (M3) provider gateway, prompts, cache
+│   │   ├── llm/
+│   │   │   ├── gateway.py    ← the only way to call an LLM: Gemini/Groq, retries, fallback, cache
+│   │   │   ├── prompts.py    ← system prompts
+│   │   │   └── check.py      ← `python -m app.llm.check` live key test
 │   │   ├── routes/           ← (M8) API endpoints
 │   │   └── export/           ← (M10) PDF / XLSX / CSV / PNG
-│   └── tests/                ← pytest suite
+│   └── tests/                ← pytest suite; fixtures/sample_state.json = golden result for the sample
 └── frontend/                 ← (M9) Next.js app
 ```
 
-Generated at runtime and git-ignored: `.venv/`, `data/cache/` (extraction cache and page renders), `data/sessions/`, `data/briefforge.db`.
+Every source file starts with a header: **what it is for / where it sits in the workflow / what it shows on the frontend**. Files marked (M*) are stubs with agreed signatures, implemented in that milestone.
+
+Generated at runtime and git-ignored: `.venv/`, `data/cache/` (extraction cache and page renders), `data/sessions/`, `data/briefforge.db`, `data/checkpoints.db`. `data/llm_cache/` is committed so the demo can run offline.
 
 ---
 
@@ -212,12 +235,16 @@ Status: ✅ done · 🟡 in progress · ⬜ not started · ✂️ cut / stretch
 | # | Milestone | Acceptance test | Status |
 |---|---|---|---|
 | M0 | Scaffold: repo, env, `/health`, Makefile, sample files | `/health` returns `ok` | ✅ |
-| M1 | Extractor: elements, panels, barcode, page PNGs | Elements include `480g` and the full tagline; bboxes on page | ✅ (6 tests) |
-| M2 | `units.py` + ripple rule pack loader | 600 g → 21.16 oz / 1 lb 5.2 oz; servings maths; rules load | ✅ (14 tests) |
-| M3 | LLM gateway (Groq, cache, JSON repair) + email parser | Sample email → exactly C1–C5; every quote is a substring | ⬜ needs `GROQ_API_KEY` |
+| M1 | Extractor: elements, panels, barcode, page PNGs | Elements include `480g` and the full tagline; bboxes on page | ✅ |
+| M2 | `units.py` + ripple rule pack loader | 600 g → 21.16 oz / 1 lb 5.2 oz; servings maths; rules load | ✅ |
+| M2.5 | Shared contract: models, stubs, golden fixture, `docs/CONTRACTS.md` | Fixture matches models and the real artwork | ✅ |
+| M3a | LLM gateway: Gemini (+ Groq backup), retries, model fallback, JSON repair, offline cache, live check | Fake-model tests pass; live check answers on both models | ✅ |
+| M3b | Email parser: quote-aware sentence split, one LLM call, code post-checks (verbatim quotes, no invented numbers, merge/dedupe) | Sample email → exactly C1–C5; every quote is a substring | ✅ |
 | M4 | Locator: exact → fuzzy → adjudication, all occurrences | Each change → element IDs, or a visible `not_found` | ⬜ |
-| M5 | Ripple engine + LLM proposals + verifier | oz, servings, ingredient order, sugars question, no-added-sugar claim all appear | ⬜ |
-| M6 | Reconcile (email / artwork / sheet), questions, LangGraph interrupts | Email edited to "from 454 g" triggers a conflict; graph resumes after the answer | ⬜ |
+| M5a | Ripple engine: 15 rule handlers + AI proposals (closed-world ids, verbatim evidence, confidence ≤ 0.7) | oz, servings, ingredient order, every sugar value, no-added-sugar claim all appear | ✅ |
+| M5b | Verifier | A made-up current value is flagged; an unknown element ID is dropped | ⬜ |
+| M6a | LangGraph agent (two pauses, SQLite checkpoints, session interface) + database and audit log | Pauses for questions, resumes after answers and after a restart; finalize blocked while rows pending; every decision audit-logged | ✅ |
+| M6b | Content sheet, reconcile, questions | Email edited to "from 454 g" triggers a conflict | ⬜ |
 | M7 | Assemble six-column rows + Do-Not-Change list | Every row has a source and a verified current value | ⬜ |
 | M8 | FastAPI routes + SSE streaming | curl script runs the sample to finalize | ⬜ |
 
@@ -250,17 +277,23 @@ Status: ✅ done · 🟡 in progress · ⬜ not started · ✂️ cut / stretch
 | Date | Round | Change |
 |---|---|---|
 | 2026-12-02 | 1 | M0–M2 complete: extractor, units, rule pack, 20 tests passing |
+| 2026-12-02 | 1 | M2.5: shared contract (models, owner stubs, golden fixture, CONTRACTS.md) |
+| 2026-12-02 | 1 | M3a: LLM gateway on Gemini with model fallback and offline cache (switched from Groq: console login failed; Gemini free tier, no card) |
+| 2026-12-02 | 1 | Every file documented with the standard header; full type hints, pyright 0 errors, `make typecheck`; Makefile `.PHONY` fix; 39 tests passing |
+| 2026-12-02 | 1 | M3b: email parser — sample gives exactly C1–C5 live and offline (cached reply in `data/llm_cache/`). Gateway: 25 s timeout per model, busy models skipped for 5 min; blank numeric `.env` values fall back to defaults. 59 tests passing |
+| 2026-12-02 | 1 | M5a: ripple engine — on the sample: add US oz statement, servings 8 → about 7, date syrup position, all 3 sugar values, NO ADDED SUGAR badge (split across 2 elements), carton, allergen and vegan checks; AI proposals filtered by closed-world rules. Fixture: 10 implied / 15 rows, question ids = rule keys. 73 tests passing |
+| 2026-12-02 | 1 | M6a: LangGraph agent + db — full sample run: pause for 3 conflicts / 5 questions (defaults applied), resume after a simulated restart, 15 rows, finalize refused while pending, accept/edit/reject/manual rows, final v1, 19 audit entries. Unmerged stages use the fixture for the sample only. 81 tests passing |
 
 ---
 
 ## Contributing workflow
 
-1. Branch from `main`: `git checkout -b <your-name>/<milestone>`, e.g. `tanmay/m3-email-parser`.
-2. Run `make test` before every commit; all tests must pass.
+1. Work on your own branch from `master`: `git checkout -b <your-name> origin/master`; rebase on `origin/master` daily.
+2. Run `make test` and `make typecheck` before every push; both must be clean.
 3. **Update the roadmap table and changelog above** in the same commit as the work.
 4. Add any new assumption to `ASSUMPTIONS.md`.
 5. Never commit `.env`, API keys or `data/cache/`.
-6. Push your branch, open a PR into `main`, and merge after review.
+6. Push your branch, open a PR into `master`, and merge after review.
 
 Design rules every change must keep:
 
