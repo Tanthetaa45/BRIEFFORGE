@@ -1,16 +1,32 @@
-"""Builds tests/fixtures/sample_state.json — the hand-checked golden pipeline state for the Dancing Fish sample.
+"""
+WHAT THIS FILE IS FOR
+  Builds tests/fixtures/sample_state.json: the hand-checked "golden" pipeline result for the
+  Dancing Fish sample (5 sentences, 5 changes, 5 locators, 8 implied changes, 3 conflicts,
+  5 questions, 12 brief rows, 7 Do-Not-Change groups). It goes through the Pydantic models, so the
+  JSON always matches the contract. (JSON cannot hold comments, so this script documents it.)
 
-Why it exists: it is the contract between the three work tracks.
-  * the graph, reconcile and assemble can run on it before the parser / locator / ripple engine exist;
-  * the API routes, exports and frontend can render every screen from it before the graph exists;
-  * the parser, locator and ripple engine must make their real output match it (see tests/test_contract.py).
+  It lets the three of us work in parallel:
+    * the graph, reconcile and assemble run on it before the parser / locator / ripple engine exist;
+    * the API routes, exports and frontend render every screen from it before the graph exists;
+    * the parser, locator and ripple engine must make their real output match it.
 
-Regenerate after changing models.py or the extractor:
-    cd backend && ../.venv/bin/python -m tests.fixtures.build_sample_state
+WHERE IT SITS IN THE WORKFLOW
+  extract(sample PDF) + data/samples/email.txt -> build() -> sample_state.json
+      -> tests/test_contract.py checks it against models.py and the real artwork
+      -> graph.py / routes / frontend mock data use it as a stand-in
+  Element IDs are looked up by CONTENT (not hard-coded "E030"), so it survives ID renumbering.
+  Regenerate after changing models.py or the extractor:
+      cd backend && ../.venv/bin/python -m tests.fixtures.build_sample_state
+
+ON THE FRONTEND
+  Until the real API is live, this is exactly what every screen shows: the five change cards, the
+  three conflict cards, the five question cards, the twelve-row brief and the Do-Not-Change drawer.
 """
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
+from typing import Any
 from pathlib import Path
 
 from app.config import SAMPLES_DIR
@@ -20,12 +36,12 @@ from app.pipeline.extract import extract
 OUT = Path(__file__).with_name("sample_state.json")
 
 
-def build() -> dict:
+def build() -> dict[str, Any]:
     email = (SAMPLES_DIR / "email.txt").read_text()
     ex = extract(SAMPLES_DIR / "artwork.pdf")
     els = {e["id"]: e for e in ex["elements"]}
 
-    def find(pred) -> str:
+    def find(pred: Callable[[dict[str, Any]], bool]) -> str:
         return next(i for i, e in els.items() if e["kind"] != "dieline" and pred(e))
 
     # Resolve IDs by content, so the fixture survives ID renumbering.
@@ -222,7 +238,7 @@ def build() -> dict:
     ]
 
     used = {i for r in rows for i in r.element_ids}
-    def ids_where(pred):  # each element lands in exactly one group (first match wins)
+    def ids_where(pred: Callable[[dict[str, Any]], bool]) -> list[str]:  # each element lands in exactly one group (first match wins)
         got = [i for i, e in els.items() if i not in used and e["kind"] != "dieline" and pred(e)]
         used.update(got)
         return got

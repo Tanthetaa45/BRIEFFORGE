@@ -1,3 +1,26 @@
+# WHAT THIS FILE IS FOR
+#   Python dependencies of the backend. Installed by `make setup` into .venv (Python 3.12).
+#   Shared file: send additions to Tanmay so two branches never edit it at once.
+#
+# WHERE IT SITS IN THE WORKFLOW
+#   make setup -> uv pip install -r backend/requirements.txt
+#     fastapi / uvicorn / python-multipart  -> the HTTP API (main.py, routes/)
+#     langgraph / langgraph-checkpoint-sqlite -> the agent state machine (graph.py)
+#     pydantic                              -> all data models (models.py)
+#     pymupdf                               -> reading the artwork PDF (pipeline/extract.py)
+#     rapidfuzz                             -> fuzzy matching (pipeline/locator.py)
+#     openpyxl                              -> content sheet in, XLSX brief out
+#     reportlab                             -> PDF brief (export/)
+#     tenacity / httpx / groq               -> LLM calls with retries (llm/gateway.py)
+#     sqlalchemy                            -> sessions + audit log (db.py)
+#     pyyaml                                -> ripple rule pack (knowledge/rules.py)
+#     python-dotenv                         -> reads .env (config.py)
+#     pytest                                -> tests
+#     pyright                               -> type checking (`make typecheck`, same engine as VS Code Pylance)
+#
+# ON THE FRONTEND
+#   Nothing; the frontend has its own package.json.
+
 fastapi
 uvicorn[standard]
 langgraph
@@ -15,3 +38,4 @@ python-multipart
 python-dotenv
 pytest
 httpx
+pyright
