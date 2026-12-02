@@ -1,7 +1,20 @@
-"""FastAPI entrypoint. Owner: Tanmay.
+"""
+WHAT THIS FILE IS FOR
+  The FastAPI application object: CORS, the /health check, and the registration of every router.
+  All routers are registered here once, up front, so no teammate ever needs to edit this file —
+  new endpoints go inside their own router module (routes/*.py).
 
-All routers are registered here once, up front, so no track needs to edit this file:
-add endpoints inside your own router module instead.
+WHERE IT SITS IN THE WORKFLOW
+  `make backend` -> uvicorn app.main:app --port 8000 -> this file builds `app`
+      -> routes/sessions.py  (create session, sample, analyze over SSE, elements, page PNGs)   [Somya]
+      -> routes/review.py    (answers, row accept/edit/reject, finalize)                       [Somya]
+      -> routes/export.py    (PDF / XLSX / CSV / annotated PNG downloads)                      [Somya]
+  Those routes call graph.py (Tanmay), which calls the pipeline stages.
+  Owner: Tanmay.
+
+ON THE FRONTEND
+  Every API call from the Next.js app lands here first. If CORS is wrong, the browser console shows
+  "blocked by CORS policy" and nothing loads. /health lets the UI show "Backend: connected".
 """
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,6 +23,7 @@ from .config import ALLOWED_ORIGIN
 from .routes import export, review, sessions
 
 app = FastAPI(title="BriefForge", version="0.1.0")
+# Only the frontend's origin may call the API from a browser (curl/tests are unaffected by CORS).
 app.add_middleware(CORSMiddleware, allow_origins=[ALLOWED_ORIGIN], allow_methods=["*"], allow_headers=["*"])
 
 app.include_router(sessions.router)   # Somya
@@ -18,5 +32,6 @@ app.include_router(export.router)     # Somya
 
 
 @app.get("/health")
-def health():
+def health() -> dict[str, str]:
+    # Liveness probe: no dependencies touched, so it answers even if the LLM or DB is down.
     return {"status": "ok"}

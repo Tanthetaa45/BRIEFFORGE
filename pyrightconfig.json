@@ -1,0 +1,17 @@
+// WHAT THIS FILE IS FOR
+//   Type-checker settings shared by `make typecheck` and VS Code Pylance, so the terminal and the
+//   editor flag exactly the same problems. Uses the project .venv and treats backend/ as the import root.
+// WHERE IT SITS IN THE WORKFLOW
+//   make typecheck -> pyright reads this; VS Code reads it automatically when the folder is opened.
+// ON THE FRONTEND
+//   Nothing; frontend/ has its own TypeScript checking.
+{
+  "venvPath": ".",
+  "venv": ".venv",
+  "pythonVersion": "3.12",
+  "include": ["backend"],
+  "exclude": ["**/__pycache__", ".venv", "frontend", "data"],
+  "executionEnvironments": [{ "root": "backend", "extraPaths": ["backend"] }],
+  "typeCheckingMode": "standard",
+  "reportMissingModuleSource": "warning"
+}

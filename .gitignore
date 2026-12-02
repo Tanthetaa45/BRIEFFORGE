@@ -1,3 +1,13 @@
+# WHAT THIS FILE IS FOR
+#   Files git must never track: secrets (.env), local environments, caches and generated data.
+#
+# WHERE IT SITS IN THE WORKFLOW
+#   Applies to every git add / commit on every branch. data/llm_cache/ is NOT ignored on purpose:
+#   committed LLM replies let the demo run offline (DEMO_OFFLINE=1).
+#
+# ON THE FRONTEND
+#   Nothing; node_modules/ and .next/ are the frontend's build output.
+
 .venv/
 __pycache__/
 *.pyc

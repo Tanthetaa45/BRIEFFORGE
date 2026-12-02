@@ -1,8 +1,29 @@
-# BriefForge Ripple Rule Pack — editable without code changes.
-# Each rule: when a requested change matches `trigger`, look on the artwork for `targets`
-# (generic regexes over the normalised element text — never artwork-specific strings)
-# and emit an implied row using `handler` (implemented in pipeline/ripple.py).
-# All numbers are computed by knowledge/units.py; the LLM never does arithmetic.
+# WHAT THIS FILE IS FOR
+#   The Ripple Rule Pack: packaging knowledge written as data. Each rule says "when the email changes
+#   X, these other things on the pack must also change (or be checked)". Editable without touching
+#   code — a packaging expert can add a rule here. This is how BriefForge finds the changes the email
+#   never mentions (ounces, servings, ingredient order, sugar claims, barcode quiet zone...).
+#
+# WHERE IT SITS IN THE WORKFLOW
+#   knowledge/rules.py loads + validates this file
+#     -> pipeline/ripple.py: for each requested change (C1..), rules whose `trigger` matches fire
+#        -> `targets` regexes are searched in every artwork element's normalised text
+#        -> the rule's `handler` (a Python function in ripple.py) builds an ImpliedChange
+#        -> numbers come from knowledge/units.py, never from the LLM
+#     -> `question` ids (Q-SERVING...) tell pipeline/conflicts.py which follow-up question to ask
+#
+# ON THE FRONTEND
+#   Every blue "Implied (rule)" row in the review table comes from one of these rules. Its Source
+#   column shows the rule id ("Rule R-WEIGHT-02") and its Reason column shows `reason` below.
+#
+# Fields per rule:
+#   id          stable id cited in the brief (never renumber)
+#   trigger     theme (weight|recipe|copy|barcode), optional action, ingredient_class, direction
+#   targets     generic regexes over normalised element text — never artwork-specific strings
+#   handler     name of the Python function in ripple.py that builds the row
+#   confidence  0..1; rows below CONF_LOW are never pre-accepted
+#   question    follow-up question this rule may need (answered in the Check step)
+#   reason      the plain sentence shown to the designer
 
 version: 1
 rules:
