@@ -6,6 +6,8 @@
 #     make dev       run both together
 #     make test      run the whole backend test suite
 #     make typecheck run pyright (the checker behind VS Code red underlines); must report 0 errors
+#     make demo      run the sample end to end in the terminal and print the brief
+#     make demo-offline  same, from cached LLM replies only (no network, no API key)
 #
 # WHERE IT SITS IN THE WORKFLOW
 #   Entry point for every developer action; backend/requirements.txt feeds `setup`,
@@ -18,7 +20,7 @@ PY=.venv/bin/python
 
 # These are commands, not files. Without .PHONY, `make backend` does nothing because a folder
 # called backend/ already exists, so make thinks the target is "up to date".
-.PHONY: setup backend frontend dev test typecheck
+.PHONY: setup backend frontend dev test typecheck demo demo-offline
 
 setup:
 	uv venv --python 3.12 .venv && uv pip install --python $(PY) -r backend/requirements.txt
@@ -37,3 +39,9 @@ test:
 
 typecheck:
 	$(PY) -m pyright
+
+demo:
+	cd backend && ../$(PY) -m app.demo --finalize
+
+demo-offline:
+	cd backend && DEMO_OFFLINE=1 ../$(PY) -m app.demo --finalize
