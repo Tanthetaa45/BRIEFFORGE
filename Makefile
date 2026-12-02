@@ -8,6 +8,8 @@
 #     make typecheck run pyright (the checker behind VS Code red underlines); must report 0 errors
 #     make demo      run the sample end to end in the terminal and print the brief
 #     make demo-offline  same, from cached LLM replies only (no network, no API key)
+#     make db-migrate / db-revision m="msg"   apply migrations / create a new one (autogenerate)
+#     make db-reset  delete the local SQLite data (data/briefforge.db + data/checkpoints.db)
 #
 # WHERE IT SITS IN THE WORKFLOW
 #   Entry point for every developer action; backend/requirements.txt feeds `setup`,
@@ -20,7 +22,7 @@ PY=.venv/bin/python
 
 # These are commands, not files. Without .PHONY, `make backend` does nothing because a folder
 # called backend/ already exists, so make thinks the target is "up to date".
-.PHONY: setup backend frontend dev test typecheck demo demo-offline
+.PHONY: setup backend frontend dev test typecheck demo demo-offline db-migrate db-revision db-reset
 
 setup:
 	uv venv --python 3.12 .venv && uv pip install --python $(PY) -r backend/requirements.txt
@@ -45,3 +47,15 @@ demo:
 
 demo-offline:
 	cd backend && DEMO_OFFLINE=1 ../$(PY) -m app.demo --finalize
+
+ALEMBIC=cd backend && ../$(PY) -m alembic -c alembic.ini
+
+db-migrate:
+	$(ALEMBIC) upgrade head
+
+db-revision:
+	$(ALEMBIC) revision --autogenerate -m "$(m)"
+
+db-reset:
+	rm -f data/briefforge.db data/checkpoints.db
+	$(ALEMBIC) upgrade head

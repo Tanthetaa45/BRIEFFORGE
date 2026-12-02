@@ -26,23 +26,18 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from sqlalchemy import create_engine
+from sqlalchemy import Engine
 
-from app import config, db, graph
+from app import config, graph
 
 
 @pytest.fixture(autouse=True)
-def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Fresh databases, empty LLM cache, offline mode, new compiled graph — per test."""
-    monkeypatch.setattr(db, "engine", create_engine(f"sqlite:///{tmp_path / 'bf.db'}",
-                                                    connect_args={"check_same_thread": False}))
-    monkeypatch.setattr(config, "CHECKPOINT_DB", str(tmp_path / "ckpt.db"))
+def isolated(isolated_db: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Clean SQLite database, empty LLM cache, offline mode."""
     monkeypatch.setattr(config, "LLM_CACHE_DIR", tmp_path / "llm")
     (tmp_path / "llm").mkdir()
     monkeypatch.setattr(config, "DEMO_OFFLINE", True)
-    graph.reset_app()
     yield
-    graph.reset_app()
 
 
 def events(sid: str) -> list[dict[str, Any]]:

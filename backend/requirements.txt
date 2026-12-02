@@ -12,7 +12,8 @@
 #     openpyxl                              -> content sheet in, XLSX brief out
 #     reportlab                             -> PDF brief (export/)
 #     tenacity / httpx / groq               -> LLM calls with retries (llm/gateway.py)
-#     sqlalchemy                            -> sessions + audit log (db.py)
+#     sqlalchemy                            -> sessions + audit log on SQLite (db.py)
+#     alembic                               -> database migrations (backend/migrations)
 #     pyyaml                                -> ripple rule pack (knowledge/rules.py)
 #     python-dotenv                         -> reads .env (config.py)
 #     pytest                                -> tests
@@ -33,6 +34,7 @@ reportlab
 tenacity
 groq
 sqlalchemy
+alembic
 pyyaml
 python-multipart
 python-dotenv
