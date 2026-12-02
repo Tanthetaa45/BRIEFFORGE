@@ -3,7 +3,7 @@ WHAT THIS FILE IS FOR
   Reads the optional content-sheet XLSX (the brand's master copy) into a fixed set of fields
   (net weight, ingredients, allergens, servings, serving size, UPC, marketing copy, claims,
   nutrition values), each with its cell reference such as "Content Sheet - US!B26".
-  STUB: signature only; implementation is Shivang's task 3.
+  STUB: signature only; implementation is Shivang's.
 
 WHERE IT SITS IN THE WORKFLOW
   graph node `extract` (alongside the PDF) -> read_sheet() -> state.sheet

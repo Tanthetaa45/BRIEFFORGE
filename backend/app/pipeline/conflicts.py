@@ -5,7 +5,7 @@ WHAT THIS FILE IS FOR
   instructions, text fidelity, claim conflict) and at most 6 Questions for information nobody gave
   us. Every conflict carries evidence and a default option; every question has a default and a
   one-line reason. Re-run after the user answers, until nothing blocking remains.
-  STUB: signatures only; implementation is Shivang's task 4.
+  STUB: signatures only; implementation is Shivang's.
 
 WHERE IT SITS IN THE WORKFLOW
   graph node `reconcile`: changes, locators, implied, elements, sheet, answers

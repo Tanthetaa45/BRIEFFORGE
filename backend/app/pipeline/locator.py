@@ -6,7 +6,7 @@ WHAT THIS FILE IS FOR
   candidate list (closed-world rule). For inline edits (oil / honey inside the ingredient block)
   it returns the exact phrase as matched_text. Nothing found -> Locator(not_found=True), which
   becomes a visible conflict, never a silent skip.
-  STUB: signature only; implementation is Shivang's task 1.
+  STUB: signature only; implementation is Shivang's.
 
 WHERE IT SITS IN THE WORKFLOW
   graph node `locate`: changes (email_parser) + elements (extract) -> locate() -> state.locators
