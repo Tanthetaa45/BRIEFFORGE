@@ -223,12 +223,13 @@ _NUTRITION_WORDS = re.compile(
 
 
 def _match_weight_statement_fallback(change: EmailChange, text_elements: list[ArtworkElement]) -> Locator | None:
-    """The email's old weight is not printed anywhere (e.g. email says "from 454 g", pack says "480g").
-    Point at the pack's actual net-weight statement instead of reporting not_found, so reconcile can raise
-    a `value_mismatch` ("email says 454 g, artwork shows 480g") — spec acceptance test M6.
-    Only weights within 0.5x-2x of the email's value count, so nutrition figures such as "per 100g" or
-    "15g" are never mistaken for the net weight. Low confidence: the user must confirm via the conflict."""
-    needle_ws = units.parse_weights(change.old_value or "")
+    """The email's old weight is not printed anywhere (e.g. email says "from 454 g", pack says "480g"), or
+    the email gives no old weight at all ("the pack goes down to 400 g"). Point at the pack's actual
+    net-weight statement instead of reporting not_found, so reconcile can raise a `value_mismatch`
+    ("email says 454 g, artwork shows 480g") — spec acceptance test M6 — and the weight rules anchor to it.
+    Only weights within 0.5x-2x of the email's value (old, else new) count, so nutrition figures such as
+    "per 100g" or "15g" are never mistaken for the net weight. Low confidence: the user confirms it."""
+    needle_ws = units.parse_weights(change.old_value or "") or units.parse_weights(change.new_value or "")
     if not needle_ws:
         return None
     target_g = needle_ws[0].grams
@@ -424,15 +425,15 @@ def _locate_one(change: EmailChange, elements: list[ArtworkElement]) -> Locator:
                 multiple_occurrences=False,
             )
 
-        # Rung 3 (weight only): the stated old weight is not on the pack -> use the pack's net-weight
-        # statement so reconcile reports value_mismatch instead of not_found.
-        if is_weight:
-            wfallback = _match_weight_statement_fallback(change, text_elements)
-            if wfallback is not None:
-                return wfallback
+    # Rung 3 (weight only): the stated old weight is not on the pack, or no old weight was given ->
+    # use the pack's net-weight statement (value_mismatch instead of not_found; weight rules anchor to it).
+    if is_weight:
+        wfallback = _match_weight_statement_fallback(change, text_elements)
+        if wfallback is not None:
+            return wfallback
 
     # Rung 2b / 4: old_value is None (e.g. "oil is now sunflower oil only") -> keyword + fuzzy + adjudicator.
-    else:
+    if not change.old_value:
         kw_hits = _locate_without_old(change, text_elements)
         if kw_hits:
             candidates = [el for el, _, _ in kw_hits]

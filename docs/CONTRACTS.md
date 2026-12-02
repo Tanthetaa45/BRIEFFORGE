@@ -27,7 +27,7 @@ Each stage is a plain function. The LangGraph nodes (Tanmay's `graph.py`) only c
 | ripple | `ripple(changes, locators, elements, answers=None, use_llm=True) -> list[ImpliedChange]` | Tanmay |
 | sheet | `read_sheet(path) -> dict[field, {"value", "cell"}]` | Shivang |
 | reconcile | `reconcile(changes, locators, implied, elements, sheet, answers) -> (list[Conflict], list[Question])` | Shivang |
-| assemble | `assemble(changes, locators, implied, conflicts, answers, elements) -> (list[BriefRow], list[DoNotChange])` | Tanmay |
+| assemble | `assemble(changes, locators, implied, conflicts, answers, elements, question_defaults=None) -> (list[BriefRow], list[DoNotChange])` — `question_defaults` (question id → default) sets the `default_applied` flag | Tanmay |
 | verify | `verify(rows, elements) -> list[BriefRow]` | Tanmay |
 | export | `brief_pdf / brief_xlsx / brief_csv / annotate (state, …) -> Path` | Anirban |
 

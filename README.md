@@ -422,7 +422,7 @@ Write a function `(model, messages, temperature) -> str` in `backend/app/llm/gat
 | `offline mode: no cached response` | `DEMO_OFFLINE=1` with an input that was never run online. Run it once with `DEMO_OFFLINE=0`. |
 | `table sessions already exists` / `no such column` on start-up | Database files created before migrations existed. Run `make db-reset` (local data only). |
 | Red underlines in VS Code | Select the interpreter `./.venv/bin/python` (*Python: Select Interpreter*) and reload the window. `make typecheck` should report 0 errors. |
-| Demo prints "demo data used for unmerged stages" | Some pipeline stages are still being implemented; for the bundled sample they are served from the golden fixture. See below. |
+| Demo prints "demo data used for unmerged stages: parse_email" | The LLM was unavailable (no key, offline cache miss or every model busy). For the bundled sample only, the parse is taken from the golden fixture so the demo still completes; other artwork reports the step as unavailable. |
 
 ---
 
@@ -437,7 +437,7 @@ Write a function `(model, messages, temperature) -> str` in `backend/app/llm/gat
 | LangGraph agent, sessions, audit log | ✅ Implemented |
 | SQLite persistence with Alembic migrations | ✅ Implemented |
 | Locator, content-sheet reader, reconcile (conflicts + questions) | ✅ Implemented |
-| Assemble, verifier | 🚧 In progress — the agent uses the golden fixture for assemble on the bundled sample only; other artwork reports "not available yet" |
+| Brief assembly (six columns, answers applied, Do-Not-Change groups) and verifier | ✅ Implemented — the whole pipeline runs for real on any artwork + email |
 | HTTP routes + SSE, exports, frontend | 🚧 In progress |
 
 ---
