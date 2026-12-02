@@ -86,8 +86,8 @@ function SessionAnalysisContent() {
       <div className="space-y-6">
         {loading ? (
           <Card>
-            <div className="flex items-center gap-3 p-6 text-sm text-slate-600">
-              <Loader2 className="h-4 w-4 animate-spin text-[#1d4ed8]" />
+            <div className="flex items-center gap-3 p-6 text-sm text-ink-secondary">
+              <Loader2 className="h-4 w-4 animate-spin text-accent-text" />
               <span>Loading session state from backend…</span>
             </div>
           </Card>
@@ -127,27 +127,27 @@ function SessionAnalysisContent() {
                 }
               />
               <dl className="grid grid-cols-1 gap-4 p-6 text-sm sm:grid-cols-3">
-                <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-3.5">
-                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="rounded-lg border border-line-muted bg-surface-secondary p-3.5">
+                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
                     Session ID
                   </dt>
-                  <dd className="mt-1 font-mono text-sm font-medium text-slate-900">
+                  <dd className="mt-1 font-mono text-sm font-medium text-ink">
                     {state.session_id}
                   </dd>
                 </div>
-                <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-3.5">
-                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="rounded-lg border border-line-muted bg-surface-secondary p-3.5">
+                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
                     Workflow Status
                   </dt>
-                  <dd className="mt-1 font-mono text-sm font-medium text-slate-900">
+                  <dd className="mt-1 font-mono text-sm font-medium text-ink">
                     {state.status}
                   </dd>
                 </div>
-                <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-3.5">
-                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="rounded-lg border border-line-muted bg-surface-secondary p-3.5">
+                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
                     Source Artwork
                   </dt>
-                  <dd className="mt-1 truncate text-sm font-medium text-slate-900">
+                  <dd className="mt-1 truncate text-sm font-medium text-ink">
                     {matchedMeta
                       ? matchedMeta.artworkName
                       : state.is_sample
@@ -159,8 +159,9 @@ function SessionAnalysisContent() {
             </Card>
 
             <Alert tone="info" title="Next phase: Live SSE Analysis & Artwork Viewer">
-              Phase 2 will connect this workspace to <span className="font-mono">GET /sessions/{state.session_id}/analyze</span>,
-              the interactive PDF page viewer, and the Conflicts &amp; Questions tabs.
+              Phase 2 will connect this workspace to{" "}
+              <span className="font-mono">GET /sessions/{state.session_id}/analyze</span>, the
+              interactive PDF page viewer, and the Conflicts &amp; Questions tabs.
             </Alert>
           </>
         ) : null}
@@ -173,7 +174,7 @@ export default function SessionAnalysisPlaceholderPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#f7f8fa] text-sm text-slate-600">
+        <div className="flex min-h-screen items-center justify-center bg-app text-sm text-ink-secondary">
           Loading session workspace…
         </div>
       }

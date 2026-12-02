@@ -35,19 +35,19 @@ export function WorkflowStepper({ activeStep }: WorkflowStepperProps) {
               aria-current={isCurrent ? "step" : undefined}
               className={`flex items-center gap-3 rounded-lg border px-3.5 py-2.5 transition-colors ${
                 isCurrent
-                  ? "border-[#1d4ed8]/30 bg-blue-50/70"
+                  ? "border-accent-border bg-accent-soft"
                   : isCompleted
-                    ? "border-slate-200 bg-white"
-                    : "border-slate-200/70 bg-slate-50/70"
+                    ? "border-line bg-surface"
+                    : "border-line bg-surface-secondary"
               }`}
             >
               <span
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
                   isCurrent
-                    ? "bg-[#1d4ed8] text-white"
+                    ? "bg-accent text-accent-fg"
                     : isCompleted
-                      ? "bg-emerald-600 text-white"
-                      : "border border-slate-300 bg-white text-slate-500"
+                      ? "bg-success-solid text-white"
+                      : "border border-line-strong bg-surface text-ink-muted"
                 }`}
               >
                 {isCompleted ? <Check className="h-3.5 w-3.5" /> : step.number}
@@ -55,12 +55,12 @@ export function WorkflowStepper({ activeStep }: WorkflowStepperProps) {
               <div className="min-w-0">
                 <p
                   className={`truncate text-xs font-semibold ${
-                    isCurrent ? "text-[#1d4ed8]" : isCompleted ? "text-slate-900" : "text-slate-500"
+                    isCurrent ? "text-accent-text" : isCompleted ? "text-ink" : "text-ink-muted"
                   }`}
                 >
                   {step.label}
                 </p>
-                <p className="truncate text-[11px] text-slate-500">{step.caption}</p>
+                <p className="truncate text-[11px] text-ink-muted">{step.caption}</p>
               </div>
             </li>
           );

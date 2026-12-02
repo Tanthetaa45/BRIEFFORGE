@@ -105,17 +105,17 @@ export function FileDropzone({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor={inputId} className="text-xs font-semibold text-slate-800">
+        <label htmlFor={inputId} className="text-xs font-semibold text-ink">
           {label}
           {required ? (
-            <span className="ml-1 text-red-600" aria-hidden="true">
+            <span className="ml-1 text-error-icon" aria-hidden="true">
               *
             </span>
           ) : (
-            <span className="ml-1.5 font-normal text-slate-400">(Optional)</span>
+            <span className="ml-1.5 font-normal text-ink-subtle">(Optional)</span>
           )}
         </label>
-        <span className="font-mono text-[11px] uppercase text-slate-400">
+        <span className="font-mono text-[11px] uppercase text-ink-subtle">
           {allowedExtensions.join(" / ")}
         </span>
       </div>
@@ -131,14 +131,14 @@ export function FileDropzone({
       />
 
       {file ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface-secondary px-4 py-3">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-[#1d4ed8]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-accent-text">
               <FileIcon className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-slate-900">{file.name}</p>
-              <p className="font-mono text-[11px] text-slate-500">{formatBytes(file.size)}</p>
+              <p className="truncate text-sm font-medium text-ink">{file.name}</p>
+              <p className="font-mono text-[11px] text-ink-muted">{formatBytes(file.size)}</p>
             </div>
           </div>
 
@@ -147,7 +147,7 @@ export function FileDropzone({
               type="button"
               disabled={disabled}
               onClick={openPicker}
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:bg-surface-hover hover:text-ink disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Replace
@@ -157,7 +157,7 @@ export function FileDropzone({
               disabled={disabled}
               onClick={() => validateAndApply(null)}
               aria-label={`Remove ${label}`}
-              className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-red-700 hover:border-red-200 hover:bg-red-50 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-error-text hover:border-error-border hover:bg-error-bg disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Remove
@@ -178,26 +178,27 @@ export function FileDropzone({
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
-          className={`flex flex-col items-center justify-center rounded-lg border border-dashed px-4 py-6 text-center transition-colors ${
+          className={`flex flex-col items-center justify-center rounded-lg border border-dashed px-4 py-6 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus ${
             disabled
-              ? "cursor-not-allowed border-slate-200 bg-slate-50 opacity-60"
+              ? "cursor-not-allowed border-line bg-surface-disabled opacity-60"
               : dragging
-                ? "cursor-pointer border-[#1d4ed8] bg-blue-50/70"
-                : "cursor-pointer border-slate-300 bg-slate-50/40 hover:border-slate-400 hover:bg-slate-50"
+                ? "cursor-pointer border-accent bg-accent-soft"
+                : "cursor-pointer border-line-strong bg-surface-secondary hover:border-ink-muted hover:bg-surface-hover"
           }`}
         >
-          <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600">
+          <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink-secondary">
             <UploadCloud className="h-4 w-4" />
           </span>
-          <p className="text-sm font-medium text-slate-800">
-            Drop file here, or <span className="text-[#1d4ed8] underline underline-offset-2">browse</span>
+          <p className="text-sm font-medium text-ink">
+            Drop file here, or{" "}
+            <span className="text-accent-text underline underline-offset-2">browse</span>
           </p>
-          <p className="mt-1 text-xs text-slate-500">{helperText}</p>
+          <p className="mt-1 text-xs text-ink-muted">{helperText}</p>
         </div>
       )}
 
       {localError ? (
-        <p role="alert" className="text-xs font-medium text-red-700">
+        <p role="alert" className="text-xs font-medium text-error-text">
           {localError}
         </p>
       ) : null}

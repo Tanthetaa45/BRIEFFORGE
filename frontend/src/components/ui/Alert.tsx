@@ -12,20 +12,20 @@ interface AlertProps {
 
 const STYLES: Record<AlertTone, { box: string; icon: ReactNode }> = {
   error: {
-    box: "border-red-200 bg-red-50/90 text-red-900",
-    icon: <AlertCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />,
+    box: "border-error-border bg-error-bg text-error-text",
+    icon: <AlertCircle className="h-4 w-4 text-error-icon shrink-0 mt-0.5" />,
   },
   warning: {
-    box: "border-amber-200 bg-amber-50/90 text-amber-900",
-    icon: <TriangleAlert className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />,
+    box: "border-warning-border bg-warning-bg text-warning-text",
+    icon: <TriangleAlert className="h-4 w-4 text-warning-icon shrink-0 mt-0.5" />,
   },
   info: {
-    box: "border-blue-200 bg-blue-50/80 text-slate-800",
-    icon: <Info className="h-4 w-4 text-[#1d4ed8] shrink-0 mt-0.5" />,
+    box: "border-info-border bg-info-bg text-info-text",
+    icon: <Info className="h-4 w-4 text-info-icon shrink-0 mt-0.5" />,
   },
   success: {
-    box: "border-emerald-200 bg-emerald-50/90 text-emerald-900",
-    icon: <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />,
+    box: "border-success-border bg-success-bg text-success-text",
+    icon: <CheckCircle2 className="h-4 w-4 text-success-icon shrink-0 mt-0.5" />,
   },
 };
 

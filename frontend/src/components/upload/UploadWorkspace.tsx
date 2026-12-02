@@ -207,22 +207,22 @@ export function UploadWorkspace() {
                   setApiError(null);
                 }}
                 placeholder={EMAIL_PLACEHOLDER}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-[#1d4ed8] focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]/20 disabled:bg-slate-50 disabled:text-slate-500"
+                className="w-full rounded-lg border border-line-strong bg-surface-input px-3.5 py-3 text-sm leading-relaxed text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-ring-focus disabled:bg-surface-disabled disabled:text-ink-muted"
               />
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
                 <span>Every requested quote is traced verbatim back to this text.</span>
                 <span className="font-mono text-[11px]">{trimmedEmail.length} chars</span>
               </div>
               {emailFileError ? (
-                <p role="alert" className="text-xs font-medium text-red-700">
+                <p role="alert" className="text-xs font-medium text-error-text">
                   {emailFileError}
                 </p>
               ) : null}
             </div>
           </Card>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-6 py-4">
-            <div className="text-xs text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-6 py-4">
+            <div className="text-xs text-ink-muted">
               {!artworkFile && !trimmedEmail
                 ? "Add an artwork PDF and change-request email to continue."
                 : !artworkFile
@@ -256,17 +256,17 @@ export function UploadWorkspace() {
           <div className="space-y-4 p-6">
             <dl className="space-y-2.5 text-xs">
               <div className="flex items-start gap-2.5">
-                <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+                <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-subtle" />
                 <div>
-                  <dt className="font-medium text-slate-800">Artwork PDF</dt>
-                  <dd className="text-slate-500">Dancing Fish Berry Crunch 480 g flat dieline</dd>
+                  <dt className="font-medium text-ink">Artwork PDF</dt>
+                  <dd className="text-ink-muted">Dancing Fish Berry Crunch 480 g flat dieline</dd>
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
-                <PackageCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+                <PackageCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-subtle" />
                 <div>
-                  <dt className="font-medium text-slate-800">Included Inputs</dt>
-                  <dd className="text-slate-500">
+                  <dt className="font-medium text-ink">Included Inputs</dt>
+                  <dd className="text-ink-muted">
                     5-change product email + US content sheet (with real sheet-vs-artwork conflicts)
                   </dd>
                 </div>
@@ -289,23 +289,23 @@ export function UploadWorkspace() {
 
         <Card>
           <CardHeader title="What Happens Next" />
-          <ol className="space-y-3 p-6 text-xs leading-relaxed text-slate-600">
+          <ol className="space-y-3 p-6 text-xs leading-relaxed text-ink-secondary">
             <li className="flex gap-2.5">
-              <span className="font-mono font-semibold text-slate-900">01</span>
+              <span className="font-mono font-semibold text-ink">01</span>
               <span>
                 PyMuPDF extracts every live text block, panel boundary, and vector barcode with
                 exact PDF coordinates.
               </span>
             </li>
             <li className="flex gap-2.5">
-              <span className="font-mono font-semibold text-slate-900">02</span>
+              <span className="font-mono font-semibold text-ink">02</span>
               <span>
                 The agent locates requested changes, computes knock-on ripple effects, and flags
                 conflicts or missing lab values.
               </span>
             </li>
             <li className="flex gap-2.5">
-              <span className="font-mono font-semibold text-slate-900">03</span>
+              <span className="font-mono font-semibold text-ink">03</span>
               <span>
                 You review and approve every brief row before exporting designer-ready PDF, XLSX,
                 CSV, and annotated PNG files.

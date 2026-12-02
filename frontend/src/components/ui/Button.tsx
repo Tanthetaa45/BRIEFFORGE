@@ -13,13 +13,13 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#1d4ed8] text-white border border-[#1d4ed8] hover:bg-[#1e40af] focus-visible:ring-[#1d4ed8]/30 disabled:bg-slate-200 disabled:border-slate-200 disabled:text-slate-500",
+    "bg-accent text-accent-fg border border-accent hover:bg-accent-hover hover:border-accent-hover focus-visible:ring-ring-focus disabled:bg-surface-disabled disabled:border-line disabled:text-ink-subtle",
   secondary:
-    "bg-white text-slate-800 border border-slate-300 hover:bg-slate-50 hover:border-slate-400 focus-visible:ring-slate-300 disabled:bg-slate-50 disabled:text-slate-400",
+    "bg-surface text-ink border border-line-strong hover:bg-surface-hover focus-visible:ring-ring-focus disabled:bg-surface-disabled disabled:text-ink-subtle",
   ghost:
-    "bg-transparent text-slate-700 border border-transparent hover:bg-slate-100 focus-visible:ring-slate-300 disabled:text-slate-400",
+    "bg-transparent text-ink-secondary border border-transparent hover:bg-surface-hover hover:text-ink focus-visible:ring-ring-focus disabled:text-ink-subtle",
   danger:
-    "bg-white text-red-700 border border-red-200 hover:bg-red-50 hover:border-red-300 focus-visible:ring-red-200 disabled:text-red-300",
+    "bg-surface text-error-text border border-error-border hover:bg-error-bg focus-visible:ring-ring-focus disabled:opacity-50",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
