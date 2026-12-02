@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Eye, Layers, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import { getPageImageUrl } from "@/lib/api";
 import type { ArtworkElement, BriefRow, Conflict, DoNotChange, PageSize } from "@/lib/types";
 
@@ -19,31 +20,31 @@ type HighlightColour = "green" | "blue" | "purple" | "red" | "grey";
 
 const COLOUR_STYLES: Record<HighlightColour, { border: string; bg: string; badge: string; label: string }> = {
   green: {
-    border: "border-emerald-600",
-    bg: "bg-emerald-500/15",
+    border: "border-emerald-500",
+    bg: "bg-emerald-500/18",
     badge: "bg-emerald-600 text-white",
     label: "Requested",
   },
   blue: {
-    border: "border-blue-600",
-    bg: "bg-blue-500/15",
+    border: "border-blue-500",
+    bg: "bg-blue-500/18",
     badge: "bg-blue-600 text-white",
     label: "Implied",
   },
   purple: {
-    border: "border-purple-600",
-    bg: "bg-purple-500/15",
+    border: "border-purple-500",
+    bg: "bg-purple-500/18",
     badge: "bg-purple-600 text-white",
     label: "AI-suggested",
   },
   red: {
-    border: "border-red-600",
-    bg: "bg-red-500/15",
+    border: "border-red-500",
+    bg: "bg-red-500/18",
     badge: "bg-red-600 text-white",
     label: "Conflict",
   },
   grey: {
-    border: "border-slate-500",
+    border: "border-slate-400",
     bg: "bg-slate-400/10",
     badge: "bg-slate-600 text-white",
     label: "Do not change",
@@ -73,7 +74,6 @@ export function ArtworkViewer({
     [elements, page],
   );
 
-  // Map each element ID to its highest-priority highlight colour + badge labels.
   const highlightMap = useMemo(() => {
     const map = new Map<string, { colour: HighlightColour; labels: string[] }>();
 
@@ -123,11 +123,15 @@ export function ArtworkViewer({
   const activeElement = elements.find((el) => el.id === activeId) ?? null;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col overflow-hidden">
-      {/* Toolbar */}
-      <div className="border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-slate-900">Artwork Viewer</span>
+    <div className="rounded-2xl border border-slate-200/90 bg-white shadow-sm flex flex-col overflow-hidden">
+      {/* Proofing Toolbar */}
+      <div className="border-b border-slate-800 bg-[#0b132b] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-white">
+        <div className="flex items-center gap-2.5">
+          <Eye className="h-4 w-4 text-cyan-400" aria-hidden="true" />
+          <span className="text-sm font-semibold">Artwork Proofing Viewer</span>
+          <span className="rounded bg-white/10 px-2 py-0.5 font-mono text-[11px] text-slate-200">
+            {Math.round(pageSize.width)}×{Math.round(pageSize.height)} pt
+          </span>
           {pageSizes.length > 1 && (
             <div className="flex items-center gap-1 text-xs">
               {pageSizes.map((_, i) => (
@@ -137,8 +141,8 @@ export function ArtworkViewer({
                   onClick={() => setPage(i + 1)}
                   className={`rounded px-2 py-1 font-medium cursor-pointer ${
                     page === i + 1
-                      ? "bg-slate-900 text-white"
-                      : "bg-white border border-slate-300 text-slate-700"
+                      ? "bg-[#0072ce] text-white"
+                      : "bg-white/10 text-slate-200 hover:bg-white/20"
                   }`}
                 >
                   P{i + 1}
@@ -148,25 +152,25 @@ export function ArtworkViewer({
           )}
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 rounded-lg bg-white/10 p-1">
           <button
             type="button"
             onClick={() => setZoom((z) => Math.max(0.6, Number((z - 0.25).toFixed(2))))}
             aria-label="Zoom out"
-            className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+            className="rounded p-1.5 text-slate-200 hover:bg-white/15 cursor-pointer"
           >
-            −
+            <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
-          <span className="text-xs font-mono text-slate-600 w-12 text-center">
+          <span className="text-xs font-mono text-slate-100 w-12 text-center">
             {Math.round(zoom * 100)}%
           </span>
           <button
             type="button"
             onClick={() => setZoom((z) => Math.min(3, Number((z + 0.25).toFixed(2))))}
             aria-label="Zoom in"
-            className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+            className="rounded p-1.5 text-slate-200 hover:bg-white/15 cursor-pointer"
           >
-            +
+            <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -174,26 +178,34 @@ export function ArtworkViewer({
               setZoom(1);
               setPan({ x: 0, y: 0 });
             }}
-            className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+            aria-label="Reset zoom and pan"
+            className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-slate-200 hover:bg-white/15 cursor-pointer"
           >
+            <RotateCcw className="h-3 w-3" aria-hidden="true" />
             Reset
           </button>
         </div>
       </div>
 
       {/* Legend */}
-      <div className="border-b border-slate-200 px-4 py-2 flex flex-wrap items-center gap-3 text-xs text-slate-600 bg-white">
-        {(Object.keys(COLOUR_STYLES) as HighlightColour[]).map((key) => (
-          <span key={key} className="inline-flex items-center gap-1.5">
-            <span className={`inline-block h-2.5 w-2.5 rounded-sm border ${COLOUR_STYLES[key].border} ${COLOUR_STYLES[key].bg}`} />
-            {COLOUR_STYLES[key].label}
-          </span>
-        ))}
+      <div className="border-b border-slate-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 bg-slate-50">
+        <div className="flex flex-wrap items-center gap-3">
+          {(Object.keys(COLOUR_STYLES) as HighlightColour[]).map((key) => (
+            <span key={key} className="inline-flex items-center gap-1.5 font-medium">
+              <span className={`inline-block h-2.5 w-2.5 rounded-xs border-2 ${COLOUR_STYLES[key].border} ${COLOUR_STYLES[key].bg}`} />
+              {COLOUR_STYLES[key].label}
+            </span>
+          ))}
+        </div>
+        <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
+          <Layers className="h-3 w-3" aria-hidden="true" />
+          {pageElements.length} elements
+        </span>
       </div>
 
-      {/* Pan/Zoom Viewport */}
+      {/* Dark Pre-Press Pan/Zoom Canvas */}
       <div
-        className="relative overflow-hidden bg-slate-100 select-none cursor-grab active:cursor-grabbing min-h-[360px] flex items-center justify-center p-3"
+        className="relative overflow-hidden proofing-surface select-none cursor-grab active:cursor-grabbing min-h-[380px] flex items-center justify-center p-4"
         onPointerDown={(ev) => {
           if ((ev.target as HTMLElement).closest("button")) return;
           setDragging(true);
@@ -207,7 +219,7 @@ export function ArtworkViewer({
         onPointerLeave={() => setDragging(false)}
       >
         <div
-          className="relative shadow-md bg-white origin-center transition-transform duration-75"
+          className="relative shadow-2xl bg-white origin-center transition-transform duration-75 ring-1 ring-white/20"
           style={{
             transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
           }}
@@ -244,12 +256,12 @@ export function ArtworkViewer({
                   }}
                   style={{ left, top, width, height }}
                   className={`absolute border-2 rounded-xs transition-all cursor-pointer ${style.border} ${style.bg} ${
-                    isSelected ? "ring-2 ring-amber-400 ring-offset-1 z-20" : "z-10 hover:z-20"
+                    isSelected ? "ring-2 ring-amber-400 ring-offset-1 shadow-md z-20" : "z-10 hover:z-20"
                   }`}
                 >
                   {info && info.labels.length > 0 && (
                     <span
-                      className={`absolute -top-4 left-0 rounded px-1 py-0.5 font-mono text-[9px] font-bold leading-none shadow-xs ${style.badge}`}
+                      className={`absolute -top-4 left-0 rounded px-1 py-0.5 font-mono text-[9px] font-bold leading-none shadow-sm ${style.badge}`}
                     >
                       {info.labels.slice(0, 2).join(",")}
                     </span>
@@ -261,23 +273,26 @@ export function ArtworkViewer({
         </div>
       </div>
 
-      {/* Selected Element Footer */}
-      <div className="border-t border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-700 min-h-[42px] flex items-center justify-between gap-3">
+      {/* Selected Element Inspector */}
+      <div className="border-t border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-700 min-h-[44px] flex items-center justify-between gap-3">
         {activeElement ? (
-          <>
-            <div className="truncate">
-              <span className="font-mono font-semibold text-slate-900 mr-2">
-                {activeElement.id}
+          <div className="flex items-center gap-2 truncate">
+            <span className="rounded bg-slate-900 px-2 py-0.5 font-mono text-[11px] font-semibold text-white shrink-0">
+              {activeElement.id}
+            </span>
+            <span className="rounded bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-[#0057a3] ring-1 ring-sky-200 shrink-0">
+              {activeElement.panel}
+            </span>
+            {activeElement.font_size > 0 && (
+              <span className="font-mono text-[11px] text-slate-500 shrink-0">
+                {activeElement.font_size} pt
               </span>
-              <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[11px] font-medium text-slate-700 mr-2">
-                {activeElement.panel}
-              </span>
-              <span className="text-slate-700">{activeElement.text}</span>
-            </div>
-          </>
+            )}
+            <span className="truncate text-slate-800 font-medium">{activeElement.text}</span>
+          </div>
         ) : (
           <span className="text-slate-500">
-            Click any highlighted element on the artwork or any row in the brief to inspect it.
+            Drag to pan, zoom with controls, or click any highlighted box / brief row to inspect.
           </span>
         )}
       </div>

@@ -1,9 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
+  --background: #f4f7fb;
   --foreground: #0f172a;
-  --accent: #1d4ed8;
+  --accent: #0072ce;
+  --in-oklab: ;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
 }
 
 @theme inline {
@@ -14,14 +21,52 @@
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
+  line-height: 1.5;
+  text-align: start;
   font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Subtle pre-press drafting dot grid built from CSS gradients alone */
+.studio-canvas {
+  background-color: #f4f7fb;
+  background-image: radial-gradient(circle, #cbd5e1 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Dark proofing canvas behind artwork PDF so dielines pop */
+.proofing-surface {
+  background-color: #162033;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgb(0 114 206 / 0.14), transparent 55%),
+    radial-gradient(circle, rgb(148 163 184 / 0.14) 1px, transparent 1px);
+  background-size: 100% 100%, 20px 20px;
+}
+
+/* Esko hero gradient with safe in-oklab interpolation token */
+.esko-hero {
+  background: linear-gradient(135deg var(--in-oklab), #0b132b 0%, #162647 55%, #0057a3 100%);
+}
+
+/* Typography helpers */
+.heading-balance {
+  text-wrap: balance;
+}
+
+.prose-pretty {
+  text-wrap: pretty;
+  max-width: 72ch;
+}
+
+.fluid-hero-title {
+  font-size: clamp(1.375rem, 1rem + 1.1vw, 1.875rem);
+  line-height: 1.2;
 }
 
 /* Visible focus rings for keyboard navigation */
 :where(button, a, input, textarea, select, [tabindex="0"]):focus-visible {
-  outline: 2px solid #1d4ed8;
+  outline: 2px solid #0072ce;
   outline-offset: 2px;
 }
 
@@ -37,7 +82,8 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background: rgb(15 23 42 / 0.45);
+  background: rgb(11 19 43 / 0.55);
+  backdrop-filter: blur(3px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -48,21 +94,51 @@ dialog::backdrop {
 }
 
 [role="tab"][aria-selected="true"] {
-  color: #1d4ed8;
+  color: #0057a3;
 }
 
 [role="tab"][aria-selected="true"]::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  border-block-end: 3px solid #1d4ed8;
+  border-block-end: 3px solid #0072ce;
+}
+
+/* Compositor-only entry animation, strictly opt-in for reduced-motion safety */
+@keyframes panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-panel-enter {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: panel-enter 0.24s ease-out both;
+  }
+}
+
+.animate-spin-safe {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: spin 1s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Responsive accessible brief table */
 .table-wrapper {
   overflow: auto;
   max-inline-size: 100%;
-  max-block-size: min(640px, 72vh);
+  max-block-size: min(680px, 74vh);
   container-type: inline-size;
 }
 
@@ -95,7 +171,7 @@ dialog::backdrop {
   .brief-table tbody tr {
     margin-block-end: 0.75rem;
     border: 1px solid #cbd5e1;
-    border-radius: 0.5rem;
+    border-radius: 0.75rem;
     overflow: hidden;
   }
 
