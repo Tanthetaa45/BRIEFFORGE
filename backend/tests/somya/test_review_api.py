@@ -547,3 +547,109 @@ def test_add_manual_row_unknown_session_returns_404(client: TestClient) -> None:
     res = client.post("/sessions/unknown-id/rows", json=_VALID_MANUAL_ROW)
     assert res.status_code == 404
     assert res.json() == {"detail": "Session 'unknown-id' not found."}
+
+
+# ---------------------------------------------------------------- POST /sessions/{id}/finalize
+def test_finalize_from_in_review_succeeds_locks_brief_and_preserves_contents(client: TestClient) -> None:
+    session_id = client.post("/sessions/sample").json()["session_id"]
+    _advance_to_in_review(session_id)
+
+    rows = graph.get_state(session_id).get("rows", [])
+    for row in rows:
+        client.patch(f"/sessions/{session_id}/rows/{row['id']}", json={"status": "accepted"})
+    brief_before = client.post(f"/sessions/{session_id}/brief").json()
+
+    res = client.post(f"/sessions/{session_id}/finalize")
+    assert res.status_code == 200
+    assert res.json() == {"final_version": 1}
+
+    state = graph.get_state(session_id)
+    assert state.get("status") == "final"
+    assert state.get("final_version") == 1
+    assert client.post(f"/sessions/{session_id}/brief").json() == brief_before
+
+    # Subsequent row edits and manual row additions are rejected.
+    res_edit = client.patch(f"/sessions/{session_id}/rows/{rows[0]['id']}", json={"status": "rejected"})
+    assert res_edit.status_code == 400
+    res_manual = client.post(f"/sessions/{session_id}/rows", json=_VALID_MANUAL_ROW)
+    assert res_manual.status_code == 400
+
+
+def test_finalize_with_pending_rows_returns_409_with_pending_ids(client: TestClient) -> None:
+    session_id = client.post("/sessions/sample").json()["session_id"]
+    _advance_to_in_review(session_id)
+
+    rows = graph.get_state(session_id).get("rows", [])
+    # Accept all but the last two rows.
+    for row in rows[:-2]:
+        client.patch(f"/sessions/{session_id}/rows/{row['id']}", json={"status": "accepted"})
+    expected_pending = [row["id"] for row in rows[-2:]]
+
+    res = client.post(f"/sessions/{session_id}/finalize")
+    assert res.status_code == 409
+    assert res.json() == {"pending": expected_pending}
+    assert graph.get_state(session_id).get("status") == "in_review"
+
+
+def test_finalize_before_review_and_during_analysis_returns_400(client: TestClient) -> None:
+    session_id = client.post("/sessions/sample").json()["session_id"]
+
+    # Analyzing (pre-analysis)
+    res_analyzing = client.post(f"/sessions/{session_id}/finalize")
+    assert res_analyzing.status_code == 400
+    assert res_analyzing.json().get("detail")
+
+    # Paused at needs_input
+    _advance_to_needs_input(session_id)
+    res_needs_input = client.post(f"/sessions/{session_id}/finalize")
+    assert res_needs_input.status_code == 400
+    assert res_needs_input.json().get("detail")
+
+
+def test_finalize_repeated_call_returns_400(client: TestClient) -> None:
+    session_id = client.post("/sessions/sample").json()["session_id"]
+    _advance_to_final(session_id)
+
+    res = client.post(f"/sessions/{session_id}/finalize")
+    assert res.status_code == 400
+    assert "final" in res.json()["detail"].lower()
+
+
+def test_finalize_unknown_session_returns_404(client: TestClient) -> None:
+    res = client.post("/sessions/unknown-id/finalize")
+    assert res.status_code == 404
+    assert res.json() == {"detail": "Session 'unknown-id' not found."}
+
+
+def test_finalize_graph_value_error_returns_400(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session_id = client.post("/sessions/sample").json()["session_id"]
+    _advance_to_in_review(session_id)
+
+    def _raise_value_error(_sid: str) -> dict[str, int]:
+        raise ValueError("brief cannot be finalized in this state")
+
+    monkeypatch.setattr(graph, "finalize", _raise_value_error)
+
+    res = client.post(f"/sessions/{session_id}/finalize")
+    assert res.status_code == 400
+    assert res.json() == {"detail": "brief cannot be finalized in this state"}
+
+
+def test_finalize_unexpected_exception_returns_sanitized_500(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session_id = client.post("/sessions/sample").json()["session_id"]
+    _advance_to_in_review(session_id)
+
+    def _boom(_sid: str) -> dict[str, int]:
+        raise RuntimeError(f"sqlite failure at {config.DATA_DIR}/briefforge.db")
+
+    monkeypatch.setattr(graph, "finalize", _boom)
+
+    res = client.post(f"/sessions/{session_id}/finalize")
+    assert res.status_code == 500
+    detail = res.json()["detail"]
+    assert str(config.DATA_DIR) not in detail
+    assert "Traceback" not in detail

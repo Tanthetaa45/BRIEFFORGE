@@ -20,6 +20,7 @@ import logging
 from typing import Any, cast
 
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from .. import graph
@@ -175,3 +176,32 @@ def add_session_manual_row(session_id: str, body: ManualRowRequest) -> dict[str,
     except Exception as exc:  # noqa: BLE001 — never expose internal stack traces to the UI
         log.exception("Failed to add manual row for session %s", session_id)
         raise HTTPException(status_code=500, detail="Could not add manual row.") from exc
+
+
+@router.post("/{session_id}/finalize", response_model=None)
+def finalize_session(session_id: str) -> dict[str, int] | JSONResponse:
+    """Lock the brief after all rows have been decided, returning final_version or 409 pending."""
+    state = _load_state(session_id, "finalize session")
+    session_status = state.get("status")
+    if session_status == "final":
+        raise HTTPException(status_code=400, detail="The brief is already finalized.")
+    if session_status != "in_review":
+        raise HTTPException(
+            status_code=400,
+            detail="The brief can only be finalized while the session is in review.",
+        )
+
+    try:
+        return graph.finalize(session_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=f"Session '{session_id}' not found.") from exc
+    except ValueError as exc:
+        if exc.args and isinstance(exc.args[0], list):
+            pending = [str(row_id) for row_id in exc.args[0]]
+            if pending:
+                return JSONResponse(status_code=409, content={"pending": pending})
+            raise HTTPException(status_code=400, detail="Cannot finalize a brief with no rows.") from exc
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001 — never expose internal stack traces to the UI
+        log.exception("Failed to finalize session %s", session_id)
+        raise HTTPException(status_code=500, detail="Could not finalize brief.") from exc
