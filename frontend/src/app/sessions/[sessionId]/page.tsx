@@ -14,6 +14,7 @@ import { Suspense } from "react";
 import { AnalysisSummary } from "@/components/analysis/AnalysisSummary";
 import { AnalysisTimeline } from "@/components/analysis/AnalysisTimeline";
 import { ReviewHandoffPreview } from "@/components/analysis/ReviewHandoffPreview";
+import { ArtworkInspectionSection } from "@/components/artwork/ArtworkInspectionSection";
 import { AppShell } from "@/components/layout/AppShell";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
@@ -315,6 +316,13 @@ function SessionAnalysisContent() {
             {analysis.phase === "in_review" || analysis.phase === "final" ? (
               <ReviewHandoffPreview session={analysis} />
             ) : null}
+
+            {/* Interactive Artwork Viewer & Element Inspector */}
+            <ArtworkInspectionSection
+              key={analysis.sessionId}
+              session={analysis}
+              onRefreshElements={() => void analysis.refreshElements()}
+            />
 
             {/* Main 2-column Analysis Workspace */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
