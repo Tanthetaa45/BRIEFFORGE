@@ -153,13 +153,13 @@ def test_elements_repeated_calls_reuse_extraction_cache(
 ) -> None:
     session_id = client.post("/sessions/sample").json()["session_id"]
 
-    # First call populates cache_dir/<hash>/extraction.json.
+    # First call populates cache_dir/<hash>/extraction-v<EXTRACTOR_VERSION>.json.
     res1 = client.get(f"/sessions/{session_id}/elements")
     assert res1.status_code == 200
-    cached_files = list(cache_dir.glob("*/extraction.json"))
+    cached_files = list(cache_dir.glob(f"*/extraction-v{extract_mod.EXTRACTOR_VERSION}.json"))
     assert len(cached_files) == 1
 
-    # Second call should serve from extraction.json without reopening the PDF in PyMuPDF.
+    # Second call should serve from the versioned extraction cache without reopening the PDF.
     def _no_reopen(*_args: object, **_kwargs: object) -> object:
         raise AssertionError("pymupdf.open should not be called on cache hit")
 

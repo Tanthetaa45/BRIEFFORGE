@@ -1,0 +1,194 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+
+  /* Application & surface hierarchy */
+  --bg-app: #f7f8fa;
+  --surface-primary: #ffffff;
+  --surface-secondary: #f8fafc;
+  --surface-elevated: #ffffff;
+  --surface-hover: #f1f5f9;
+  --surface-input: #ffffff;
+  --surface-disabled: #f1f5f9;
+
+  /* Brand mark */
+  --brand-mark-bg: #0f172a;
+  --brand-mark-fg: #ffffff;
+
+  /* Text hierarchy */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-subtle: #94a3b8;
+
+  /* Borders */
+  --border-subtle: #e2e8f0;
+  --border-muted: #f1f5f9;
+  --border-strong: #cbd5e1;
+
+  /* Accent & focus */
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-fg: #ffffff;
+  --accent-soft: #eff6ff;
+  --accent-border: #bfdbfe;
+  --accent-text: #1d4ed8;
+  --ring-focus: rgba(29, 78, 216, 0.28);
+
+  /* Semantic statuses */
+  --status-success-bg: #ecfdf5;
+  --status-success-border: #a7f3d0;
+  --status-success-text: #065f46;
+  --status-success-icon: #059669;
+  --status-success-solid: #059669;
+
+  --status-warning-bg: #fffbeb;
+  --status-warning-border: #fde68a;
+  --status-warning-text: #92400e;
+  --status-warning-icon: #d97706;
+
+  --status-error-bg: #fef2f2;
+  --status-error-border: #fecaca;
+  --status-error-text: #991b1b;
+  --status-error-icon: #dc2626;
+  --status-error-hover: #fee2e2;
+
+  --status-info-bg: #eff6ff;
+  --status-info-border: #bfdbfe;
+  --status-info-text: #1e3a8a;
+  --status-info-icon: #1d4ed8;
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Application & surface hierarchy */
+  --bg-app: #0b1120;
+  --surface-primary: #111827;
+  --surface-secondary: #162032;
+  --surface-elevated: #1e293b;
+  --surface-hover: #1e293b;
+  --surface-input: #0f172a;
+  --surface-disabled: #1e293b;
+
+  /* Brand mark */
+  --brand-mark-bg: #1e293b;
+  --brand-mark-fg: #f8fafc;
+
+  /* Text hierarchy */
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-subtle: #64748b;
+
+  /* Borders */
+  --border-subtle: #1e293b;
+  --border-muted: #1a2436;
+  --border-strong: #334155;
+
+  /* Accent & focus */
+  --accent: #2563eb;
+  --accent-hover: #3b82f6;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-border: rgba(96, 165, 250, 0.35);
+  --accent-text: #60a5fa;
+  --ring-focus: rgba(96, 165, 250, 0.4);
+
+  /* Semantic statuses */
+  --status-success-bg: rgba(16, 185, 129, 0.12);
+  --status-success-border: rgba(52, 211, 153, 0.3);
+  --status-success-text: #a7f3d0;
+  --status-success-icon: #34d399;
+  --status-success-solid: #059669;
+
+  --status-warning-bg: rgba(245, 158, 11, 0.12);
+  --status-warning-border: rgba(251, 191, 36, 0.3);
+  --status-warning-text: #fde68a;
+  --status-warning-icon: #fbbf24;
+
+  --status-error-bg: rgba(239, 68, 68, 0.12);
+  --status-error-border: rgba(248, 113, 113, 0.32);
+  --status-error-text: #fecaca;
+  --status-error-icon: #f87171;
+  --status-error-hover: rgba(239, 68, 68, 0.2);
+
+  --status-info-bg: rgba(59, 130, 246, 0.12);
+  --status-info-border: rgba(96, 165, 250, 0.32);
+  --status-info-text: #bfdbfe;
+  --status-info-icon: #60a5fa;
+
+  /* Elevation */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+@theme inline {
+  --color-background: var(--bg-app);
+  --color-foreground: var(--text-primary);
+
+  --color-app: var(--bg-app);
+  --color-surface: var(--surface-primary);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-input: var(--surface-input);
+  --color-surface-disabled: var(--surface-disabled);
+
+  --color-brand-mark-bg: var(--brand-mark-bg);
+  --color-brand-mark-fg: var(--brand-mark-fg);
+
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-ink-subtle: var(--text-subtle);
+
+  --color-line: var(--border-subtle);
+  --color-line-muted: var(--border-muted);
+  --color-line-strong: var(--border-strong);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-border: var(--accent-border);
+  --color-accent-text: var(--accent-text);
+  --color-ring-focus: var(--ring-focus);
+
+  --color-success-bg: var(--status-success-bg);
+  --color-success-border: var(--status-success-border);
+  --color-success-text: var(--status-success-text);
+  --color-success-icon: var(--status-success-icon);
+  --color-success-solid: var(--status-success-solid);
+
+  --color-warning-bg: var(--status-warning-bg);
+  --color-warning-border: var(--status-warning-border);
+  --color-warning-text: var(--status-warning-text);
+  --color-warning-icon: var(--status-warning-icon);
+
+  --color-error-bg: var(--status-error-bg);
+  --color-error-border: var(--status-error-border);
+  --color-error-text: var(--status-error-text);
+  --color-error-icon: var(--status-error-icon);
+  --color-error-hover: var(--status-error-hover);
+
+  --color-info-bg: var(--status-info-bg);
+  --color-info-border: var(--status-info-border);
+  --color-info-text: var(--status-info-text);
+  --color-info-icon: var(--status-info-icon);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html,
+body {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
