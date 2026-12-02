@@ -6,9 +6,9 @@ WHAT THIS FILE IS FOR
 
 WHERE IT SITS IN THE WORKFLOW
   `make backend` -> uvicorn app.main:app --port 8000 -> this file builds `app`
-      -> routes/sessions.py  (create session, sample, analyze over SSE, elements, page PNGs)   [Somya]
-      -> routes/review.py    (answers, row accept/edit/reject, finalize)                       [Somya]
-      -> routes/export.py    (PDF / XLSX / CSV / annotated PNG downloads)                      [Somya]
+      -> routes/sessions.py  (create session, sample, analyze over SSE, elements, page PNGs)   [Anirban]
+      -> routes/review.py    (answers, row accept/edit/reject, finalize)                       [Anirban]
+      -> routes/export.py    (PDF / XLSX / CSV / annotated PNG downloads)                      [Anirban]
   Those routes call graph.py (Tanmay), which calls the pipeline stages.
   Owner: Tanmay.
 
@@ -26,9 +26,9 @@ app = FastAPI(title="BriefForge", version="0.1.0")
 # Only the frontend's origin may call the API from a browser (curl/tests are unaffected by CORS).
 app.add_middleware(CORSMiddleware, allow_origins=[ALLOWED_ORIGIN], allow_methods=["*"], allow_headers=["*"])
 
-app.include_router(sessions.router)   # Somya
-app.include_router(review.router)     # Somya
-app.include_router(export.router)     # Somya
+app.include_router(sessions.router)   # Anirban
+app.include_router(review.router)     # Anirban
+app.include_router(export.router)     # Anirban
 
 
 @app.get("/health")

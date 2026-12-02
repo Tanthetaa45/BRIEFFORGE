@@ -11,7 +11,7 @@ WHAT THIS FILE IS FOR
   "not available yet" instead of inventing data. The same fallback covers the LLM being down.
 
 WHERE IT SITS IN THE WORKFLOW
-  routes/sessions.py, routes/review.py (Somya)
+  routes/sessions.py, routes/review.py (Anirban)
       -> create_session / create_sample_session / run_until_interrupt / submit_answers /
          decide_row / add_manual_row / finalize / get_state          [this file]
   nodes (each calls ONE pipeline function):
