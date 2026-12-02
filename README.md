@@ -436,7 +436,8 @@ Write a function `(model, messages, temperature) -> str` in `backend/app/llm/gat
 | Ripple engine (rules + AI suggestions) | ✅ Implemented |
 | LangGraph agent, sessions, audit log | ✅ Implemented |
 | SQLite persistence with Alembic migrations | ✅ Implemented |
-| Locator, content-sheet reader, reconcile, assemble, verifier | 🚧 In progress — the agent uses the golden fixture for these on the bundled sample only; other artwork reports "not available yet" |
+| Locator, content-sheet reader, reconcile (conflicts + questions) | ✅ Implemented |
+| Assemble, verifier | 🚧 In progress — the agent uses the golden fixture for assemble on the bundled sample only; other artwork reports "not available yet" |
 | HTTP routes + SSE, exports, frontend | 🚧 In progress |
 
 ---

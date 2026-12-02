@@ -1,4 +1,16 @@
-"""Tests for Shivang's task 3: pipeline/sheet.py."""
+"""
+WHAT THIS FILE IS FOR
+  Tests pipeline/sheet.py: the sample content sheet is read into the fixed field list with cell
+  references (e.g. ingredients at "Content Sheet - US!B26"), and a missing sheet gives {}.
+
+WHERE IT SITS IN THE WORKFLOW
+  make test -> pytest. Guards the content sheet used by reconcile's sheet-vs-artwork conflicts.
+
+ON THE FRONTEND
+  Nothing visible; it guarantees the "Content sheet says … (cell)" evidence on conflict cards.
+
+Owner: Shivang.
+"""
 from __future__ import annotations
 
 from pathlib import Path

@@ -6,7 +6,9 @@ WHAT THIS FILE IS FOR
     * Finalize is refused while rows are pending; accept / edit / reject / manual rows work; a rejected
       row's elements move to Do-Not-Change; every decision is audit-logged; a final brief is locked;
     * changing an answer during review rebuilds the brief and keeps earlier row decisions;
-    * an artwork whose stages are not merged yet gets a friendly error instead of invented data;
+    * an artwork whose stages are not merged yet (assemble) gets a friendly error instead of invented data;
+  * spec acceptance test: an email saying "from 454 g" (pack says 480g) pauses with a blocking
+    value_mismatch, end to end through the real parser, locator and reconcile;
     * the async SSE wrapper yields the same events.
   Runs offline (DEMO_OFFLINE=1, empty LLM cache): the parser falls back to the fixture and ripple
   skips AI suggestions, so the test is fast and never touches the network or real databases.
@@ -20,6 +22,7 @@ ON THE FRONTEND
 from __future__ import annotations
 
 import asyncio
+import json
 import shutil
 from collections.abc import Iterator
 from pathlib import Path
@@ -29,6 +32,7 @@ import pytest
 from sqlalchemy import Engine
 
 from app import config, graph
+from app.llm import gateway
 
 
 @pytest.fixture(autouse=True)
@@ -71,7 +75,8 @@ def test_pauses_for_questions_then_review() -> None:
     state = graph.get_state(sid)
     assert state.get("status") == "in_review" and len(state.get("rows", [])) == 15
     assert len(state.get("answers", {})) == 8                            # 1 given + 7 defaults (5 questions + 3 conflicts)
-    assert {"locate", "reconcile", "assemble"} <= set(state.get("fallbacks", []))
+    # locate / reconcile are real now (Shivang); assemble still uses the fixture until it is merged.
+    assert "assemble" in set(state.get("fallbacks", [])) and "locate" not in set(state.get("fallbacks", []))
 
 
 def test_paused_session_survives_restart() -> None:
@@ -165,3 +170,29 @@ def test_async_wrapper_yields_same_events() -> None:
     async def collect() -> list[str]:
         return [e["stage"] async for e in graph.run_until_interrupt(sid)]
     assert asyncio.run(collect()) == ["extract", "parse_email", "locate", "ripple", "conflicts", "needs_input"]
+
+
+def test_454g_email_pauses_with_value_mismatch_end_to_end(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Spec acceptance test: the whole agent, with the real locator and reconcile, on an email whose
+    old weight disagrees with the artwork. A fake model stands in for Gemini's parse of that email."""
+    email = (config.SAMPLES_DIR / "email.txt").read_text().replace("from 480 g to 600 g", "from 454 g to 600 g")
+    reply = {"changes": [{"theme": "weight", "action": "replace", "target_description": "Net weight",
+                          "old_value": "454 g", "new_value": "600 g", "source_sentence_ids": ["S1"],
+                          "source_quote": "from 454 g to 600 g"}]}
+
+    def fake(model: str, messages: list[dict[str, str]], temperature: float) -> str:
+        return json.dumps(reply if "EMAIL (verbatim)" in messages[-1]["content"] else {"proposals": []})
+    monkeypatch.setattr(config, "DEMO_OFFLINE", False)
+    gateway.set_client(fake)
+    try:
+        sid = graph.create_session(config.SAMPLES_DIR / "artwork.pdf", email,
+                                   config.SAMPLES_DIR / "content_sheet.xlsx", is_sample=True)
+        evs = events(sid)
+    finally:
+        gateway.set_client(None)
+    assert stages(evs)[-1] == "needs_input"
+    assert "locate" not in (graph.get_state(sid).get("fallbacks") or [])      # real locator ran
+    mismatch = [k for k in evs[-1]["payload"]["conflicts"] if k["kind"] == "value_mismatch"]
+    assert len(mismatch) == 1 and mismatch[0]["blocking"]
+    assert "454 g" in mismatch[0]["description"] and "480g" in mismatch[0]["description"]
+    assert mismatch[0]["default_option"] == "Use artwork value (480g)"
