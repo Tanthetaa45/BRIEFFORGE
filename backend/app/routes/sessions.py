@@ -24,9 +24,11 @@ from pathlib import Path
 from typing import Any
 
 import pymupdf
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Path as PathParam, Query, UploadFile
+from fastapi.responses import FileResponse
 
 from .. import config, graph
+from ..pipeline.extract import extract, render_page
 
 log = logging.getLogger("briefforge.routes.sessions")
 
@@ -139,3 +141,82 @@ def get_session_state(session_id: str) -> dict[str, Any]:
         log.exception("Failed to load session state")
         raise HTTPException(status_code=500, detail="Could not load session state.") from exc
     return {k: v for k, v in state.items() if k not in _INTERNAL_STATE_KEYS}
+
+
+@router.get("/{session_id}/elements")
+def get_session_elements(session_id: str) -> dict[str, Any]:
+    """Return extracted artwork elements, page sizes (PDF points), and warnings."""
+    try:
+        pdf_path = graph.get_pdf_path(session_id)
+        state = graph.get_state(session_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=f"Session '{session_id}' not found.") from exc
+    except Exception as exc:  # noqa: BLE001 — never expose internal stack traces to the UI
+        log.exception("Failed to load session for artwork elements")
+        raise HTTPException(status_code=500, detail="Could not load artwork elements.") from exc
+
+    if "elements" in state and "page_sizes" in state:
+        return {
+            "elements": state["elements"],
+            "page_sizes": state["page_sizes"],
+            "warnings": state.get("warnings", []),
+        }
+
+    if not pdf_path.is_file():
+        log.error("Artwork PDF missing for session %s", session_id)
+        raise HTTPException(status_code=500, detail="Session artwork file is unavailable.")
+
+    try:
+        extraction = extract(pdf_path)
+    except Exception as exc:  # noqa: BLE001 — never expose internal paths or stack traces
+        log.exception("Failed to extract artwork elements for session %s", session_id)
+        raise HTTPException(status_code=500, detail="Could not extract artwork elements.") from exc
+
+    return {
+        "elements": extraction["elements"],
+        "page_sizes": extraction["page_sizes"],
+        "warnings": extraction["warnings"],
+    }
+
+
+@router.get("/{session_id}/pages/{page_number}.png")
+def get_session_page_png(
+    session_id: str,
+    page_number: int = PathParam(..., ge=1),
+    dpi: int = Query(150, ge=36, le=300),
+) -> FileResponse:
+    """Render and return one 1-based artwork page as a cached PNG."""
+    try:
+        pdf_path = graph.get_pdf_path(session_id)
+        state = graph.get_state(session_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=f"Session '{session_id}' not found.") from exc
+    except Exception as exc:  # noqa: BLE001 — never expose internal stack traces to the UI
+        log.exception("Failed to load session for page rendering")
+        raise HTTPException(status_code=500, detail="Could not load artwork page.") from exc
+
+    if not pdf_path.is_file():
+        log.error("Artwork PDF missing for session %s", session_id)
+        raise HTTPException(status_code=500, detail="Session artwork file is unavailable.")
+
+    page_sizes = state.get("page_sizes")
+    if isinstance(page_sizes, list) and len(page_sizes) > 0:
+        page_count = len(page_sizes)
+    else:
+        try:
+            extraction = extract(pdf_path)
+            page_count = int(extraction["pages"])
+        except Exception as exc:  # noqa: BLE001 — never expose internal paths or stack traces
+            log.exception("Failed to read artwork page count for session %s", session_id)
+            raise HTTPException(status_code=500, detail="Could not read artwork pages.") from exc
+
+    if page_number > page_count:
+        raise HTTPException(status_code=404, detail=f"Page {page_number} not found.")
+
+    try:
+        png_path = render_page(pdf_path, page_number, dpi=dpi)
+    except Exception as exc:  # noqa: BLE001 — never expose internal paths or stack traces
+        log.exception("Failed to render page %d for session %s", page_number, session_id)
+        raise HTTPException(status_code=500, detail="Could not render artwork page.") from exc
+
+    return FileResponse(png_path, media_type="image/png", filename=f"page-{page_number}.png")
