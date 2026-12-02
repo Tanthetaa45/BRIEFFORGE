@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --accent: #1d4ed8;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Visible focus rings for keyboard navigation */
+:where(button, a, input, textarea, select, [tabindex="0"]):focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+/* Form constraint styling only after user interaction */
+input:user-invalid,
+textarea:user-invalid {
+  border-color: #dc2626;
+}
+
+/* Native modal scroll containment (modern-web-guidance dialog) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgb(15 23 42 / 0.45);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Tab underline via border on pseudo-element (never color alone) */
+[role="tab"] {
+  position: relative;
+}
+
+[role="tab"][aria-selected="true"] {
+  color: #1d4ed8;
+}
+
+[role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid #1d4ed8;
+}
+
+/* Responsive accessible brief table */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(640px, 72vh);
+  container-type: inline-size;
+}
+
+.brief-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.brief-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+}
+
+@container (width < 640px) {
+  .brief-table,
+  .brief-table thead,
+  .brief-table tbody,
+  .brief-table tr,
+  .brief-table th,
+  .brief-table td {
+    display: block;
+  }
+
+  .brief-table thead {
+    display: none;
+  }
+
+  .brief-table tbody tr {
+    margin-block-end: 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+
+  .brief-table td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+    color: #475569;
+    display: inline;
+  }
+}
