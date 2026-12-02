@@ -13,6 +13,7 @@ import { useParams } from "next/navigation";
 import { Suspense } from "react";
 import { AnalysisSummary } from "@/components/analysis/AnalysisSummary";
 import { AnalysisTimeline } from "@/components/analysis/AnalysisTimeline";
+import { ResolutionPanel } from "@/components/analysis/ResolutionPanel";
 import { ReviewHandoffPreview } from "@/components/analysis/ReviewHandoffPreview";
 import { ArtworkInspectionSection } from "@/components/artwork/ArtworkInspectionSection";
 import { AppShell } from "@/components/layout/AppShell";
@@ -304,12 +305,11 @@ function SessionAnalysisContent() {
         {analysis.phase !== "loading" && (analysis.sessionState || analysis.pipelineError) ? (
           <>
             {analysis.phase === "needs_input" ? (
-              <Alert tone="warning" title="Analysis paused — human input required">
-                The pipeline paused with {analysis.conflicts.length} conflict
-                {analysis.conflicts.length === 1 ? "" : "s"} and {analysis.questions.length}{" "}
-                question{analysis.questions.length === 1 ? "" : "s"}. Review the detected items
-                below; interactive answer submission will be connected in P2-5.
-              </Alert>
+              <ResolutionPanel
+                key={`${analysis.sessionId}:resolution`}
+                session={analysis}
+                onSubmitAnswers={analysis.submitAnswers}
+              />
             ) : null}
 
             {/* Review Handoff Preview when in_review or final */}

@@ -310,26 +310,19 @@ export function AnalysisSummary({ session, onRefreshElements }: AnalysisSummaryP
         </Card>
       ) : null}
 
-      {/* Conflicts & Follow-up Questions Summary */}
-      {session.completedStages.includes("conflicts") ||
-      session.conflicts.length > 0 ||
-      session.questions.length > 0 ? (
+      {/* Conflicts & Follow-up Questions Summary (read-only audit outside needs_input) */}
+      {session.phase !== "needs_input" &&
+      (session.completedStages.includes("conflicts") ||
+        session.conflicts.length > 0 ||
+        session.questions.length > 0) ? (
         <Card>
           <CardHeader
             title="Conflicts & Follow-Up Questions"
-            description={
-              session.phase === "needs_input"
-                ? "Analysis is paused here until these items are resolved (interactive resolution UI is planned for P2-5)."
-                : "Disagreements and missing details detected across email, artwork, and content sheet."
-            }
+            description="Disagreements and missing details detected across email, artwork, and content sheet."
             badge={
-              session.phase === "needs_input" ? (
-                <Badge tone="warning">Action required</Badge>
-              ) : (
-                <Badge tone="neutral">
-                  {session.conflicts.length} conflicts · {session.questions.length} questions
-                </Badge>
-              )
+              <Badge tone="neutral">
+                {session.conflicts.length} conflicts · {session.questions.length} questions
+              </Badge>
             }
           />
 
