@@ -17,6 +17,7 @@ BriefForge reads the email and the artwork PDF (plus an optional content sheet),
 - [Quick start](#quick-start)
 - [Configuration](#configuration)
 - [Usage](#usage)
+- [Database](#database)
 - [Project structure](#project-structure)
 - [Development guide](#development-guide)
 - [Troubleshooting](#troubleshooting)
@@ -69,7 +70,7 @@ Every row carries its evidence, a confidence score and an accept / edit / reject
 | **assemble / verify** | Builds the six-column rows and the Do-Not-Change list; re-checks every row against the artwork and recomputes every number. | Code |
 | **review** | The agent pauses while a human accepts, edits or rejects each row; finalising is blocked while any row is pending. | Human |
 
-The stages are orchestrated by a **LangGraph** state machine that checkpoints its state to SQLite after every step, so a session paused for questions or review survives a server restart.
+The stages are orchestrated by a **LangGraph** state machine that checkpoints its state to the database after every step, so a session paused for questions or review survives a server restart.
 
 ### Design principles
 
@@ -89,7 +90,7 @@ The stages are orchestrated by a **LangGraph** state machine that checkpoints it
 | Matching | RapidFuzz |
 | LLM | Google Gemini (default) or Groq, behind a single gateway with retries, model fallback and a disk cache |
 | Data models | Pydantic v2 |
-| Persistence | SQLite via SQLAlchemy |
+| Persistence | SQLite via SQLAlchemy, schema managed by Alembic migrations (no database server needed) |
 | Frontend | Next.js + React + Tailwind (`frontend/`) |
 | Exports | ReportLab (PDF), openpyxl (XLSX), csv |
 | Quality | pytest, pyright |
@@ -122,6 +123,8 @@ make demo-offline
 ```
 
 Runs the full pipeline on the bundled sample using the LLM replies committed in `data/llm_cache/`, prints live progress, the 15-row brief and the Do-Not-Change list, then accepts every row and finalises. Takes well under a second.
+
+No `.env` or API key is needed for this step. Data is stored in SQLite files under `data/` (created automatically).
 
 ### 4. Run it live with your own key
 
@@ -162,7 +165,7 @@ All settings are read from `.env` at the repository root (see `.env.example`). B
 | `FUZZY_THRESHOLD` | Minimum fuzzy-match score for the locator | `88` |
 | `ALLOWED_ORIGIN` | CORS origin of the frontend | `http://localhost:3000` |
 | `NEXT_PUBLIC_API_URL` | Backend URL used by the frontend | `http://localhost:8000` |
-| `DB_URL` | Sessions + audit-log database | `sqlite:///data/briefforge.db` |
+| `DB_URL` | SQLAlchemy URL for sessions + audit log | blank → `sqlite:///data/briefforge.db` |
 
 ---
 
@@ -178,6 +181,8 @@ All settings are read from `.env` at the repository root (see `.env.example`). B
 | `make backend` | Start the FastAPI server on <http://localhost:8000> (health check: `/health`) |
 | `make frontend` | Start the Next.js app on <http://localhost:3000> |
 | `make dev` | Backend and frontend together |
+| `make db-migrate` / `make db-revision m="…"` | Apply migrations / create a new one from model changes |
+| `make db-reset` | Delete the local database files and recreate an empty schema |
 | `make test` | Run the backend test suite |
 | `make typecheck` | Run pyright (same checker as VS Code Pylance); must report 0 errors |
 
@@ -240,11 +245,55 @@ Every LLM reply is cached in `data/llm_cache/`, keyed by a hash of the model, pr
 
 ---
 
+## Database
+
+BriefForge uses **SQLite** — no database server to install or run. Two files are created automatically under `data/` (git-ignored):
+
+| File | Contents |
+|---|---|
+| `data/briefforge.db` | **Sessions** (one per change request) and the **audit log** (every human decision) |
+| `data/checkpoints.db` | **Agent checkpoints**: LangGraph's state after every step, so a session paused for questions or review survives a restart |
+
+All access goes through SQLAlchemy, so pointing `DB_URL` at another database later needs no code changes in the rest of the app.
+
+### Schema
+
+| Table | Contents |
+|---|---|
+| `sessions` | `id`, artwork / content-sheet paths, `pdf_hash`, `email_text`, `is_sample`, `status` (`analyzing` · `needs_input` · `in_review` · `final`, enforced by a CHECK constraint), `final_version`, `pending_resume` (JSON: the user input the agent resumes with), `created_at` / `updated_at` (UTC) |
+| `audit_log` | `id`, `session_id` (foreign key, deleted with its session), `at` (UTC), `actor`, `action` (`answer`, `accepted`, `edited`, `rejected`, `manual_row`, `finalize`), `target`, `before`, `after` |
+| `alembic_version` | Current migration (`0001`) |
+
+The schema is versioned with Alembic (`backend/migrations/`). The app applies pending migrations automatically on start-up; `make db-migrate` does the same from the command line. Foreign keys are switched on for every connection.
+
+### Inspect the data
+
+```bash
+sqlite3 data/briefforge.db
+```
+```sql
+-- latest sessions
+SELECT id, status, final_version, created_at FROM sessions ORDER BY created_at DESC LIMIT 5;
+
+-- what a reviewer decided, in order
+SELECT at, action, target, before, after FROM audit_log WHERE session_id = '<id>' ORDER BY id;
+```
+
+### Reset
+
+```bash
+make db-reset      # deletes data/briefforge.db and data/checkpoints.db, recreates an empty schema
+```
+
+Tests always use their own temporary database, so they never touch your local data.
+
+---
+
 ## Project structure
 
 ```
 .
-├── Makefile                      setup · demo · backend · frontend · dev · test · typecheck
+├── Makefile                      setup · demo · db-* · backend · frontend · dev · test · typecheck
 ├── pyrightconfig.json            type-checker settings shared by VS Code and `make typecheck`
 ├── .env.example                  configuration template (copy to .env)
 ├── ROADMAP.md                    scope decisions and findings from the sample files
@@ -256,6 +305,8 @@ Every LLM reply is cached in `data/llm_cache/`, keyed by a hash of the model, pr
 │   └── llm_cache/                cached LLM replies for offline demos (committed)
 ├── backend/
 │   ├── requirements.txt
+│   ├── alembic.ini               migration CLI settings (URL comes from .env)
+│   ├── migrations/               Alembic environment + versions/ (schema history)
 │   ├── app/
 │   │   ├── main.py               FastAPI app, CORS, router registration, /health
 │   │   ├── config.py             settings from .env, data paths, thresholds
@@ -283,6 +334,7 @@ Every LLM reply is cached in `data/llm_cache/`, keyed by a hash of the model, pr
 │   │   ├── routes/               HTTP endpoints (sessions, review, export)
 │   │   └── export/               PDF / XLSX / CSV brief, annotated PNG
 │   └── tests/
+│       ├── conftest.py           shared fixtures: isolated SQLite database per test
 │       ├── fixtures/             golden pipeline result for the sample + its builder
 │       ├── test_*.py             extractor, units, contract tests
 │       └── <name>/               per-contributor test folders
@@ -306,6 +358,7 @@ make test && make typecheck        # both must be clean before pushing
 git push -u origin <your-branch>   # then open a pull request into master
 ```
 
+After pulling `master`, run `make setup` if `backend/requirements.txt` changed and `make db-migrate` if `backend/migrations/` changed.
 Rebase on `origin/master` regularly. Shared contracts (`models.py`, `docs/CONTRACTS.md`, the fixture) change in small, separate pull requests.
 
 ### Tests
@@ -315,7 +368,9 @@ Rebase on `origin/master` regularly. Shared contracts (`models.py`, `docs/CONTRA
 | `tests/test_extract.py` | Extraction on the real sample: weight, tagline, panels, dieline marks, barcode, geometry |
 | `tests/test_units.py` | Every computed number and the rule-pack loader |
 | `tests/test_contract.py` | The golden fixture matches the models and the real artwork |
+| `tests/tanmay/test_db.py` | Migrations match the models, typed columns, JSON round-trip, constraints, cascade, audit order |
 | `tests/<name>/` | Per-module tests (gateway, email parser, ripple engine, agent, …) |
+| `tests/conftest.py` | Shared `isolated_db` fixture: a clean, migrated SQLite database per test (never touches `data/briefforge.db`) |
 
 Tests never call the network: LLM calls use an injected fake model (`gateway.set_client`). One live test is opt-in:
 
@@ -337,6 +392,19 @@ cd backend && BRIEFFORGE_LIVE=1 ../.venv/bin/python -m pytest tests -k live
   cd backend && ../.venv/bin/python -m tests.fixtures.build_sample_state && ../.venv/bin/python -m pytest tests/test_contract.py
   ```
 
+### Change the database schema
+
+The schema is owned by Alembic migrations in `backend/migrations/versions/`.
+
+1. Edit the models in `backend/app/db.py`.
+2. Generate a migration from the difference and review it:
+   ```bash
+   make db-revision m="add reviewer name to audit log"
+   ```
+3. Apply it with `make db-migrate` (the app also upgrades automatically on start-up), and run `make test`.
+
+LangGraph's checkpoint tables live in a separate file (`data/checkpoints.db`) and are managed by LangGraph itself.
+
 ### Add an LLM provider
 
 Write a function `(model, messages, temperature) -> str` in `backend/app/llm/gateway.py`, register it in `PROVIDERS`, add its key to `config.py` and `.env.example`. Retries, fallback, validation and caching apply automatically.
@@ -352,6 +420,7 @@ Write a function `(model, messages, temperature) -> str` in `backend/app/llm/gat
 | `app.llm.check` shows `HTTP 404 … no longer available` | The model was retired for your key. Set `REASONING_MODEL` / `FAST_MODEL` in `.env` to a model your key lists. |
 | Live runs are slow, logs show `failed after 25s` | Gemini models are overloaded. The gateway falls back automatically and skips a failed model for 5 minutes. For demos use `make demo-offline`, or pin `REASONING_MODEL=gemini-3.5-flash-lite`. |
 | `offline mode: no cached response` | `DEMO_OFFLINE=1` with an input that was never run online. Run it once with `DEMO_OFFLINE=0`. |
+| `table sessions already exists` / `no such column` on start-up | Database files created before migrations existed. Run `make db-reset` (local data only). |
 | Red underlines in VS Code | Select the interpreter `./.venv/bin/python` (*Python: Select Interpreter*) and reload the window. `make typecheck` should report 0 errors. |
 | Demo prints "demo data used for unmerged stages" | Some pipeline stages are still being implemented; for the bundled sample they are served from the golden fixture. See below. |
 
@@ -366,6 +435,7 @@ Write a function `(model, messages, temperature) -> str` in `backend/app/llm/gat
 | Email parser | ✅ Implemented |
 | Ripple engine (rules + AI suggestions) | ✅ Implemented |
 | LangGraph agent, sessions, audit log | ✅ Implemented |
+| SQLite persistence with Alembic migrations | ✅ Implemented |
 | Locator, content-sheet reader, reconcile, assemble, verifier | 🚧 In progress — the agent uses the golden fixture for these on the bundled sample only; other artwork reports "not available yet" |
 | HTTP routes + SSE, exports, frontend | 🚧 In progress |
 
