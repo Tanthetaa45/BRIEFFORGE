@@ -192,3 +192,13 @@ def test_weight_fallback_never_picks_nutrition_figures() -> None:
         old_value="5 g", new_value="6 g", source_sentence_ids=["S1"], source_quote="from 5 g to 6 g",
     )
     assert locate([ch], els)[0].not_found is True
+
+
+def test_weight_change_without_old_value_finds_net_weight(sample_elements: list[ArtworkElement]) -> None:
+    """Email: "the pack goes down to 400 g" (no old weight) -> the pack's printed net weight."""
+    ch = EmailChange(
+        id="C2", theme="weight", action="replace", target_description="pack weight",
+        old_value=None, new_value="400 g", source_sentence_ids=["S1"], source_quote="goes down to 400 g",
+    )
+    loc = locate([ch], sample_elements)[0]
+    assert not loc.not_found and list(loc.matched_text.values()) == ["480g"]

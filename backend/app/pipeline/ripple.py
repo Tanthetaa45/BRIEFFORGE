@@ -49,6 +49,8 @@ from .extract import normalize
 log = logging.getLogger("briefforge.ripple")
 
 AI_CONFIDENCE_CAP = 0.7      # spec: AI suggestions never exceed this; never pre-accepted
+# Marks an implied change that ADDS something not printed today (assemble.py shows "(none on pack)").
+ADD_SUFFIX = " — add"
 
 
 # ---------------------------------------------------------------- text search helpers
@@ -256,7 +258,7 @@ def weight_us_customary(ctx: Ctx) -> list[ImpliedChange]:
     if out:
         return out
     anchor = ctx.located_ids[:1]
-    return [ctx.row("US net weight (oz / lb-oz) — add", anchor, printed or "(none on pack)", statement,
+    return [ctx.row(f"US net weight (oz / lb-oz){ADD_SUFFIX}", anchor, printed or "(none on pack)", statement,
                     reason="US labels declare net quantity in metric and US units; no ounce figure exists "
                            "on the pack today.")]
 

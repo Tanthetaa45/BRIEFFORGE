@@ -6,7 +6,7 @@ WHAT THIS FILE IS FOR
     * Finalize is refused while rows are pending; accept / edit / reject / manual rows work; a rejected
       row's elements move to Do-Not-Change; every decision is audit-logged; a final brief is locked;
     * changing an answer during review rebuilds the brief and keeps earlier row decisions;
-    * an artwork whose stages are not merged yet (assemble) gets a friendly error instead of invented data;
+    * other artwork with the AI unavailable gets a friendly error instead of the sample's data;
   * spec acceptance test: an email saying "from 454 g" (pack says 480g) pauses with a blocking
     value_mismatch, end to end through the real parser, locator and reconcile;
     * the async SSE wrapper yields the same events.
@@ -75,8 +75,8 @@ def test_pauses_for_questions_then_review() -> None:
     state = graph.get_state(sid)
     assert state.get("status") == "in_review" and len(state.get("rows", [])) == 15
     assert len(state.get("answers", {})) == 8                            # 1 given + 7 defaults (5 questions + 3 conflicts)
-    # locate / reconcile are real now (Shivang); assemble still uses the fixture until it is merged.
-    assert "assemble" in set(state.get("fallbacks", [])) and "locate" not in set(state.get("fallbacks", []))
+    # Every stage is real now; offline with an empty LLM cache only the email parse uses the fixture.
+    assert state.get("fallbacks", []) == ["parse_email"]
 
 
 def test_paused_session_survives_restart() -> None:

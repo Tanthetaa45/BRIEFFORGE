@@ -206,7 +206,8 @@ def n_assemble(state: AgentState) -> StateUpdate:
         rows, dnc = assemble_mod.assemble(
             _models(state.get("changes", []), EmailChange), _models(state.get("locators", []), Locator),
             _models(state.get("implied", []), ImpliedChange), _models(state.get("conflicts"), Conflict),
-            state.get("answers", {}), _models(state.get("elements", []), ArtworkElement))
+            state.get("answers", {}), _models(state.get("elements", []), ArtworkElement),
+            question_defaults={q["id"]: q["default"] for q in state.get("questions", [])})
         new_rows = _dump(rows)
         out: StateUpdate = {"do_not_change": _dump(dnc)}
     except NotImplementedError:
