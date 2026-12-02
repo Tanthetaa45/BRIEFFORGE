@@ -504,6 +504,11 @@ def get_state(session_id: str) -> AgentState:
     return values
 
 
+def get_pdf_path(session_id: str) -> Path:
+    """Return the registered artwork PDF path for a session. KeyError if unknown."""
+    return Path(db.get_session(session_id)["pdf_path"])
+
+
 def audit_log(session_id: str) -> list[JSONDict]:
     """Every human decision for this session, oldest first."""
     db.get_session(session_id)
