@@ -1,0 +1,17 @@
+# Assumptions
+
+Every place where the brief, the spec or the sample files were ambiguous, and the choice we made.
+Add a line whenever you make a new one.
+
+| # | Area | Assumption | Why |
+|---|---|---|---|
+| A1 | Environment | Python 3.12 is used, not the system default 3.15 | PyMuPDF has no wheels for 3.15 yet |
+| A2 | Extraction | Text whose line matches dieline vocabulary ("Orientation", "Front panel", "Copy free", "gl1"…) or is set at ≤ 3 pt is treated as a printer/dieline mark, not artwork copy | The sample is a dieline proof with production annotations mixed into the text layer |
+| A3 | Panels | Panels are found from fold lines that span ≥ 85% of the page width; the tallest band between folds is the main panel row, with flaps above and below | Generic flat-carton structure; falls back to `unknown` with a warning when no folds are found |
+| A4 | Panels | Panel names come from the dieline's own labels ("Front panel", "Principal Display Panel" → front). Narrow columns (< 6% of page width) are glue flaps | Avoids guessing; the spec says to label `unknown` rather than guess |
+| A5 | Barcode | A barcode is a cluster of ≥ 15 thin filled vertical bars. Its human-readable digits on the sample are outlined (not live text), so the barcode element carries no digits; the UPC is available from the content sheet | Spec cut: no vision model in round 1 |
+| A6 | Units | 1 oz = 28.349523125 g; ounces shown to 2 dp, lb-oz to 1 dp, rounding half up (600 g → 21.16 oz / 1 lb 5.2 oz) | Matches the spec's worked example |
+| A7 | Servings | Simplified FDA-style rounding: under 2 → 1 decimal, 2–5 → nearest 0.5, 5 and above → nearest whole; "about" is prefixed when not exact | Exact FDA rules have more edge cases than this prototype needs |
+| A8 | Serving size | The sample prints "Serving size 85" with no unit; it is treated as 85 g, but the user is asked to confirm (default: 85 g) | The content sheet itself says the serving size is unclear |
+| A9 | Email | The problem statement says "three changes"; the email holds five atomic changes (weight, oil, honey, tagline, barcode). We output five atomic items grouped into themes | Nothing is lost; the UI groups by theme |
+| A10 | Sample files | The real hackathon files are committed under `data/samples/` so the demo is repeatable offline | Spec section 14.2 asks for the sample files in the repo |

@@ -1,0 +1,135 @@
+# BriefForge Ripple Rule Pack — editable without code changes.
+# Each rule: when a requested change matches `trigger`, look on the artwork for `targets`
+# (generic regexes over the normalised element text — never artwork-specific strings)
+# and emit an implied row using `handler` (implemented in pipeline/ripple.py).
+# All numbers are computed by knowledge/units.py; the LLM never does arithmetic.
+
+version: 1
+rules:
+  - id: R-WEIGHT-01
+    name: Every metric net-weight statement
+    trigger: {theme: weight}
+    targets: ['\b\d+(?:[.,]\d+)?\s*(?:g|kg)\b']
+    handler: weight_metric_all
+    confidence: 0.95
+    reason: "The net weight appears here too; every occurrence must show the new weight."
+
+  - id: R-WEIGHT-02
+    name: US customary (oz / lb-oz) equivalent
+    trigger: {theme: weight}
+    targets: ['\b\d+(?:\.\d+)?\s*oz\b', 'net\s*wt']
+    handler: weight_us_customary
+    confidence: 0.9
+    reason: "US labels declare net quantity in both metric and US units; the ounce figure must be recalculated for the new weight."
+
+  - id: R-WEIGHT-03
+    name: Servings per container
+    trigger: {theme: weight}
+    targets: ['servings?\s+per\s+(?:container|pack|package)']
+    handler: weight_servings
+    confidence: 0.9
+    question: Q-SERVING
+    reason: "More product in the pack means more servings; servings per container is recalculated from the serving size."
+
+  - id: R-WEIGHT-04
+    name: Size or value claims
+    trigger: {theme: weight}
+    targets: ['family\s+size', '\d+\s*%\s*(?:more|extra|free)', '\bbonus\b', 'value\s+pack', '\bbigger\b']
+    handler: flag_elements
+    confidence: 0.55
+    reason: "Size claims may no longer be accurate after a weight change."
+
+  - id: R-WEIGHT-05
+    name: Physical carton size
+    trigger: {theme: weight, direction: increase}
+    handler: informational_carton
+    confidence: 0.8
+    question: Q-CARTON
+    reason: "A 25% larger fill may need a larger carton; if the dieline changes, every panel position changes with it."
+
+  - id: R-ING-01
+    name: Ingredient order by weight
+    trigger: {theme: recipe, action: [replace, remove]}
+    targets: ['^ingredients?\s*:']
+    handler: ingredient_order
+    confidence: 0.85
+    question: Q-ING-POSITION
+    reason: "Ingredients are listed in descending order by weight; the new ingredient's position and any declared percentage must be confirmed."
+
+  - id: R-ING-02
+    name: Allergen statement
+    trigger: {theme: recipe, action: [replace, remove]}
+    targets: ['\bcontains\b', 'allergen', 'may\s+contain']
+    handler: allergen_check
+    confidence: 0.8
+    reason: "A recipe change can change allergen status; the allergen statement must be re-checked."
+
+  - id: R-ING-03
+    name: Claims or imagery naming the removed ingredient
+    trigger: {theme: recipe, action: [replace, remove]}
+    handler: removed_ingredient_mentions
+    confidence: 0.9
+    reason: "The pack still mentions an ingredient that is being removed from the recipe."
+
+  - id: R-ING-04
+    name: Nutrition values after sweetener change
+    trigger: {theme: recipe, ingredient_class: sweetener}
+    targets: ['total\s+sugars', 'added\s+sugars', '\bsugars\b']
+    handler: nutrition_tbd
+    confidence: 0.85
+    question: Q-SUGARS
+    reason: "Changing the sweetener changes sugar values; new figures must come from the lab, not be estimated."
+
+  - id: R-ING-05
+    name: Oil narrowed to one type
+    trigger: {theme: recipe, ingredient_class: oil}
+    targets: ['\boils?\b']
+    handler: oil_single
+    confidence: 0.9
+    reason: "The oil declaration lists alternatives; with a single oil the alternatives and 'varying proportions' wording go."
+
+  - id: R-ING-06
+    name: Sweetener claims (no added sugar)
+    trigger: {theme: recipe, ingredient_class: sweetener}
+    targets: ['no\s+added\s+sugars?', 'sugar[\s-]free', 'unsweetened', 'no\s+refined\s+sugar']
+    handler: claim_conflict
+    confidence: 0.75
+    reason: "The pack claims no added sugar, but the recipe uses an added sweetener; the claim must be reviewed by regulatory."
+
+  - id: R-ING-07
+    name: Dietary claims affected by ingredient change
+    trigger: {theme: recipe, action: [replace, remove]}
+    targets: ['vegan', 'vegetarian', 'plant[\s-]based', 'dairy[\s-]free', 'gluten[\s-]free']
+    handler: dietary_claim
+    confidence: 0.7
+    reason: "Dietary claims depend on ingredients; confirm the claim against the new recipe."
+
+  - id: R-COPY-01
+    name: Other occurrences of replaced copy
+    trigger: {theme: copy}
+    handler: copy_other_occurrences
+    confidence: 0.9
+    reason: "The same copy appears in another place on the pack."
+
+  - id: R-COPY-02
+    name: New copy length
+    trigger: {theme: copy, action: replace}
+    handler: copy_length
+    confidence: 0.9
+    threshold: 0.15
+    reason: "The new copy is noticeably longer than the old; it may not fit the same space at the same type size."
+
+  - id: R-BAR-01
+    name: Barcode left empty
+    trigger: {theme: barcode, action: leave_empty}
+    handler: barcode_empty
+    confidence: 0.95
+    question: Q-BARCODE
+    reason: "The new barcode is not yet available; the space must be kept, not filled with a placeholder or the old code."
+
+# Ingredient vocabularies used by triggers (generic food knowledge, not artwork-specific).
+ingredient_classes:
+  sweetener: [honey, sugar, syrup, date syrup, maple, agave, molasses, coconut sugar, cane sugar, stevia, sucralose, dextrose, fructose, glucose, nectar]
+  oil: [oil, rapeseed, canola, sunflower, palm, olive, coconut oil, soybean, vegetable oil]
+  animal: [honey, milk, egg, gelatin, whey, butter, cream, beeswax, lanolin, carmine]
+  allergen: [milk, egg, peanut, tree nut, almond, walnut, pecan, cashew, hazelnut, soy, wheat, gluten, fish, shellfish, sesame]

@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+langgraph
+langgraph-checkpoint-sqlite
+pydantic>=2
+pymupdf
+rapidfuzz
+openpyxl
+reportlab
+tenacity
+groq
+sqlalchemy
+pyyaml
+python-multipart
+python-dotenv
+pytest
+httpx

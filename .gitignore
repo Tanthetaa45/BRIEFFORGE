@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+data/cache/
+data/sessions/
+data/briefforge.db
+node_modules/
+.next/
+.DS_Store
+
+# Internal design spec (kept local, not published)
+docs/*.docx
