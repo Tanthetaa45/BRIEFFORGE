@@ -1,0 +1,34 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "peanut icon",
+    "kind": "icon",
+    "text": "",
+    "depicts": "peanut shell",
+    "box_2d": [
+     64.0,
+     708.0,
+     110.0,
+     778.0
+    ]
+   },
+   {
+    "label": "peanut icon",
+    "kind": "icon",
+    "text": "",
+    "depicts": "peanut shell",
+    "box_2d": [
+     61.0,
+     889.0,
+     111.0,
+     948.0
+    ]
+   }
+  ]
+ }
+}

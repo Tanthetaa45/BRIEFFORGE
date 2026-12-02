@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nPringles Original: we're dropping sunflower oil from the vegetable oil blend.\n>>>\n\nNUMBERED SENTENCES:\nS1: Pringles Original:\nS2: we're dropping sunflower oil from the vegetable oil blend.",
+ "response": {
+  "changes": [
+   {
+    "theme": "recipe",
+    "action": "remove",
+    "target_description": "sunflower oil in vegetable oil blend",
+    "old_value": "sunflower oil",
+    "new_value": null,
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "we're dropping sunflower oil from the vegetable oil blend."
+   }
+  ]
+ }
+}

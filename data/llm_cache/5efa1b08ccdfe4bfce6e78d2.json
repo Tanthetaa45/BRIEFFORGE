@@ -1,0 +1,46 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "50g",
+    "box_2d": [
+     0.0,
+     592.0,
+     28.0,
+     642.0
+    ]
+   },
+   {
+    "text": "65g",
+    "box_2d": [
+     0.0,
+     804.0,
+     52.0,
+     856.0
+    ]
+   },
+   {
+    "text": "Ingredients: Whole Grain Oats, Corn Starch,\nSugar, Salt, Tripotassium Phosphate, Wheat\nStarch, Vitamin E (mixed tocopherols) Added to\nPreserve Freshness.",
+    "box_2d": [
+     18.0,
+     14.0,
+     388.0,
+     928.0
+    ]
+   },
+   {
+    "text": "Vitamins and Minerals: Calcium Carbonate, Iron\nand Zinc (mineral nutrients), Vitamin C (sodium\nascorbate), A B Vitamin (niacinamide), Vitamin B.\n(pyridoxine hydrochloride), Vitamin A (palmitate),\nVitamin B₁ (thiamin mononitrate), A B Vitamin (folic\nacid), Vitamin B12, Vitamin D₃.",
+    "box_2d": [
+     380.0,
+     11.0,
+     959.0,
+     958.0
+    ]
+   }
+  ]
+ }
+}

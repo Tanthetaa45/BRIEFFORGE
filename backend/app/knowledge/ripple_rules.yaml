@@ -125,6 +125,28 @@ rules:
     confidence: 0.7
     reason: "Dietary claims depend on ingredients; confirm the claim against the new recipe."
 
+  - id: R-ING-08
+    name: Nutrition values after a recipe change
+    trigger: {theme: recipe}
+    targets: ['nutrition\s+facts', 'typical\s+values', 'daily\s+value']
+    handler: nutrition_confirm
+    confidence: 0.7
+    reason: "A change to the recipe or its proportions can change the nutrition values; confirm with the lab whether the panel needs updating."
+
+  - id: R-ING-09
+    name: The same ingredient edit in every language
+    trigger: {theme: recipe, action: [replace, remove]}
+    handler: translated_ingredients
+    confidence: 0.85
+    reason: "The pack repeats the ingredient list in another language; the same change applies there."
+
+  - id: R-PCT-01
+    name: Complementary percentage (composition totals 100%)
+    trigger: {}
+    handler: percentage_complement
+    confidence: 0.9
+    reason: "The shares of a composition must total 100%; the counterpart of the changed share changes too."
+
   - id: R-COPY-01
     name: Other occurrences of replaced copy
     trigger: {theme: copy}
@@ -140,6 +162,13 @@ rules:
     threshold: 0.15
     reason: "The new copy is noticeably longer than the old; it may not fit the same space at the same type size."
 
+  - id: R-COPY-03
+    name: New copy that makes a content or comparative claim
+    trigger: {theme: copy}
+    handler: claim_substantiation
+    confidence: 0.75
+    reason: "The new copy makes a claim about the product's content; the recipe and data must support it before print."
+
   - id: R-BAR-01
     name: Barcode left empty
     trigger: {theme: barcode, action: leave_empty}
@@ -154,3 +183,15 @@ ingredient_classes:
   oil: [oil, rapeseed, canola, sunflower, palm, olive, coconut oil, soybean, vegetable oil]
   animal: [honey, milk, egg, gelatin, whey, butter, cream, beeswax, lanolin, carmine]
   allergen: [milk, egg, peanut, tree nut, almond, walnut, pecan, cashew, hazelnut, soy, wheat, gluten, fish, shellfish, sesame]
+
+# Pictures that imply an ingredient (matched against vision-detected graphics and copy). When the ingredient
+# leaves the recipe, R-ING-03 flags these too: a bee icon on a pack that no longer contains honey.
+ingredient_imagery:
+  honey: [bee, bees, honeycomb, honey dipper, beehive, hive]
+  milk: [cow, milk splash, milk bottle]
+  egg: [egg, hen, chicken]
+  almond: [almond]
+  peanut: [peanut]
+  strawberry: [strawberry, strawberries]
+  blueberry: [blueberry, blueberries]
+  oat: [oat, oats, wheat ear, grain ear]

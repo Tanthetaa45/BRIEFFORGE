@@ -18,6 +18,7 @@ BriefForge reads the email and the artwork PDF (plus an optional content sheet),
 - [Configuration](#configuration)
 - [Usage](#usage)
 - [Database](#database)
+- [Evaluation](#evaluation)
 - [Project structure](#project-structure)
 - [Development guide](#development-guide)
 - [Troubleshooting](#troubleshooting)
@@ -62,7 +63,8 @@ Every row carries its evidence, a confidence score and an accept / edit / reject
 
 | Stage | Responsibility | AI or code |
 |---|---|---|
-| **extract** | Reads every text block from the PDF with its exact string, bounding box and font size. Detects panels from fold lines and dieline labels, separates printer marks from artwork copy, rebuilds curved headlines, detects the barcode from vector bars. | Code (PyMuPDF) |
+| **extract** | Reads every text block from the PDF with its exact string, bounding box and font size. Detects panels from fold lines and dieline labels (or from content when labels are missing), separates printer marks from artwork copy, rebuilds curved and letter-spaced text, merges rotated badge lines, never lets an element span two panels, detects the barcode from vector bars. | Code (PyMuPDF) |
+| **vision** | Gemini looks at the rendered page: logos, certification marks, badges, icons and illustrations become extra elements with their own ids and boxes; barcode digits are read; pages with no live text are OCR'd. | LLM (vision), results become extracted elements |
 | **parse_email** | Splits the email into numbered sentences and extracts atomic changes. Code then enforces that every quote is the email's own words, numbers are not invented, and duplicates are merged. | LLM + code checks |
 | **locate** | Finds every occurrence of each change on the artwork (exact → fuzzy → LLM tie-break over known IDs only). | Code (+ LLM for ties) |
 | **ripple** | Applies an editable rule pack (`ripple_rules.yaml`) to find knock-on changes — ounces, servings, ingredient order, sugar values, claims, allergens — then asks the LLM for anything else, keeping only suggestions that cite a real element verbatim. | Rules + LLM |
@@ -184,6 +186,8 @@ All settings are read from `.env` at the repository root (see `.env.example`). B
 | `make db-migrate` / `make db-revision m="…"` | Apply migrations / create a new one from model changes |
 | `make db-reset` | Delete the local database files and recreate an empty schema |
 | `make test` | Run the backend test suite |
+| `make eval` / `make eval-offline` | Run the evaluation set (12 realistic emails) on the live model / from cached replies |
+| `make eval-artworks` / `make eval-artworks-offline` | Run the generalisation suite (15 real artworks from the web) |
 | `make typecheck` | Run pyright (same checker as VS Code Pylance); must report 0 errors |
 
 ### Run on your own artwork
@@ -289,6 +293,46 @@ Tests always use their own temporary database, so they never touch your local da
 
 ---
 
+## Evaluation
+
+`data/eval/cases.yaml` holds realistic change-request emails for the sample carton, each with the outcomes a correct brief must contain (and what it must **not** contain). `make eval` runs them through the real pipeline and reports pass / fail per check; `make eval-offline` replays cached model replies.
+
+| Case | What it tests |
+|---|---|
+| paraphrase | the sample's five changes in completely different wording |
+| informal | terse shorthand ("pls make it 500g n swap the honey…") |
+| ounces | a weight given in oz, converted to grams |
+| remove-claim | "drop the GMO free badge": the badge is removed, other mentions only flagged |
+| new-allergen | almonds → cashews: the allergen statement must update |
+| rename | "BERRY CRUNCH" renamed on every panel |
+| add-flash | new copy placed on the named panel, plus a claim-substantiation check |
+| barcode-digits | new UPC given instead of "leave empty" |
+| percentage | 79% → 82% oats: one "confirm nutrition with the lab" row, no noise |
+| no-change | a thank-you email: zero rows |
+| lose-organic | a concept change: the USDA Organic mark and the "certified organic" claim |
+| brand-rename | brand name in copy **and** in the logo artwork |
+
+Current result: **12/12 cases, 60/60 checks**.
+
+### Generalisation suite: 15 real artworks
+
+To make sure BriefForge is not tuned to one carton, `data/eval/artworks/` holds **15 real packs found online**
+(sources and licences in `data/eval/artworks/SOURCES.md`) with one realistic change email each:
+
+| Group | Artworks | What they stress |
+|---|---|---|
+| Dietary supplements (NIH label database) | 5 flat labels | no dieline, vertical / per-letter tracked headings, g + lb + oz statements, tablet counts |
+| Pesticide labels (US EPA) | 4 multi-page booklets, 2 of them scans | multi-page, OCR-garbled text layers, compositions totalling 100%, bilingual signal words |
+| Product photos (Open Food Facts) | 6 photos, no text layer | OCR, a 90°-rotated can, French copy, a tiny bilingual EN/ES list, lb-oz-g weights |
+
+Current result: **15/15 cases, 34/34 checks** (`make eval-artworks`). Its first run scored 11/15 and exposed the
+fixes now in the pipeline: weight statements rewritten in every unit, serving sizes read in grams, the
+"other ingredients" share recomputed, two edits to one element merged, translated ingredient lists updated.
+
+Add a case whenever a real email or artwork produces a wrong brief; fix it; keep it.
+
+---
+
 ## Project structure
 
 ```
@@ -302,6 +346,8 @@ Tests always use their own temporary database, so they never touch your local da
 │   └── CONTRACTS.md              interfaces between modules: stage signatures, session API, HTTP API, SSE events
 ├── data/
 │   ├── samples/                  hackathon inputs (artwork.pdf, content_sheet.xlsx, email.txt)
+│   ├── eval/cases.yaml           evaluation set: emails + expected brief contents
+│   ├── eval/artworks/            15 real test artworks + cases.yaml + SOURCES.md
 │   └── llm_cache/                cached LLM replies for offline demos (committed)
 ├── backend/
 │   ├── requirements.txt
@@ -314,8 +360,10 @@ Tests always use their own temporary database, so they never touch your local da
 │   │   ├── graph.py              LangGraph agent + session interface used by routes and the demo
 │   │   ├── db.py                 sessions, audit log, agent checkpoints (SQLite)
 │   │   ├── demo.py               terminal demo (`make demo`)
+│   │   ├── evaluate.py           evaluation harness (`make eval`)
 │   │   ├── pipeline/
 │   │   │   ├── extract.py        PDF → elements, panels, barcode, page renders
+│   │   │   ├── vision.py         logos / marks / icons, barcode digits, OCR (Gemini vision)
 │   │   │   ├── email_parser.py   email → numbered sentences + atomic changes
 │   │   │   ├── locator.py        where each change sits on the artwork
 │   │   │   ├── ripple.py         implied changes: rule pack + LLM suggestions
@@ -436,6 +484,9 @@ Write a function `(model, messages, temperature) -> str` in `backend/app/llm/gat
 | Ripple engine (rules + AI suggestions) | ✅ Implemented |
 | LangGraph agent, sessions, audit log | ✅ Implemented |
 | SQLite persistence with Alembic migrations | ✅ Implemented |
+| Vision pass (logos, marks, icons, barcode digits), OCR for outlined artwork, content-based panel names | ✅ Implemented |
+| Evaluation set (12 cases) | ✅ 12/12 passing |
+| Generalisation suite (15 real artworks: supplements, pesticides, product photos) | ✅ 15/15 passing |
 | Locator, content-sheet reader, reconcile (conflicts + questions) | ✅ Implemented |
 | Brief assembly (six columns, answers applied, Do-Not-Change groups) and verifier | ✅ Implemented — the whole pipeline runs for real on any artwork + email |
 | HTTP routes + SSE, exports, frontend | 🚧 In progress |

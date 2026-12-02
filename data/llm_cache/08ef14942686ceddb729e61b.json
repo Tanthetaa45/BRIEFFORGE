@@ -1,0 +1,46 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "nutella logo",
+    "kind": "logo",
+    "text": "nutella FERRERO",
+    "depicts": "nutella brand logo with black and red letters",
+    "box_2d": [
+     555.0,
+     171.0,
+     661.0,
+     804.0
+    ]
+   },
+   {
+    "label": "illustration",
+    "kind": "illustration",
+    "text": "",
+    "depicts": "bread slice with spread, knife, hazelnuts, flower and glass of milk",
+    "box_2d": [
+     637.0,
+     212.0,
+     783.0,
+     778.0
+    ]
+   },
+   {
+    "label": "barcode",
+    "kind": "barcode",
+    "text": "3 0176",
+    "depicts": "barcode vertical lines",
+    "box_2d": [
+     647.0,
+     822.0,
+     747.0,
+     862.0
+    ]
+   }
+  ]
+ }
+}

@@ -56,10 +56,9 @@ def build() -> dict[str, Any]:
     E_SERV = find(lambda e: "servings per container" in e["text"])
     E_NUT = find(lambda e: "Total Sugars" in e["text"])
     E_BAR = find(lambda e: e["kind"] == "barcode")
-    E_NAS1 = find(lambda e: e["text"].strip() == "NO ADDED")
-    E_NAS2 = find(lambda e: e["text"].strip() == "SUGAR")
+    E_NAS = find(lambda e: e["text"].strip() == "NO ADDED SUGAR")   # rotated badge, one element
     E_SUG_ICON = find(lambda e: "Sugars 2.4g" in e["text"])          # back-panel nutrition icons
-    E_PER100 = find(lambda e: "s u g a r s" in e["text"])            # letter-spaced per-100 g table
+    E_PER100 = find(lambda e: "of which sugars" in e["text"])        # per-100 g table (printed letter-spaced)
     E_VEG2 = find(lambda e: "suitable for vegetarians" in e["text"])
     ing = els[E_ING]["text"]
 
@@ -131,10 +130,10 @@ def build() -> dict[str, Any]:
                       element_ids=[E_NUT], current_value="Total Sugars 18g Incl. 0g Added Sugars",
                       new_value="TBD — new values from lab", reason=SUGAR_REASON, confidence=0.85, needs_question="Q-SUGARS"),
         ImpliedChange(id="I6", rule_id="R-ING-04", trigger_change_id="C3", element="Typical values per 100 g — sugars",
-                      element_ids=[E_PER100], current_value="of w h i c h s u g a r s 1 5 g",
+                      element_ids=[E_PER100], current_value="of which sugars 15g",
                       new_value="TBD — new values from lab", reason=SUGAR_REASON, confidence=0.85, needs_question="Q-SUGARS"),
         ImpliedChange(id="I7", rule_id="R-ING-06", trigger_change_id="C3", element="'NO ADDED SUGAR' claim",
-                      element_ids=[E_NAS1, E_NAS2], current_value="NO ADDED SUGAR",
+                      element_ids=[E_NAS], current_value="NO ADDED SUGAR",
                       new_value="Review with regulatory — remove or reword",
                       reason="Date syrup is an added sugar, so the 'No added sugar' claim may not be permitted.",
                       confidence=0.75),
@@ -167,7 +166,7 @@ def build() -> dict[str, Any]:
         Conflict(id="K3", change_id="C3", kind="claim_conflict",
                  description="Artwork claims 'NO ADDED SUGAR' but the recipe has honey, coconut sugar and will have date syrup.",
                  evidence={"artwork": "NO ADDED SUGAR", "ingredients": "Honey (1%), Coconut Sugar"},
-                 element_ids=[E_NAS1, E_NAS2], options=["Flag for regulatory review", "Remove the claim", "Keep the claim"],
+                 element_ids=[E_NAS], options=["Flag for regulatory review", "Remove the claim", "Keep the claim"],
                  default_option="Flag for regulatory review", blocking=True),
     ]
 

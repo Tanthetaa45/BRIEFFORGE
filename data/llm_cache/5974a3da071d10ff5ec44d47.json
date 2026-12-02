@@ -1,0 +1,32 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nLife Extension Mix powder: net weight increases from 360g to 420g. Servings per container go from about 30 to about 35.\n>>>\n\nNUMBERED SENTENCES:\nS1: Life Extension Mix powder:\nS2: net weight increases from 360g to 420g.\nS3: Servings per container go from about 30 to about 35.",
+ "response": {
+  "changes": [
+   {
+    "theme": "weight",
+    "action": "replace",
+    "target_description": "Net weight",
+    "old_value": "360g",
+    "new_value": "420g",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "net weight increases from 360g to 420g."
+   },
+   {
+    "theme": "other",
+    "action": "replace",
+    "target_description": "Servings per container",
+    "old_value": "about 30",
+    "new_value": "about 35",
+    "source_sentence_ids": [
+     "S3"
+    ],
+    "source_quote": "Servings per container go from about 30 to about 35."
+   }
+  ]
+ }
+}

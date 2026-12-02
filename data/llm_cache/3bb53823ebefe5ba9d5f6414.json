@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.1-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nCheerios family size: the box goes from 18 oz (510g) to 20 oz (567g).\n>>>\n\nNUMBERED SENTENCES:\nS1: Cheerios family size:\nS2: the box goes from 18 oz (510g) to 20 oz (567g).",
+ "response": {
+  "changes": [
+   {
+    "theme": "weight",
+    "action": "replace",
+    "target_description": "Net weight",
+    "old_value": "18 oz (510g)",
+    "new_value": "20 oz (567g)",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "the box goes from 18 oz (510g) to 20 oz (567g)."
+   }
+  ]
+ }
+}

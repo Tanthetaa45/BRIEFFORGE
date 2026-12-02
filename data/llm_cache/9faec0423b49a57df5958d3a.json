@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nNutella jar: the per-portion energy on the front label changes from 81 kcal to 80 kcal (15g portion).\n>>>\n\nNUMBERED SENTENCES:\nS1: Nutella jar:\nS2: the per-portion energy on the front label changes from 81 kcal to 80 kcal (15g portion).",
+ "response": {
+  "changes": [
+   {
+    "theme": "copy",
+    "action": "replace",
+    "target_description": "per-portion energy on the front label",
+    "old_value": "81 kcal",
+    "new_value": "80 kcal",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "the per-portion energy on the front label changes from 81 kcal to 80 kcal"
+   }
+  ]
+ }
+}

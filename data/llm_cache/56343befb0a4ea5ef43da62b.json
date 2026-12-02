@@ -1,0 +1,19 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "nutella",
+    "box_2d": [
+     554.0,
+     163.0,
+     652.0,
+     807.0
+    ]
+   }
+  ]
+ }
+}

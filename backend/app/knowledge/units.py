@@ -140,3 +140,129 @@ def pct_longer(old: str, new: str) -> float:
     o = len(" ".join(old.split()))
     n = len(" ".join(new.split()))
     return (n - o) / o if o else 0.0
+
+
+# ---------------------------------------------------------------- rewriting a printed weight statement
+_TOKEN_RE = re.compile(
+    r"(?P<lboz>(?<![\w.])(?P<lb>\d+)\s*lbs?\.?\s*(?P<oz>\d+(?:[.,]\d+)?)\s*oz)"     # 1 LB 2 OZ
+    r"|(?P<single>(?<![\w.])(?P<num>\d+(?:[.,]\d+)?)\s*(?P<unit>kg|g|gr|grams?|oz|lbs?)\b)", re.I)
+
+
+def _fmt_like(value: float, printed: str, inexact_dp: int = 2) -> str:
+    """Format `value` with the printed number's decimals and decimal mark ('12.70' -> '14.82', '18' -> '20').
+    A whole number on the artwork is kept whole only if the new value is whole too: 18 OZ -> 20.25 OZ,
+    never '20 OZ' (a net quantity is never silently rounded to an integer)."""
+    comma = "," in printed
+    dp = len(re.split(r"[.,]", printed)[1]) if re.search(r"[.,]", printed) else 0
+    shown = round_half_up(value, dp)
+    if dp == 0 and abs(shown - value) > 0.005 + 1e-9:
+        dp, shown = inexact_dp, round_half_up(value, inexact_dp)
+    s = f"{shown:.{dp}f}"
+    return s.replace(".", ",") if comma else s
+
+
+def weight_from_text(text: str, prefer_metric: bool = True) -> float | None:
+    """Grams stated in free text ('20 oz (567g)' -> 567: the metric figure wins when both are given)."""
+    ws = parse_weights(text)
+    if not ws:
+        m = LB_OZ_RE.search(text)
+        return int(m.group(1)) * G_PER_LB + float(m.group(2)) * G_PER_OZ if m else None
+    metric = [w for w in ws if w.unit in ("g", "gr", "gram", "grams", "kg")]
+    return (metric[0] if prefer_metric and metric else ws[0]).grams
+
+
+def rewrite_weights(text: str, old_g: float, new_g: float, tol: float = 0.015,
+                    units_only: tuple[str, ...] | None = None) -> tuple[str, str] | None:
+    """Every weight in `text` equal to old_g (within `tol`, printed figures are rounded) rewritten to new_g
+    in the SAME unit and format: 'NET WT 1 LB 2 OZ (18 OZ) (510g)' -> ('1 LB 2 OZ (18 OZ) (510g)',
+    '1 LB 4 OZ (20 OZ) (567g)'). Returns (current span, new span) or None when nothing matches.
+    `units_only` limits which units are rewritten (e.g. ('oz', 'lb') for the US-units rule)."""
+    hits: list[tuple[int, int, str]] = []
+    for m in _TOKEN_RE.finditer(text):
+        if m.group("lboz"):
+            grams = int(m.group("lb")) * G_PER_LB + float(m.group("oz").replace(",", ".")) * G_PER_OZ
+            unit = "lboz"
+        else:
+            unit = m.group("unit").lower()
+            grams = float(m.group("num").replace(",", ".")) * _UNIT_G[unit]
+        family = {"lboz": "lb", "lbs": "lb", "gr": "g", "gram": "g", "grams": "g"}.get(unit, unit)
+        if units_only is not None and family not in units_only:
+            continue
+        if abs(grams - old_g) > tol * old_g:
+            continue
+        raw = m.group(0)
+        if unit == "lboz":
+            total_oz = new_g / G_PER_OZ
+            lb = int(total_oz // 16)
+            rem = total_oz - lb * 16
+            new_oz = _fmt_like(rem, m.group("oz"), inexact_dp=1)     # lb-oz convention: 1 decimal
+            if float(new_oz.replace(",", ".")) >= 16:
+                lb, new_oz = lb + 1, _fmt_like(0.0, m.group("oz"))
+            new_raw = raw[:m.start("lb") - m.start()] + str(lb) + raw[m.end("lb") - m.start():m.start("oz") - m.start()] \
+                + new_oz + raw[m.end("oz") - m.start():]
+        else:
+            new_raw = raw.replace(m.group("num"), _fmt_like(new_g / _UNIT_G[unit], m.group("num")), 1)
+        hits.append((m.start(), m.end(), new_raw))
+    if not hits:
+        return None
+    start, end = hits[0][0], hits[-1][1]
+    label = re.search(r"net\s*(?:wt|weight|contents|quantity)\.?\s*:?\s*$", text[:start], re.I)
+    if label:
+        start = label.start()                       # keep "NET WT" with its figures: what the designer looks for
+    # Close a bracket the span opened ("360g (0.79 lb. or 12.70 oz" + ".)").
+    while text[start:end].count("(") > text[start:end].count(")"):
+        nxt = text.find(")", end)
+        if nxt < 0:
+            break
+        end = nxt + 1
+    current = text[start:end]
+    new, pos = [], start
+    for s, e, rep in hits:
+        new.append(text[pos:s] + rep)
+        pos = e
+    new.append(text[pos:end])
+    return current, "".join(new)
+
+
+_SERVING_GRAMS_RE = re.compile(r"serving\s+size\s*:?\s*([^•\n]{0,60}?)(\d+(?:[.,]\d+)?)\s*(g|grams?|ml)\b", re.I)
+_SERVING_NUM_RE = re.compile(r"serving\s+size\s*:?\s*(\d+(?:[.,]\d+)?)\s*(g|grams?|ml)?\b", re.I)
+
+
+def serving_grams(text: str) -> tuple[float, bool] | None:
+    """Serving size in grams from a 'Serving size …' statement: (grams, unit_was_stated).
+    '3 Scoops (approx. 12 grams)' -> (12, True); '1 cup (28g)' -> (28, True); 'Serving size 85' -> (85, False);
+    '2 Tablets' -> None (a count, not a mass)."""
+    m = _SERVING_GRAMS_RE.search(text)
+    if m:
+        return float(m.group(2).replace(",", ".")), True
+    m = _SERVING_NUM_RE.search(text)
+    if not m:
+        return None
+    after = text[m.end():m.end() + 12].strip().lower()
+    if not m.group(2) and re.match(r"[a-z]", after):           # "2 Tablets", "3 scoops": a count
+        return None
+    return float(m.group(1).replace(",", ".")), bool(m.group(2))
+
+
+_SERVINGS_LINE_RE = re.compile(
+    r"(?:(?:about\s+)?\d+(?:[.,]\d+)?\s+servings?\s+per\s+(?:container|pack|package))"
+    r"|(?:servings?\s+per\s+(?:container|pack|package)\s*:?\s*(?:about\s+)?\d+(?:[.,]\d+)?)", re.I)
+
+
+def servings_line(text: str) -> str | None:
+    """The printed servings statement in either word order ('8 servings per container' /
+    'Servings Per Container About 30')."""
+    m = _SERVINGS_LINE_RE.search(text)
+    return m.group(0) if m else None
+
+
+def replace_servings(line: str, net_g: float, serving_g: float) -> str:
+    """Rewrite a printed servings statement for a new net weight, keeping its word order and case."""
+    r, exact = round_servings(servings(net_g, serving_g))
+    num = f"{r:g}"
+    m = re.search(r"(about\s+)?(\d+(?:[.,]\d+)?)", line, re.I)
+    if not m:
+        return line
+    # "about" only when the result is rounded; keep the artwork's own capitalisation of it.
+    about = "" if exact else (m.group(1) or ("About " if line.istitle() else "about "))
+    return line[:m.start()] + about + num + line[m.end():]

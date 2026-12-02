@@ -1,0 +1,37 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "PRINGLES",
+    "box_2d": [
+     235.0,
+     178.0,
+     335.0,
+     786.0
+    ]
+   },
+   {
+    "text": "ORIGINAL",
+    "box_2d": [
+     374.0,
+     185.0,
+     417.0,
+     783.0
+    ]
+   },
+   {
+    "text": "5.2 oz",
+    "box_2d": [
+     886.0,
+     260.0,
+     959.0,
+     874.0
+    ]
+   }
+  ]
+ }
+}

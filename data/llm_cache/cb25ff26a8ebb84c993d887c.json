@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.1-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nPermethrin 3.2 EWC: the active ingredient goes from 3.20% to 3.50%. Please update the label.\n>>>\n\nNUMBERED SENTENCES:\nS1: Permethrin 3.2 EWC:\nS2: the active ingredient goes from 3.20% to 3.50%.\nS3: Please update the label.",
+ "response": {
+  "changes": [
+   {
+    "theme": "recipe",
+    "action": "replace",
+    "target_description": "active ingredient",
+    "old_value": "3.20%",
+    "new_value": "3.50%",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "the active ingredient goes from 3.20% to 3.50%"
+   }
+  ]
+ }
+}

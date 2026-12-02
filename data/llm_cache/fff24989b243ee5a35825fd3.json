@@ -1,0 +1,106 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "LU Logo",
+    "kind": "logo",
+    "text": "LU",
+    "depicts": "LU red logo",
+    "box_2d": [
+     73.0,
+     31.0,
+     153.0,
+     90.0
+    ]
+   },
+   {
+    "label": "Charte Harmony Certification",
+    "kind": "certification",
+    "text": "CHARTE HARMONY",
+    "depicts": "Harmony charter wheat stalk seal",
+    "box_2d": [
+     58.0,
+     366.0,
+     137.0,
+     429.0
+    ]
+   },
+   {
+    "label": "Prince Brand Mark",
+    "kind": "brand_mark",
+    "text": "PRINCE",
+    "depicts": "Prince text logo with crown",
+    "box_2d": [
+     108.0,
+     36.0,
+     318.0,
+     431.0
+    ]
+   },
+   {
+    "label": "Prince Mascot",
+    "kind": "mascot",
+    "text": "",
+    "depicts": "Prince character in superhero costume",
+    "box_2d": [
+     323.0,
+     21.0,
+     584.0,
+     363.0
+    ]
+   },
+   {
+    "label": "Biscuit Illustration",
+    "kind": "illustration",
+    "text": "",
+    "depicts": "Bitten chocolate sandwich cookie",
+    "box_2d": [
+     444.0,
+     73.0,
+     719.0,
+     411.0
+    ]
+   },
+   {
+    "label": "Flying Biscuit Pieces",
+    "kind": "illustration",
+    "text": "",
+    "depicts": "Small pieces of biscuit flying",
+    "box_2d": [
+     435.0,
+     381.0,
+     493.0,
+     440.0
+    ]
+   },
+   {
+    "label": "Flying Biscuit Piece 2",
+    "kind": "illustration",
+    "text": "",
+    "depicts": "Small piece of biscuit flying",
+    "box_2d": [
+     545.0,
+     377.0,
+     658.0,
+     439.0
+    ]
+   },
+   {
+    "label": "Stacked Biscuits",
+    "kind": "illustration",
+    "text": "",
+    "depicts": "Stack of chocolate sandwich cookies",
+    "box_2d": [
+     684.0,
+     52.0,
+     836.0,
+     547.0
+    ]
+   }
+  ]
+ }
+}

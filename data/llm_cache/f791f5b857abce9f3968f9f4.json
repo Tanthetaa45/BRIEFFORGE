@@ -1,0 +1,274 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3-flash-preview",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "No Added Sugar Badge",
+    "kind": "claim_badge",
+    "text": "NO ADDED SUGAR",
+    "depicts": "circular badge with an upward arrow",
+    "box_2d": [
+     188,
+     135,
+     248,
+     185
+    ]
+   },
+   {
+    "label": "Oven Baked Badge",
+    "kind": "claim_badge",
+    "text": "OVEN BAKED",
+    "depicts": "circular badge with text",
+    "box_2d": [
+     211,
+     198,
+     261,
+     244
+    ]
+   },
+   {
+    "label": "GMO Free Badge",
+    "kind": "claim_badge",
+    "text": "GMO FREE",
+    "depicts": "circular badge with text",
+    "box_2d": [
+     278,
+     165,
+     331,
+     207
+    ]
+   },
+   {
+    "label": "Dancing Fish Logo",
+    "kind": "logo",
+    "text": "DANCING FISH",
+    "depicts": "brand name in an arch over a dancing fish mascot",
+    "box_2d": [
+     211,
+     595,
+     350,
+     743
+    ]
+   },
+   {
+    "label": "Certified Vegan Mark",
+    "kind": "certification",
+    "text": "CERTIFIED VEGAN VEGAN.ORG",
+    "depicts": "heart with a V inside a circle",
+    "box_2d": [
+     288,
+     756,
+     354,
+     811
+    ]
+   },
+   {
+    "label": "Dancing Fish Logo",
+    "kind": "logo",
+    "text": "DANCING FISH",
+    "depicts": "brand name in an arch over a dancing fish mascot",
+    "box_2d": [
+     379,
+     70,
+     446,
+     143
+    ]
+   },
+   {
+    "label": "Berry Crunch Badge",
+    "kind": "claim_badge",
+    "text": "BERRY CRUNCH",
+    "depicts": "purple rounded rectangle with text",
+    "box_2d": [
+     458,
+     58,
+     477,
+     158
+    ]
+   },
+   {
+    "label": "Calories Icon",
+    "kind": "icon",
+    "text": "Calories 197kJ 48kcal 4%",
+    "depicts": "nutritional information bubble",
+    "box_2d": [
+     549,
+     51,
+     573,
+     95
+    ]
+   },
+   {
+    "label": "Fat Icon",
+    "kind": "icon",
+    "text": "Fat 3.8g 4%",
+    "depicts": "nutritional information bubble",
+    "box_2d": [
+     575,
+     51,
+     598,
+     95
+    ]
+   },
+   {
+    "label": "Saturates Icon",
+    "kind": "icon",
+    "text": "Saturates 1.1g 6%",
+    "depicts": "nutritional information bubble",
+    "box_2d": [
+     600,
+     51,
+     623,
+     95
+    ]
+   },
+   {
+    "label": "Sugars Icon",
+    "kind": "icon",
+    "text": "Sugars 2.4g 3%",
+    "depicts": "nutritional information bubble",
+    "box_2d": [
+     625,
+     51,
+     648,
+     95
+    ]
+   },
+   {
+    "label": "Salt Icon",
+    "kind": "icon",
+    "text": "Salt 0.4g 10%",
+    "depicts": "nutritional information bubble",
+    "box_2d": [
+     650,
+     51,
+     673,
+     95
+    ]
+   },
+   {
+    "label": "USDA Organic Mark",
+    "kind": "certification",
+    "text": "USDA ORGANIC",
+    "depicts": "USDA Organic seal",
+    "box_2d": [
+     686,
+     208,
+     743,
+     258
+    ]
+   },
+   {
+    "label": "Dancing Fish Granola Logo",
+    "kind": "logo",
+    "text": "DANCING FISH GRANOLA",
+    "depicts": "small fish mascot and brand name",
+    "box_2d": [
+     710,
+     251,
+     768,
+     323
+    ]
+   },
+   {
+    "label": "Barcode",
+    "kind": "barcode",
+    "text": "1 20000 00003 6",
+    "depicts": "UPC barcode",
+    "box_2d": [
+     728,
+     66,
+     764,
+     132
+    ]
+   },
+   {
+    "label": "Granola Logo",
+    "kind": "logo",
+    "text": "GRANOLA PACKED WITH GOODNESS",
+    "depicts": "stylized brand text",
+    "box_2d": [
+     391,
+     182,
+     552,
+     323
+    ]
+   },
+   {
+    "label": "Granola Bowl Photo",
+    "kind": "photo",
+    "text": "",
+    "depicts": "bowl of granola with raspberries and blueberries",
+    "box_2d": [
+     478,
+     223,
+     698,
+     342
+    ]
+   },
+   {
+    "label": "Granola Logo",
+    "kind": "logo",
+    "text": "GRANOLA PACKED WITH GOODNESS",
+    "depicts": "stylized brand text",
+    "box_2d": [
+     383,
+     538,
+     548,
+     801
+    ]
+   },
+   {
+    "label": "Granola Bowl Photo",
+    "kind": "photo",
+    "text": "",
+    "depicts": "close-up of granola with raspberries and blueberries",
+    "box_2d": [
+     525,
+     523,
+     786,
+     816
+    ]
+   },
+   {
+    "label": "Berry Crunch Badge",
+    "kind": "claim_badge",
+    "text": "BERRY CRUNCH",
+    "depicts": "purple rounded rectangle with text",
+    "box_2d": [
+     742,
+     667,
+     767,
+     791
+    ]
+   },
+   {
+    "label": "Recycling Symbol",
+    "kind": "recycling",
+    "text": "PAPERBOARD PACKAGING RECYCLABLE",
+    "depicts": "recycling arrows around a box",
+    "box_2d": [
+     391,
+     891,
+     431,
+     925
+    ]
+   },
+   {
+    "label": "Esko Logo",
+    "kind": "logo",
+    "text": "PACKAGING POWERED BY esko",
+    "depicts": "Esko company logo",
+    "box_2d": [
+     751,
+     849,
+     768,
+     971
+    ]
+   }
+  ]
+ }
+}

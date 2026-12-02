@@ -1,0 +1,82 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "General Mills Logo",
+    "kind": "logo",
+    "text": "General Mills",
+    "depicts": "Curved G spoon logo",
+    "box_2d": [
+     15.0,
+     17.0,
+     102.0,
+     95.0
+    ]
+   },
+   {
+    "label": "Box Tops for Education",
+    "kind": "certification",
+    "text": "10¢ OFFICIAL COUPON BOX TOPS EDUCATION EXPIRES 1/1/16",
+    "depicts": "Box Tops for Education logo badge",
+    "box_2d": [
+     41.0,
+     804.0,
+     137.0,
+     971.0
+    ]
+   },
+   {
+    "label": "Cheerios Brand Logo",
+    "kind": "logo",
+    "text": "Cheerios",
+    "depicts": "Cheerios text with O shaped like a cereal piece",
+    "box_2d": [
+     95.0,
+     107.0,
+     287.0,
+     856.0
+    ]
+   },
+   {
+    "label": "Heart Shaped Bowl Illustration",
+    "kind": "photo",
+    "text": "",
+    "depicts": "Heart-shaped bowl filled with Cheerios and strawberries in milk",
+    "box_2d": [
+     433.0,
+     179.0,
+     858.0,
+     765.0
+    ]
+   },
+   {
+    "label": "Cholesterol Claim Badge",
+    "kind": "claim_badge",
+    "text": "CAN HELP LOWER CHOLESTEROL AS PART OF A HEART HEALTHY DIET",
+    "depicts": "Red heart shaped claim badge",
+    "box_2d": [
+     670.0,
+     79.0,
+     839.0,
+     335.0
+    ]
+   },
+   {
+    "label": "Recycling Symbol",
+    "kind": "recycling",
+    "text": "",
+    "depicts": "Mobius loop recycling symbol",
+    "box_2d": [
+     950.0,
+     362.0,
+     970.0,
+     385.0
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.1-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "parenthesis_left_top",
+    "kind": "icon",
+    "text": "",
+    "depicts": "left parenthesis symbol",
+    "box_2d": [
+     373.0,
+     38.0,
+     390.0,
+     46.0
+    ]
+   },
+   {
+    "label": "parenthesis_left_bottom",
+    "kind": "icon",
+    "text": "",
+    "depicts": "left parenthesis symbol",
+    "box_2d": [
+     622.0,
+     36.0,
+     639.0,
+     44.0
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "69b022823d03",
+ "user": "LIST:\nINGREDIENTES: PAPAS SECAS, ACEITE VEGETAL (MAÍZ, SEMILLA DE ALGODÓN, SOYA ALTO OLEICO, Y/O ACEITE DE GIRASOL), HARINA DE MAÍZ AMARILLO DESGERMINADO, MAICENA, HARINA DE ARROZ, MALTODEXTRINA, MONO Y DIGLICÉRIDOS, SAL, ALMIDÓN DE TRIGO.\n\nCHANGE: remove sunflower oil",
+ "response": {
+  "old_span": "Y/O ACEITE DE GIRASOL",
+  "new_span": null,
+  "certain": true
+ }
+}

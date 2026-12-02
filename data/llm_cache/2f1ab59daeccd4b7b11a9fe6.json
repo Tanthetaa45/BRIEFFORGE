@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nThe new UPC for Berry Crunch is 0 12345 67890 5, please update the barcode.\n>>>\n\nNUMBERED SENTENCES:\nS1: The new UPC for Berry Crunch is 0 12345 67890 5, please update the barcode.",
+ "response": {
+  "changes": [
+   {
+    "theme": "barcode",
+    "action": "replace",
+    "target_description": "UPC barcode",
+    "old_value": null,
+    "new_value": "0 12345 67890 5",
+    "source_sentence_ids": [
+     "S1"
+    ],
+    "source_quote": "The new UPC for Berry Crunch is 0 12345 67890 5, please update the barcode."
+   }
+  ]
+ }
+}

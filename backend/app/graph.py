@@ -50,7 +50,7 @@ from .llm import gateway
 from .models import (ArtworkElement, BriefRow, Conflict, EmailChange, ImpliedChange, Locator, RowStatus)
 from .pipeline import assemble as assemble_mod
 from .pipeline import conflicts as conflicts_mod
-from .pipeline import email_parser, locator, ripple, sheet, verify
+from .pipeline import email_parser, locator, ripple, sheet, verify, vision
 from .pipeline.extract import extract, pdf_hash
 
 log = logging.getLogger("briefforge.graph")
@@ -128,7 +128,8 @@ def _dump(items: list[Any]) -> list[JSONDict]:
 
 # ---------------------------------------------------------------- nodes
 def n_extract(state: AgentState) -> StateUpdate:
-    ex = extract(state["pdf_path"])
+    # Live text + geometry first (deterministic), then the vision pass for logos / marks / icons / OCR.
+    ex = vision.enrich(extract(state["pdf_path"]), state["pdf_path"])
     out: StateUpdate = {"elements": ex["elements"], "page_sizes": ex["page_sizes"], "warnings": ex["warnings"],
                        "pdf_hash": ex["hash"], "sheet": None, "status": "analyzing"}
     if state.get("sheet_path"):

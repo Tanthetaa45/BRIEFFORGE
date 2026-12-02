@@ -1,0 +1,55 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "QUAKER",
+    "box_2d": [
+     156.0,
+     513.0,
+     196.0,
+     696.0
+    ]
+   },
+   {
+    "text": "- ESTP 1877-",
+    "box_2d": [
+     195.0,
+     558.0,
+     207.0,
+     658.0
+    ]
+   },
+   {
+    "text": "Cruesli",
+    "box_2d": [
+     185.0,
+     303.0,
+     344.0,
+     880.0
+    ]
+   },
+   {
+    "text": "MÉLANGE DE NOIX",
+    "box_2d": [
+     388.0,
+     353.0,
+     423.0,
+     846.0
+    ]
+   },
+   {
+    "text": "450g",
+    "box_2d": [
+     891.0,
+     206.0,
+     955.0,
+     427.0
+    ]
+   }
+  ]
+ }
+}

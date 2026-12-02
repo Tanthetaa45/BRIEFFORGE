@@ -68,6 +68,10 @@ MODEL_FALLBACKS = [m.strip() for m in (os.getenv("MODEL_FALLBACKS") or _DEFAULT_
                    if m.strip()]
 # Seconds to wait for one model reply before moving to the next fallback model.
 LLM_TIMEOUT_S = _env_float("LLM_TIMEOUT_S", 25.0)
+# Image (vision) calls take longer: separate budget per model before falling back.
+LLM_VISION_TIMEOUT_S = _env_float("LLM_VISION_TIMEOUT_S", 60.0)
+# Long documents: logos / marks are looked for on the first N pages only (OCR still runs on any text-less page).
+VISION_MAX_PAGES = int(_env_float("VISION_MAX_PAGES", 6))
 # DEMO_OFFLINE=1 -> the gateway only replays data/llm_cache; it never touches the network.
 DEMO_OFFLINE = os.getenv("DEMO_OFFLINE", "0").strip() == "1"
 

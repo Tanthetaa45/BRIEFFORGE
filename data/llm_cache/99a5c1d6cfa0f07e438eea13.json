@@ -1,0 +1,55 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "Pépites de céréales\ncroustillantes avec\nmélange de noix",
+    "box_2d": [
+     75.0,
+     241.0,
+     230.0,
+     818.0
+    ]
+   },
+   {
+    "text": "Ingrédients : flocons d'avoine complets (32%),\nflocons de blé complets (18%), sirop de\nglucose, huile de tournesol, sucre,\namandes grillées (4,2%), noisettes (4%),\noligofructose (extrait de racines de\nchicorée), noix de Pécan (1,5%), farine de\nblé, farine de riz, noix du Brésil (1%), miel,\narômes naturels, antioxydant (extrait riche\nen tocophérols).",
+    "box_2d": [
+     255.0,
+     131.0,
+     706.0,
+     928.0
+    ]
+   },
+   {
+    "text": "Peut contenir du lait, soja et différents\ntypes de noix",
+    "box_2d": [
+     725.0,
+     163.0,
+     829.0,
+     891.0
+    ]
+   },
+   {
+    "text": "A conserver dans un endroit frais et sec.",
+    "box_2d": [
+     846.0,
+     145.0,
+     898.0,
+     907.0
+    ]
+   },
+   {
+    "text": "VALEURS NUTRITIONNELLES MOYENNES",
+    "box_2d": [
+     973.0,
+     134.0,
+     1000.0,
+     915.0
+    ]
+   }
+  ]
+ }
+}

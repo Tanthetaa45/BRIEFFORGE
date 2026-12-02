@@ -1,0 +1,34 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.1-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "Group 3A classification box",
+    "kind": "claim_badge",
+    "text": "PERMETHRIN GROUP 3A INSECTICIDE",
+    "depicts": "Classification box for pesticide group",
+    "box_2d": [
+     107.0,
+     464.0,
+     127.0,
+     868.0
+    ]
+   },
+   {
+    "label": "EPA Accepted stamp",
+    "kind": "certification",
+    "text": "ACCEPTED 04/17/2025 Under the Federal Insecticide, Fungicide and Rodenticide Act as amended, for the pesticide registered under EPA Reg. No. 53883-73",
+    "depicts": "Official EPA acceptance stamp",
+    "box_2d": [
+     815.0,
+     688.0,
+     954.0,
+     932.0
+    ]
+   }
+  ]
+ }
+}

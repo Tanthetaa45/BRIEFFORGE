@@ -1,0 +1,145 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "Coke® ORIGINAL TASTE",
+    "box_2d": [
+     116.0,
+     81.0,
+     252.0,
+     897.0
+    ]
+   },
+   {
+    "text": "330mle",
+    "box_2d": [
+     321.0,
+     661.0,
+     411.0,
+     956.0
+    ]
+   },
+   {
+    "text": "Sparkling Soft Drink with\nPlant Extracts",
+    "box_2d": [
+     433.0,
+     23.0,
+     508.0,
+     278.0
+    ]
+   },
+   {
+    "text": "Ingredients: Carbonated Water,\nSugar, Colour (Caramel E150d),\nAcid (Phosphoric Acid), Natural\nFlavourings, Caffeine Flavouring.",
+    "box_2d": [
+     510.0,
+     26.0,
+     680.0,
+     339.0
+    ]
+   },
+   {
+    "text": "Best before: See base of can.\nStore cool and dry.",
+    "box_2d": [
+     828.0,
+     41.0,
+     936.0,
+     303.0
+    ]
+   },
+   {
+    "text": "NUTRITION INFORMATION TYPICAL VALUES",
+    "box_2d": [
+     445.0,
+     442.0,
+     478.0,
+     949.0
+    ]
+   },
+   {
+    "text": "Per: 100ml 330ml (*)",
+    "box_2d": [
+     486.0,
+     442.0,
+     526.0,
+     946.0
+    ]
+   },
+   {
+    "text": "Energy: 180kJ/ 594kJ/\n42kcal 139kcal (7%)",
+    "box_2d": [
+     534.0,
+     442.0,
+     608.0,
+     942.0
+    ]
+   },
+   {
+    "text": "Fat: 0g Og (0%)",
+    "box_2d": [
+     605.0,
+     443.0,
+     648.0,
+     941.0
+    ]
+   },
+   {
+    "text": "of which saturates: Og 0g (0%)",
+    "box_2d": [
+     650.0,
+     452.0,
+     693.0,
+     940.0
+    ]
+   },
+   {
+    "text": "Carbohydrate: 10.6g 35g (13%)",
+    "box_2d": [
+     693.0,
+     444.0,
+     730.0,
+     938.0
+    ]
+   },
+   {
+    "text": "of which sugars: 10.6g 35g (39%)",
+    "box_2d": [
+     731.0,
+     452.0,
+     775.0,
+     936.0
+    ]
+   },
+   {
+    "text": "Protein: Og 0g (0%)",
+    "box_2d": [
+     753.0,
+     444.0,
+     799.0,
+     935.0
+    ]
+   },
+   {
+    "text": "Salt: Og Og (0%)",
+    "box_2d": [
+     784.0,
+     444.0,
+     836.0,
+     933.0
+    ]
+   },
+   {
+    "text": "*Reference intake of an average adult\n(8400kJ/2000kcal)",
+    "box_2d": [
+     845.0,
+     411.0,
+     947.0,
+     915.0
+    ]
+   }
+  ]
+ }
+}
