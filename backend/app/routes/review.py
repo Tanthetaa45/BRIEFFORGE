@@ -17,15 +17,38 @@ Owner: Somya. Contract: docs/CONTRACTS.md.
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Any, cast
 
 from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
 
 from .. import graph
+from ..models import RowStatus
 
 log = logging.getLogger("briefforge.routes.review")
 
 router = APIRouter(prefix="/sessions", tags=["review"])
+
+
+class AnswersRequest(BaseModel):
+    answers: dict[str, str]
+
+
+class RowDecisionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    status: str
+    new_value: str | None = None
+
+
+class ManualRowRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    element: str
+    current_value: str
+    new_value: str
+    location: str
+    reason: str
+    theme: str = "other"
+    element_ids: list[str] = Field(default_factory=list)
 
 
 def _load_state(session_id: str, action: str) -> graph.AgentState:
@@ -57,3 +80,98 @@ def get_session_brief(session_id: str) -> dict[str, Any]:
         "rows": list(state.get("rows", [])),
         "do_not_change": list(state.get("do_not_change", [])),
     }
+
+
+@router.post("/{session_id}/answers")
+def submit_session_answers(session_id: str, body: AnswersRequest) -> dict[str, str]:
+    """Store answers and conflict resolutions; the next /analyze resumes the graph."""
+    state = _load_state(session_id, "submit session answers")
+    status = state.get("status")
+    if status == "final":
+        raise HTTPException(status_code=400, detail="The brief is final; answers can no longer be changed.")
+    if status not in ("needs_input", "in_review"):
+        raise HTTPException(
+            status_code=400,
+            detail="Answers can only be submitted when the session is awaiting input or in review.",
+        )
+
+    try:
+        new_status = graph.submit_answers(session_id, body.answers)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=f"Session '{session_id}' not found.") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001 — never expose internal stack traces to the UI
+        log.exception("Failed to submit answers for session %s", session_id)
+        raise HTTPException(status_code=500, detail="Could not submit answers.") from exc
+
+    return {"status": new_status}
+
+
+@router.patch("/{session_id}/rows/{row_id}")
+def decide_session_row(session_id: str, row_id: str, body: RowDecisionRequest) -> dict[str, Any]:
+    """Accept, edit, reject, or defer one brief row during review."""
+    state = _load_state(session_id, "update brief row")
+    session_status = state.get("status")
+    if session_status == "final":
+        raise HTTPException(
+            status_code=400,
+            detail="The brief is finalized and locked; rows can no longer be changed.",
+        )
+    if session_status != "in_review":
+        raise HTTPException(
+            status_code=400,
+            detail="Rows can only be updated while the session is in review.",
+        )
+
+    try:
+        return graph.decide_row(
+            session_id,
+            row_id,
+            cast(RowStatus, body.status),
+            new_value=body.new_value,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=f"Row '{row_id}' not found.") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001 — never expose internal stack traces to the UI
+        log.exception("Failed to update row %s for session %s", row_id, session_id)
+        raise HTTPException(status_code=500, detail="Could not update brief row.") from exc
+
+
+@router.post("/{session_id}/rows")
+def add_session_manual_row(session_id: str, body: ManualRowRequest) -> dict[str, Any]:
+    """Add a reviewer-written manual row during review."""
+    state = _load_state(session_id, "add manual row")
+    session_status = state.get("status")
+    if session_status == "final":
+        raise HTTPException(
+            status_code=400,
+            detail="The brief is finalized and locked; manual rows can no longer be added.",
+        )
+    if session_status != "in_review":
+        raise HTTPException(
+            status_code=400,
+            detail="Manual rows can only be added while the session is in review.",
+        )
+
+    cleaned: dict[str, Any] = {}
+    for field_name in ("element", "current_value", "new_value", "location", "reason"):
+        value = getattr(body, field_name).strip()
+        if not value:
+            raise HTTPException(status_code=400, detail=f"Field '{field_name}' must not be empty.")
+        cleaned[field_name] = value
+
+    cleaned["theme"] = body.theme.strip() or "other"
+    cleaned["element_ids"] = list(body.element_ids)
+
+    try:
+        return graph.add_manual_row(session_id, cleaned)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=f"Session '{session_id}' not found.") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001 — never expose internal stack traces to the UI
+        log.exception("Failed to add manual row for session %s", session_id)
+        raise HTTPException(status_code=500, detail="Could not add manual row.") from exc
