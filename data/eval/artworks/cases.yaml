@@ -1,0 +1,147 @@
+# WHAT THIS FILE IS FOR
+#   Generalisation suite: 15 REAL artworks found online (not the Dancing Fish sample), one realistic
+#   change email each, with what a correct brief must contain. Different categories (supplements,
+#   pesticides, cereal, drinks, snacks, spreads, biscuits), layouts (flat labels, multi-page label
+#   booklets, product photos), languages (EN, FR, EN/ES), and text sources (live text, scanned text
+#   layer with OCR errors, photo-only -> OCR). Run: `make eval-artworks` (live) / `make eval-artworks-offline`.
+#   Sources and licences: data/eval/artworks/SOURCES.md.
+#
+# WHERE IT SITS IN THE WORKFLOW
+#   backend/app/evaluate.py --suite data/eval/artworks/cases.yaml. Same checks vocabulary as ../cases.yaml.
+#
+# ON THE FRONTEND
+#   Nothing.
+
+cases:
+  # ---------------------------------------------------------------- dietary supplements (live text, flat labels)
+  - id: supp-herbal-count
+    artwork: data/eval/artworks/supp_herbal.pdf
+    email: "We're moving to a bigger bottle: 45 tablets becomes 60 tablets, and servings per container goes from 22 to 30."
+    expect:
+      row:
+        - {current: "45 TABLETS", new: "60 TABLETS"}          # capitals mirrored
+        - {current: "22", new: "30"}
+      no_row:
+        - {new: " oz"}
+
+  - id: supp-liver-excipient
+    artwork: data/eval/artworks/supp_liver.pdf
+    email: "Formulation update for Liver Support: replace Magnesium Silicate with Rice Flour in the other ingredients."
+    expect:
+      changes: 1
+      row:
+        - {current: "Magnesium Silicate", new: "Rice Flour"}
+      max_rows: 4
+
+  - id: supp-fatburner-claim
+    artwork: data/eval/artworks/supp_fatburner.pdf
+    email: >-
+      Regulatory review: please drop the "Promotes lean muscle development" claim from the Fat Burner label,
+      and the website should read swansonvitamins.com instead of swanson.com.
+    expect:
+      changes: 2
+      row:
+        - {current: "lean muscle"}
+        - {current: "swanson.com", new: "swansonvitamins.com"}
+
+  - id: supp-lifeext-netwt
+    artwork: data/eval/artworks/supp_lifeext.pdf
+    email: "Life Extension Mix powder: net weight increases from 360g to 420g. Servings per container go from about 30 to about 35."
+    expect:
+      row:
+        - {current: "360g", new: "420g"}
+        - {current: "About 30", new: "About 35"}
+        - {new: "14.82 oz"}                   # 420 g = 14.82 oz: the oz on the same line must update
+        - {new: "0.93 lb"}                    # ... and the lb
+      no_row:
+        - {element: "Servings per container", new: "140"}   # "3 Scoops (approx. 12 grams)" is 12 g, not 3 g
+
+  - id: supp-multi-count
+    artwork: data/eval/artworks/supp_multi.pdf
+    email: "Douglas Labs multivitamin: the 120 Tablets bottle is being replaced by 180 Tablets; servings per container 30 -> 45."
+    expect:
+      row:
+        - {current: "120 Tablets", new: "180 Tablets"}
+        - {current: "30", new: "45"}
+
+  # ---------------------------------------------------------------- pesticide label booklets (multi-page)
+  - id: epa-permethrin-concentration
+    artwork: data/eval/artworks/epa_permethrin.pdf
+    email: "Permethrin 3.2 EWC: the active ingredient goes from 3.20% to 3.50%. Please update the label."
+    expect:
+      row:
+        - {current: "3.20%", new: "3.50%"}
+        - {current: "96.80%", new: "96.50%"}  # implied: other ingredients must drop to 96.50%
+      no_row:
+        - {element: "Allergen"}               # a pesticide has no allergen statement
+
+  - id: epa-ep152-address
+    artwork: data/eval/artworks/epa_ep152.pdf
+    email: "Our office moved. Replace '5000 CentreGreen Way, Suite 400 Cary, NC 27513' with '1 Fenton Main Street, Cary, NC 27511' on the label."
+    expect:
+      changes: 1
+      row:
+        - {current: "5000 CentreGreen Way", new: "1 Fenton Main Street"}
+      max_rows: 3
+
+  - id: epa-dursban-scan
+    artwork: data/eval/artworks/epa_dursban_scan.pdf
+    email: "Dursban HF: change 'Contains 6 pounds of chlorpyrifos per gallon' to 'Contains 4 pounds of chlorpyrifos per gallon'."
+    expect:
+      row:
+        - {current: "6 pounds", new: "4 pounds"}
+
+  - id: epa-lambda-signal-word
+    artwork: data/eval/artworks/epa_lambda_scan.pdf
+    email: "After the new tox data, the signal word changes from DANGER to WARNING (Spanish: PELIGRO becomes AVISO) everywhere on the label."
+    expect:
+      row:
+        - {current: "DANGER-PELIGRO", new: "WARNING-AVISO", location: "page 1"}   # both edits in one row
+        - {current: "DANGER / PELIGRO", new: "WARNING / AVISO", location: "page 2"}
+
+  # ---------------------------------------------------------------- product photos only (no text layer -> OCR)
+  - id: photo-cheerios-weight
+    artwork: data/eval/artworks/photo_cheerios.pdf
+    email: "Cheerios family size: the box goes from 18 oz (510g) to 20 oz (567g)."
+    expect:
+      row:
+        - {current: "1 LB 2 OZ (18 OZ) (510g)", new: "1 LB 4 OZ (20 OZ) (567g)"}   # every unit, same format
+      no_row:
+        - {new: "566.99"}
+        - {new: "567 servings"}
+
+  - id: photo-cola-colour
+    artwork: data/eval/artworks/photo_cola.pdf
+    email: "Coca-Cola can: the colour changes from Caramel E150d to Caramel E150a in the ingredients."
+    expect:
+      row:
+        - {current: "E150d", new: "E150a"}
+
+  - id: photo-prince-french
+    artwork: data/eval/artworks/photo_prince.pdf
+    email: "Bonjour, pour Prince : remplacez « huiles végétales (palme, colza) » par « huile de colza » dans la liste des ingrédients. Merci !"
+    expect:
+      row:
+        - {current: "palme", new: "huile de colza"}
+
+  - id: photo-cruesli-percentage
+    artwork: data/eval/artworks/photo_cruesli.pdf
+    email: "Cruesli noix : les noisettes passent de 4% à 5% dans la recette."
+    expect:
+      row:
+        - {current: "(4%)", new: "(5%)"}
+
+  - id: photo-pringles-bilingual
+    artwork: data/eval/artworks/photo_pringles.pdf
+    email: "Pringles Original: we're dropping sunflower oil from the vegetable oil blend."
+    expect:
+      row:
+        - {current: "SUNFLOWER"}
+        - {current: "GIRASOL"}                # the Spanish ingredient list must follow the English one
+
+  - id: photo-nutella-energy
+    artwork: data/eval/artworks/photo_nutella.pdf
+    email: "Nutella jar: the per-portion energy on the front label changes from 81 kcal to 80 kcal (15g portion)."
+    expect:
+      row:
+        - {current: "81", new: "80"}

@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nHi team, Berry Crunch is moving up to a 21 oz box from next month.\n>>>\n\nNUMBERED SENTENCES:\nS1: Hi team, Berry Crunch is moving up to a 21 oz box from next month.",
+ "response": {
+  "changes": [
+   {
+    "theme": "weight",
+    "action": "replace",
+    "target_description": "Box size",
+    "old_value": null,
+    "new_value": "21 oz",
+    "source_sentence_ids": [
+     "S1"
+    ],
+    "source_quote": "moving up to a 21 oz box"
+   }
+  ]
+ }
+}

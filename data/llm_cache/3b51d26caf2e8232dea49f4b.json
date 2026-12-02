@@ -1,0 +1,65 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nHello! Quick heads-up on Berry Crunch: from the next run the pack size increases to 600g (currently 480g). Recipe-wise, honey is out and date syrup is in, and we'll only use sunflower oil from now on. Marketing wants \"Berry good mornings start with a splash of crunch\" instead of the old \"Start tapping, swishing & shaking your tail fins!\" line. GS1 will send the new barcode next week, so please don't put any barcode on it yet.\n>>>\n\nNUMBERED SENTENCES:\nS1: Hello!\nS2: Quick heads-up on Berry Crunch:\nS3: from the next run the pack size increases to 600g (currently 480g).\nS4: Recipe-wise, honey is out and date syrup is in, and we'll only use sunflower oil from now on.\nS5: Marketing wants \"Berry good mornings start with a splash of crunch\" instead of the old \"Start tapping, swishing & shaking your tail fins!\" line.\nS6: GS1 will send the new barcode next week, so please don't put any barcode on it yet.",
+ "response": {
+  "changes": [
+   {
+    "theme": "weight",
+    "action": "replace",
+    "target_description": "Pack size",
+    "old_value": "480g",
+    "new_value": "600g",
+    "source_sentence_ids": [
+     "S3"
+    ],
+    "source_quote": "from the next run the pack size increases to 600g (currently 480g)."
+   },
+   {
+    "theme": "recipe",
+    "action": "replace",
+    "target_description": "Honey in ingredient list",
+    "old_value": "honey",
+    "new_value": "date syrup",
+    "source_sentence_ids": [
+     "S4"
+    ],
+    "source_quote": "honey is out and date syrup is in"
+   },
+   {
+    "theme": "recipe",
+    "action": "add",
+    "target_description": "Sunflower oil specification",
+    "old_value": null,
+    "new_value": "sunflower oil",
+    "source_sentence_ids": [
+     "S4"
+    ],
+    "source_quote": "we'll only use sunflower oil from now on."
+   },
+   {
+    "theme": "copy",
+    "action": "replace",
+    "target_description": "Marketing tagline",
+    "old_value": "Start tapping, swishing & shaking your tail fins!",
+    "new_value": "Berry good mornings start with a splash of crunch",
+    "source_sentence_ids": [
+     "S5"
+    ],
+    "source_quote": "Marketing wants \"Berry good mornings start with a splash of crunch\" instead of the old \"Start tapping, swishing & shaking your tail fins!\" line."
+   },
+   {
+    "theme": "barcode",
+    "action": "leave_empty",
+    "target_description": "Barcode",
+    "old_value": null,
+    "new_value": null,
+    "source_sentence_ids": [
+     "S6"
+    ],
+    "source_quote": "please don't put any barcode on it yet."
+   }
+  ]
+ }
+}

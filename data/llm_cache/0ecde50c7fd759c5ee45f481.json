@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nCoca-Cola can: the colour changes from Caramel E150d to Caramel E150a in the ingredients.\n>>>\n\nNUMBERED SENTENCES:\nS1: Coca-Cola can:\nS2: the colour changes from Caramel E150d to Caramel E150a in the ingredients.",
+ "response": {
+  "changes": [
+   {
+    "theme": "recipe",
+    "action": "replace",
+    "target_description": "colour in the ingredients",
+    "old_value": "Caramel E150d",
+    "new_value": "Caramel E150a",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "the colour changes from Caramel E150d to Caramel E150a in the ingredients."
+   }
+  ]
+ }
+}

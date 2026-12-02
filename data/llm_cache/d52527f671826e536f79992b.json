@@ -1,0 +1,298 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "Nutrition Facts\nDatos de Nutrición",
+    "box_2d": [
+     27.0,
+     47.0,
+     117.0,
+     888.0
+    ]
+   },
+   {
+    "text": "About 5 servings per container/Aprox. 5 raciones por envase",
+    "box_2d": [
+     128.0,
+     49.0,
+     169.0,
+     909.0
+    ]
+   },
+   {
+    "text": "Serving size/Tamaño por ración\n(1 oz/28g) (About 15 Crisps/Aprox. 15 Crujientes)",
+    "box_2d": [
+     172.0,
+     49.0,
+     237.0,
+     960.0
+    ]
+   },
+   {
+    "text": "Amount per serving/Cantidad por ración",
+    "box_2d": [
+     272.0,
+     49.0,
+     292.0,
+     650.0
+    ]
+   },
+   {
+    "text": "Calories/Calorías 150",
+    "box_2d": [
+     287.0,
+     49.0,
+     345.0,
+     963.0
+    ]
+   },
+   {
+    "text": "% Daily Value*/% Valor Diario*",
+    "box_2d": [
+     369.0,
+     584.0,
+     393.0,
+     960.0
+    ]
+   },
+   {
+    "text": "Total Fat/Grasa Total 9g",
+    "box_2d": [
+     400.0,
+     49.0,
+     427.0,
+     496.0
+    ]
+   },
+   {
+    "text": "12%",
+    "box_2d": [
+     399.0,
+     886.0,
+     423.0,
+     960.0
+    ]
+   },
+   {
+    "text": "Saturated Fat/Grasa Saturada 2.5g",
+    "box_2d": [
+     433.0,
+     83.0,
+     460.0,
+     577.0
+    ]
+   },
+   {
+    "text": "13%",
+    "box_2d": [
+     431.0,
+     886.0,
+     454.0,
+     960.0
+    ]
+   },
+   {
+    "text": "Trans Fat/Grasa Trans 0g",
+    "box_2d": [
+     464.0,
+     83.0,
+     492.0,
+     479.0
+    ]
+   },
+   {
+    "text": "Cholesterol/Colesterol 0mg",
+    "box_2d": [
+     498.0,
+     49.0,
+     526.0,
+     552.0
+    ]
+   },
+   {
+    "text": "0%",
+    "box_2d": [
+     497.0,
+     905.0,
+     521.0,
+     960.0
+    ]
+   },
+   {
+    "text": "Sodium/Sodio 150mg",
+    "box_2d": [
+     531.0,
+     49.0,
+     558.0,
+     404.0
+    ]
+   },
+   {
+    "text": "7%",
+    "box_2d": [
+     529.0,
+     905.0,
+     553.0,
+     960.0
+    ]
+   },
+   {
+    "text": "Total Carbohydrate/Carbohidrato Total 16g",
+    "box_2d": [
+     564.0,
+     49.0,
+     591.0,
+     808.0
+    ]
+   },
+   {
+    "text": "6%",
+    "box_2d": [
+     562.0,
+     905.0,
+     586.0,
+     960.0
+    ]
+   },
+   {
+    "text": "Dietary Fiber/Fibra Dietética <1g",
+    "box_2d": [
+     595.0,
+     83.0,
+     624.0,
+     574.0
+    ]
+   },
+   {
+    "text": "3%",
+    "box_2d": [
+     595.0,
+     905.0,
+     618.0,
+     960.0
+    ]
+   },
+   {
+    "text": "Total Sugars/Azúcares Totales Og",
+    "box_2d": [
+     628.0,
+     83.0,
+     655.0,
+     586.0
+    ]
+   },
+   {
+    "text": "Includes Og Added Sugars/Incluye Og azúcares añadidos",
+    "box_2d": [
+     660.0,
+     116.0,
+     689.0,
+     873.0
+    ]
+   },
+   {
+    "text": "0%",
+    "box_2d": [
+     659.0,
+     905.0,
+     683.0,
+     960.0
+    ]
+   },
+   {
+    "text": "Protein/Proteínas 1g",
+    "box_2d": [
+     693.0,
+     49.0,
+     722.0,
+     428.0
+    ]
+   },
+   {
+    "text": "Vitamin D/Vitamina D 0mcg",
+    "box_2d": [
+     759.0,
+     49.0,
+     785.0,
+     469.0
+    ]
+   },
+   {
+    "text": "0%",
+    "box_2d": [
+     759.0,
+     911.0,
+     783.0,
+     962.0
+    ]
+   },
+   {
+    "text": "Calcium/Calcio Omg",
+    "box_2d": [
+     792.0,
+     49.0,
+     820.0,
+     362.0
+    ]
+   },
+   {
+    "text": "0%",
+    "box_2d": [
+     791.0,
+     911.0,
+     815.0,
+     962.0
+    ]
+   },
+   {
+    "text": "Iron/Hierro 0.1mg",
+    "box_2d": [
+     823.0,
+     49.0,
+     852.0,
+     319.0
+    ]
+   },
+   {
+    "text": "0%",
+    "box_2d": [
+     823.0,
+     911.0,
+     847.0,
+     962.0
+    ]
+   },
+   {
+    "text": "Potassium/Potasio 110mg",
+    "box_2d": [
+     856.0,
+     49.0,
+     885.0,
+     451.0
+    ]
+   },
+   {
+    "text": "2%",
+    "box_2d": [
+     856.0,
+     911.0,
+     880.0,
+     962.0
+    ]
+   },
+   {
+    "text": "*The % Daily Value (DV) tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a\nday is used for general nutrition advice./El% Valor Diario (VD) le indica cuánto un nutriente en una porción de\nalimentos contribuye a una dieta diaria. 2,000 calorías al día se utiliza para asesoramiento de nutrición general.",
+    "box_2d": [
+     916.0,
+     49.0,
+     966.0,
+     953.0
+    ]
+   }
+  ]
+ }
+}

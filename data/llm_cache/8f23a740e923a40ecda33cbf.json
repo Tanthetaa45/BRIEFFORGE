@@ -1,0 +1,17 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "ab9249ad9ac3",
+ "user": "REQUESTED CHANGES:\nC1 [copy/remove] organic certification: organic certification -> -\n\nCARTON TEXT (id (panel): text):\nE001 (front): GRANOLA\nE003 (front): PACKED WITH GOODNESS\nE007 (front): BERRY CRUNCH\nE008 (back): GRANOLA\nE010 (back): PACKED WITH GOODNESS\nE011 (back): BERRY CRUNCH\nE013 (back): Start tapping, swishing & shaking your tail fins!\nE014 (back): INGREDIENTS: Organic Wholegrain Oat Flakes (79%), Almonds, Pecans, Walnuts, Flax Seeds, Vegetable Oil (Rapeseed and Sunflower in varying proportions), Dried Strawberries, Blueberries, Cranberries, Pumpkin Seeds, Sunflower Seeds, Honey (1%), Coconut Sugar, Crystallized Ginger (cane sugar), Himalayan Pink Salt. Natural Flavoring.\nE015 (back): Calories\nE016 (back): 4%\nE017 (back): 197kJ 46kcal\nE019 (back): Fat 3.8g\nE020 (back): 4%\nE022 (back): Saturates\nE023 (back): 1.1g Sugars 2.4g Salt 0.4g\nE024 (back): 6%\nE025 (back): 3%\nE026 (back): ALLERGEN INFORMATION: May Contain Almonds, May Contain Brazil Nuts, May Contain Pecan Nuts, May Contain Walnuts or Cereals Containing Gluten, May Contain Nuts, Oats.\nE027 (back): 10%\nE028 (back): DIETARY INFORMATION: Suitable for Vegans.\nE029 (back): All our products are certified organic, GMO free, suitable for vegetarians (vegan), with no artificial additives.\nE030 (back): 480g\nE032 (back): Store in a cool, dry place. Once opened, keep packaging closed and eat within a month or by date shown, for best before, see base of pack.\nE033 (back): GRANOLA\nE034 (back): PRODUCED BY DANCING FISH GRANOLA CO.\nE035 (left): Nutrition Facts 8 servings per container Serving size 85\nE036 (left): Amount per serving Calories 166\nE037 (left): NUTRITION FACTS\nE038 (left): % Daily Value* Total Fat 15g 2.2% Saturated Fat 5g 8% Trans Fat 8g Cholesterol 45mg 26% Sodium 23mg 12% Total Carbohydrate 66g 18% Dietary Fiber 3g 5% Total Sugars 18g Incl. 0g Added Sugars 0% Protein 34g\nE039 (left): Typical Values per 100g\nE040 (left): Energy 1868kJ/445kcal Fat 15g of which saturates 2.2g Carbohydrate 65g of which su",
+ "response": {
+  "proposals": [
+   {
+    "element_id": "E014",
+    "change_id": "C1",
+    "why": "Removing the organic certification means the ingredients can no longer be described as organic.",
+    "proposed_new_value": "INGREDIENTS: Wholegrain Oat Flakes (79%), Almonds, Pecans, Walnuts, Flax Seeds, Vegetable Oil (Rapeseed and Sunflower in varying proportions), Dried Strawberries, Blueberries, Cranberries, Pumpkin Seeds, Sunflower Seeds, Honey (1%), Coconut Sugar, Crystallized Ginger (cane sugar), Himalayan Pink Salt. Natural Flavoring.",
+    "evidence": "INGREDIENTS: Organic Wholegrain Oat Flakes (79%), Almonds, Pecans, Walnuts, Flax Seeds, Vegetable Oil (Rapeseed and Sunflower in varying proportions), Dried Strawberries, Blueberries, Cranberries, Pumpkin Seeds, Sunflower Seeds, Honey (1%), Coconut Sugar, Crystallized Ginger (cane sugar), Himalayan Pink Salt. Natural Flavoring."
+   }
+  ]
+ }
+}

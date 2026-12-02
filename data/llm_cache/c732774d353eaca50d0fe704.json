@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nBonjour, pour Prince : remplacez « huiles végétales (palme, colza) » par « huile de colza » dans la liste des ingrédients. Merci !\n>>>\n\nNUMBERED SENTENCES:\nS1: Bonjour, pour Prince :\nS2: remplacez « huiles végétales (palme, colza) » par « huile de colza » dans la liste des ingrédients.\nS3: Merci !",
+ "response": {
+  "changes": [
+   {
+    "theme": "recipe",
+    "action": "replace",
+    "target_description": "huiles vegetales in ingredient list",
+    "old_value": "huiles végétales (palme, colza)",
+    "new_value": "huile de colza",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "remplacez « huiles végétales (palme, colza) » par « huile de colza » dans la liste des ingrédients."
+   }
+  ]
+ }
+}

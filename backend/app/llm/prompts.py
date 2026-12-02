@@ -4,6 +4,7 @@ WHAT THIS FILE IS FOR
     EMAIL_PARSER           email -> atomic changes                  (used by email_parser.py)
     CANDIDATE_ADJUDICATOR  which candidate elements a change hits   (used by locator.py)
     IMPLICATION_PROPOSER   extra elements affected by the changes   (used by ripple.py)
+    TRANSLATION_SPAN       the same ingredient in another-language list (used by ripple.py, R-ING-09)
   The rule text is verbatim from the spec (section 4.5). Each prompt also states the exact JSON
   object to return, because the providers run in JSON-object mode (a bare array is not allowed),
   so lists are wrapped in a key ({"changes": [...]}, {"proposals": [...]}).
@@ -59,12 +60,31 @@ If you cannot tell, set uncertain=true and include all plausible ids."""
 
 # ---------------------------------------------------------------- ripple proposals (spec 4.5, verbatim rules)
 IMPLICATION_PROPOSER = """You are a senior packaging artwork reviewer. Given requested changes and the full text of a
-food carton (each text has an id), identify additional elements that must change as a
+package (food, supplement, household or other product; each text has an id), identify additional elements that must change as a
 consequence, are not mentioned in the requests, and are not in the already-covered list.
 For each return: element_id (must exist), why (one sentence), proposed_new_value (or null),
 and a short verbatim evidence quote from that element. If nothing else is affected, return [].
 Never invent ids. Never perform arithmetic: say what must be recomputed instead. JSON only.
 
+Be strict — a false alarm costs the designer time:
+- Only propose an element if a requested change makes its CURRENT text factually wrong, contradictory or
+  non-compliant. "Might be affected" or "should be re-verified" is not enough.
+- Take the requests literally. Do not assume changes that are not stated (a new marketing claim does not
+  mean the recipe changed; a new tagline does not change nutrition).
+- Never propose nutrition-panel figures (energy, sugars, fat, servings...): other checks handle those.
+- Multilingual packs: when a changed text is also printed in another language (a translated ingredient
+  list, warning or claim), the translation must change too. Propose it, with the translated new value as
+  proposed_new_value only if you are certain of the translation, else null.
+- Most requests have no further consequences. Return {"proposals": []} when unsure.
+
 Return ONLY this JSON object:
-{"proposals": [{"element_id": "E012", "why": "...", "proposed_new_value": "..." | null, "evidence": "..."}]}
-Use {"proposals": []} when nothing else is affected."""
+{"proposals": [{"element_id": "E012", "change_id": "C1", "why": "...", "proposed_new_value": "..." | null, "evidence": "..."}]}
+change_id = the requested change that causes it. Use {"proposals": []} when nothing else is affected."""
+
+# ---------------------------------------------------------------- R-ING-09: the same edit in another language
+TRANSLATION_SPAN = """You are given an ingredient list printed in one language and an ingredient change made to the
+same product's list in another language. Find the part of THIS list that names the changed ingredient.
+Return ONLY JSON: {"old_span": "<exact substring copied from the list>", "new_span": "<replacement in the
+list's language, matching its capitalisation>" | null, "certain": true | false}
+- old_span MUST be copied character for character from the list (it is checked).
+- For a removal, new_span is null. If the ingredient is not in this list, return {"old_span": "", "new_span": null, "certain": false}."""

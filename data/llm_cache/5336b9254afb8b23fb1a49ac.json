@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3-flash-preview",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nHeads up: Berry Crunch is losing its organic certification from the next production run.\n>>>\n\nNUMBERED SENTENCES:\nS1: Heads up:\nS2: Berry Crunch is losing its organic certification from the next production run.",
+ "response": {
+  "changes": [
+   {
+    "theme": "copy",
+    "action": "remove",
+    "target_description": "organic certification",
+    "old_value": "organic certification",
+    "new_value": null,
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "losing its organic certification"
+   }
+  ]
+ }
+}

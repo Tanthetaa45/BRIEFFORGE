@@ -1,0 +1,46 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "brand_logo",
+    "kind": "logo",
+    "text": "LifeExtension",
+    "depicts": "Life Extension logo",
+    "box_2d": [
+     48.0,
+     92.0,
+     170.0,
+     349.0
+    ]
+   },
+   {
+    "label": "icon_caduceus",
+    "kind": "icon",
+    "text": "",
+    "depicts": "Caduceus symbol",
+    "box_2d": [
+     550.0,
+     177.0,
+     711.0,
+     299.0
+    ]
+   },
+   {
+    "label": "barcode",
+    "kind": "barcode",
+    "text": "7 37870 23561 3",
+    "depicts": "UPC barcode",
+    "box_2d": [
+     844.0,
+     881.0,
+     966.0,
+     984.0
+    ]
+   }
+  ]
+ }
+}

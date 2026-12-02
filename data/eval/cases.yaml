@@ -1,0 +1,164 @@
+# WHAT THIS FILE IS FOR
+#   The evaluation set: realistic change-request emails for the Dancing Fish sample carton, each with
+#   the outcomes a correct BriefForge must produce. Run with `make eval` (live model) or
+#   `make eval-offline` (cached replies). Used to measure and improve extraction + the model, and to
+#   catch regressions.
+#
+# WHERE IT SITS IN THE WORKFLOW
+#   backend/app/evaluate.py reads this file -> runs each email through the real pipeline
+#   (parse -> locate -> ripple -> reconcile -> assemble -> verify) on `artwork` -> checks `expect`.
+#
+# ON THE FRONTEND
+#   Nothing. A terminal pass/fail report per case and per check.
+#
+# Check vocabulary (all optional, all case-insensitive substring matches):
+#   changes:      exact number of atomic changes the parser must return
+#   change:       list of {theme, action, old~, new~} the parsed changes must include
+#   row:          list of {element~, current~, new~, not_new~, location~, origin} the brief must include
+#   no_row:       list of {element~, current~, new~} the brief must NOT include
+#   conflict:     list of conflict kinds that must be raised
+#   no_conflict:  list of conflict kinds that must NOT be raised
+#   max_rows:     upper bound on brief rows (no invented work)
+
+artwork: data/samples/artwork.pdf
+sheet: data/samples/content_sheet.xlsx
+
+cases:
+  - id: paraphrase
+    email: >-
+      Hello! Quick heads-up on Berry Crunch: from the next run the pack size increases to 600g (currently 480g).
+      Recipe-wise, honey is out and date syrup is in, and we'll only use sunflower oil from now on.
+      Marketing wants "Berry good mornings start with a splash of crunch" instead of the old
+      "Start tapping, swishing & shaking your tail fins!" line. GS1 will send the new barcode next week,
+      so please don't put any barcode on it yet.
+    expect:
+      changes: 5
+      change:
+        - {theme: weight, action: replace, new: "600"}
+        - {theme: recipe, new: "date syrup"}
+        - {theme: recipe, new: "sunflower"}
+        - {theme: copy, new: "Berry good mornings"}
+        - {theme: barcode, action: leave_empty}
+      row:
+        - {element: "Net weight", current: "480g", new: "600g"}
+        - {current: "Honey (1%)", new: "Date Syrup"}
+        - {new: "21.16 OZ"}
+        - {current: "8 servings", new: "about 7"}
+        - {current: "NO ADDED SUGAR"}
+
+  - id: informal
+    email: "pls make it 500g n swap the honey for maple syrup, thx"
+    expect:
+      changes: 2
+      change:
+        - {theme: weight, new: "500"}
+        - {theme: recipe, old: honey, new: maple}
+      row:
+        - {current: "480g", new: "500g"}
+        - {current: "Honey (1%)", new: "Maple Syrup"}
+        - {new: "17.64 OZ"}
+        - {current: "NO ADDED SUGAR"}
+        - {element: "sugars", new: "TBD"}
+
+  - id: ounces
+    email: "Hi team, Berry Crunch is moving up to a 21 oz box from next month."
+    expect:
+      changes: 1
+      change:
+        - {theme: weight, new: "21"}
+      row:
+        - {element: "Net weight", current: "480g", new: "595"}
+
+  - id: remove-claim
+    email: "Legal asked us to drop the GMO free badge from the Berry Crunch carton. Nothing else changes."
+    expect:
+      changes: 1
+      change:
+        - {action: remove}
+      row:
+        - {current: "GMO", new: "REMOVE"}
+      no_row:
+        - {element: "Net weight"}
+      max_rows: 3
+
+  - id: new-allergen
+    email: "We're replacing the almonds with cashews in Berry Crunch."
+    expect:
+      change:
+        - {theme: recipe, old: almond, new: cashew}
+      row:
+        - {current: "Almonds", new: "Cashews"}
+        - {element: "Allergen", not_new: "No change expected"}
+        - {element: "Nutrition values", new: "Confirm with the lab"}
+
+  - id: rename
+    email: 'Rename "BERRY CRUNCH" to "BERRY CRUNCH ORIGINAL" everywhere on the pack.'
+    expect:
+      changes: 1
+      row:
+        - {current: "BERRY CRUNCH", new: "BERRY CRUNCH ORIGINAL", location: "Front panel"}
+        - {current: "BERRY CRUNCH", new: "BERRY CRUNCH ORIGINAL", location: "Back panel"}
+      max_rows: 4
+
+  - id: add-flash
+    email: 'Please add a "Now with more berries!" flash on the front of the Berry Crunch pack.'
+    expect:
+      changes: 1
+      change:
+        - {action: add, new: "Now with more berries"}
+      row:
+        - {new: "Now with more berries", location: "Front panel"}
+        - {element: "Claim substantiation"}
+      no_row:
+        - {element: "Calories"}
+        - {current: "kcal"}
+      max_rows: 3
+
+  - id: barcode-digits
+    email: "The new UPC for Berry Crunch is 0 12345 67890 5, please update the barcode."
+    expect:
+      changes: 1
+      change:
+        - {theme: barcode, new: "12345"}
+      row:
+        - {element: "Barcode", new: "0 12345 67890 5"}
+      no_row:
+        - {new: "LEAVE EMPTY"}
+
+  - id: percentage
+    email: "Small recipe tweak: the oat flakes are now 82% of the mix instead of 79%."
+    expect:
+      changes: 1
+      row:
+        - {current: "(79%)", new: "(82%)"}
+        - {element: "Nutrition values", new: "Confirm with the lab"}
+      no_row:
+        - {current: "NO ADDED SUGAR"}
+      max_rows: 3
+
+  - id: no-change
+    email: "Thanks for turning the last Berry Crunch proof around so quickly — no further changes from our side!"
+    expect:
+      changes: 0
+      max_rows: 0
+
+  - id: lose-organic
+    email: "Heads up: Berry Crunch is losing its organic certification from the next production run."
+    expect:
+      row:
+        - {current: "USDA Organic", new: "Remove the mark"}
+        - {current: "certified organic", new: "All our products are GMO free"}
+      # "Organic Wholegrain Oat Flakes" may legitimately stay: a non-certified product may still name an
+      # individually certified organic ingredient. What must never happen is deleting the oats.
+      no_row:
+        - {new: "REMOVE", current: "Oat Flakes"}
+        - {current: "CERTIFIED VEGAN"}
+
+  - id: brand-rename
+    email: 'We are rebranding: "Dancing Fish" becomes "Leaping Salmon" on all packs, starting with Berry Crunch.'
+    expect:
+      row:
+        - {current: "DANCING FISH", new: "LEAPING SALMON"}
+        - {element: "Logo", current: "Dancing Fish Logo", new: "Update the artwork: Leaping Salmon"}
+      no_row:
+        - {current: "PRODUCED BY"}

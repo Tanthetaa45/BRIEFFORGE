@@ -113,7 +113,16 @@ def _extract_exact_phrase(el: ArtworkElement, needle: str, is_weight: bool = Fal
     if len(segments) > 1:
         matched_segs = [s for s in segments if _word_boundary_match(needle_norm, normalize(s))]
         if matched_segs:
-            return ", ".join(matched_segs)
+            joined = ", ".join(matched_segs)
+            # The comma split failed when the segment has unbalanced brackets (an OCR'd "(" that never
+            # closes swallows the rest of the list) or is far longer than the needle. Narrow to the needle
+            # itself plus its declared percentage ("Honey (1%)") instead of returning half the list.
+            if joined.count("(") != joined.count(")") or len(joined) > len(needle) + 40:
+                m = re.search(r"\b" + re.escape(needle.strip()) + r"\b(?:\s*\(\s*\d+(?:\.\d+)?\s*%\s*\))?",
+                              el.text, re.I)
+                if m:
+                    return m.group(0)
+            return joined
 
     # Otherwise try a quote/whitespace-tolerant regex span directly inside el.text.
     tokens = [re.escape(t) for t in needle_norm.split() if t]
@@ -334,15 +343,17 @@ def _locate_without_old(change: EmailChange, text_elements: list[ArtworkElement]
                     break
         if matched_segs:
             hits.append((el, ", ".join(matched_segs), best_score))
-            continue
 
-        # Fallback to RapidFuzz on whole element against target keywords.
-        el_norm = el.search_text or normalize(el.text)
-        for kw in target_words:
-            sc = float(fuzz.partial_ratio(kw, el_norm))
-            if sc >= config.FUZZY_THRESHOLD and len(el_norm) >= len(kw):
-                hits.append((el, el.text, sc))
-                break
+    # Fuzzy matching only as a last resort, when no element contains the subject as a whole word:
+    # otherwise "certification" would fuzzily drag in "CERTIFIED VEGAN" next to the real "organic" hits.
+    if not hits:
+        for el in text_elements:
+            el_norm = el.search_text or normalize(el.text)
+            for kw in target_words:
+                sc = float(fuzz.partial_ratio(kw, el_norm))
+                if sc >= config.FUZZY_THRESHOLD and len(el_norm) >= len(kw):
+                    hits.append((el, el.text, sc))
+                    break
 
     hits.sort(key=lambda x: x[2], reverse=True)
     return hits
@@ -350,6 +361,11 @@ def _locate_without_old(change: EmailChange, text_elements: list[ArtworkElement]
 
 def _locate_one(change: EmailChange, elements: list[ArtworkElement]) -> Locator:
     """Run the locator ladder for a single EmailChange."""
+    # Adding new copy: there is nothing on the pack to find, and that is not a "not found" problem.
+    # assemble.py places it on the panel the email names ("on the front").
+    if change.action == "add":
+        return Locator(change_id=change.id, element_ids=[], matched_text={}, match_method="none",
+                       confidence=0.9, not_found=False, multiple_occurrences=False)
     # Non-text: barcode / UPC geometry elements.
     desc_low = (change.target_description or "").lower()
     if change.theme == "barcode" or "barcode" in desc_low or "upc" in desc_low:
@@ -368,7 +384,9 @@ def _locate_one(change: EmailChange, elements: list[ArtworkElement]) -> Locator:
             )
         return Locator(change_id=change.id, not_found=True)
 
-    text_elements = [e for e in elements if e.kind == "text"]
+    # Text copy AND vision graphics (logos, certification marks): a brand rename must reach the logo,
+    # losing a certification must reach the mark.
+    text_elements = [e for e in elements if e.kind in ("text", "graphic")]
     is_weight = change.theme == "weight"
 
     # Rung 1a: Exact weight value match if weight change.
@@ -432,8 +450,10 @@ def _locate_one(change: EmailChange, elements: list[ArtworkElement]) -> Locator:
         if wfallback is not None:
             return wfallback
 
-    # Rung 2b / 4: old_value is None (e.g. "oil is now sunflower oil only") -> keyword + fuzzy + adjudicator.
-    if not change.old_value:
+    # Rung 2b / 4: old_value is None (e.g. "oil is now sunflower oil only") OR the stated value is not printed
+    # because the email names a concept ("losing our organic certification") -> search the change's subject
+    # words (target_description) + fuzzy, then the adjudicator picks among those real candidates only.
+    if not change.old_value or not is_weight:
         kw_hits = _locate_without_old(change, text_elements)
         if kw_hits:
             candidates = [el for el, _, _ in kw_hits]

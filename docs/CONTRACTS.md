@@ -114,3 +114,22 @@ Element `bbox` values are in **PDF points, origin top-left**. To draw on a page 
 | AI-suggested | purple |
 | Conflict | red |
 | Do not change | grey |
+
+## 8. Element kinds and sources
+
+`ArtworkElement.kind`: `text` (live copy or OCR) · `barcode` · `image` (photograph) · `dieline` (printer / fold marks) · **`graphic`** (logo, certification mark, badge, icon, illustration found by the vision pass).
+`ArtworkElement.source`: `pdf` (live text) · `ocr` (transcribed from an image; confidence ≤ 0.7) · `geometry` (shapes, e.g. barcode bars) · **`vision`** (AI vision; confidence 0.8).
+The frontend should draw `graphic` boxes like any other element and may show a small "AI-detected" / "OCR" badge for `vision` / `ocr` sources.
+
+`EmailChange.action == "add"` is never "not found": its locator has no element ids, and the brief row says where to place the new copy ("Front panel — new element, designer to place").
+
+## 9. Panel names without a dieline
+
+Flat labels and multi-page label documents have no fold lines. Their elements get a **page-area** panel:
+`region_<top|middle|bottom>_<left|centre|right>` (a 3 × 3 grid over the page). `panel_label()` turns it
+into the brief's wording ("Top-left area", "Centre area"), and the location column reads
+"Top-left area, page 2". The frontend should treat these like any other panel name.
+
+New rule ids that may appear in the Source column: **R-ING-09** (the same ingredient edit in another
+language's ingredient list) and **R-PCT-01** (complementary percentage of a composition totalling 100%).
+Rows that combine two requested edits to one element carry the flag `combined_edits`.

@@ -1,0 +1,32 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\npls make it 500g n swap the honey for maple syrup, thx\n>>>\n\nNUMBERED SENTENCES:\nS1: pls make it 500g n swap the honey for maple syrup, thx",
+ "response": {
+  "changes": [
+   {
+    "theme": "weight",
+    "action": "replace",
+    "target_description": "Net weight",
+    "old_value": null,
+    "new_value": "500g",
+    "source_sentence_ids": [
+     "S1"
+    ],
+    "source_quote": "500g"
+   },
+   {
+    "theme": "recipe",
+    "action": "replace",
+    "target_description": "Honey in ingredient list",
+    "old_value": "honey",
+    "new_value": "maple syrup",
+    "source_sentence_ids": [
+     "S1"
+    ],
+    "source_quote": "swap the honey for maple syrup"
+   }
+  ]
+ }
+}

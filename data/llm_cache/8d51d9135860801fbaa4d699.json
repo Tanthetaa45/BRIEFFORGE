@@ -1,0 +1,106 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.1-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "ATV icon",
+    "kind": "icon",
+    "text": "ATV/ TOW-BEHIND",
+    "depicts": "ATV vehicle",
+    "box_2d": [
+     140.0,
+     253.0,
+     215.0,
+     355.0
+    ]
+   },
+   {
+    "label": "Perimeters icon",
+    "kind": "icon",
+    "text": "PERIMETERS",
+    "depicts": "arrows pointing outward",
+    "box_2d": [
+     140.0,
+     413.0,
+     215.0,
+     513.0
+    ]
+   },
+   {
+    "label": "Ants icon",
+    "kind": "icon",
+    "text": "ANTS",
+    "depicts": "ant",
+    "box_2d": [
+     140.0,
+     573.0,
+     215.0,
+     673.0
+    ]
+   },
+   {
+    "label": "Spiders icon",
+    "kind": "icon",
+    "text": "SPIDERS",
+    "depicts": "spider",
+    "box_2d": [
+     140.0,
+     730.0,
+     215.0,
+     833.0
+    ]
+   },
+   {
+    "label": "Perimeter photo",
+    "kind": "photo",
+    "text": "",
+    "depicts": "side of a building",
+    "box_2d": [
+     253.0,
+     253.0,
+     383.0,
+     543.0
+    ]
+   },
+   {
+    "label": "Garden photo",
+    "kind": "photo",
+    "text": "",
+    "depicts": "house garden with shrubs",
+    "box_2d": [
+     423.0,
+     243.0,
+     560.0,
+     556.0
+    ]
+   },
+   {
+    "label": "Gordon's logo",
+    "kind": "logo",
+    "text": "GORDON'S SINCE 1924",
+    "depicts": "brand logo",
+    "box_2d": [
+     573.0,
+     243.0,
+     666.0,
+     573.0
+    ]
+   },
+   {
+    "label": "PBI Gordon logo",
+    "kind": "logo",
+    "text": "G pbi/GORDON corporation Employee-Owned",
+    "depicts": "corporate logo",
+    "box_2d": [
+     690.0,
+     243.0,
+     736.0,
+     410.0
+    ]
+   }
+  ]
+ }
+}

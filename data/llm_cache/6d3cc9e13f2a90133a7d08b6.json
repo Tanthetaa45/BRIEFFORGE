@@ -1,0 +1,46 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "INGREDIENTS: DRIED POTATOES, VEGETABLE OIL (CORN, COTTONSEED,\nHIGH OLEIC SOYBEAN, AND/OR SUNFLOWER OIL), DEGERMINATED\nYELLOW CORN FLOUR, CORNSTARCH, RICE FLOUR, MALTODEXTRIN,\nMONO- AND DIGLYCERIDES, SALT, WHEAT STARCH.",
+    "box_2d": [
+     10.0,
+     10.0,
+     362.0,
+     988.0
+    ]
+   },
+   {
+    "text": "CONTAINS WHEAT INGREDIENTS.",
+    "box_2d": [
+     381.0,
+     10.0,
+     442.0,
+     442.0
+    ]
+   },
+   {
+    "text": "INGREDIENTES: PAPAS SECAS, ACEITE VEGETAL (MAÍZ, SEMILLA DE\nALGODÓN, SOYA ALTO OLEICO, Y/O ACEITE DE GIRASOL), HARINA\nDE MAÍZ AMARILLO DESGERMINADO, MAICENA, HARINA DE ARROZ,\nMALTODEXTRINA, MONO Y DIGLICÉRIDOS, SAL, ALMIDÓN DE TRIGO.",
+    "box_2d": [
+     492.0,
+     11.0,
+     868.0,
+     986.0
+    ]
+   },
+   {
+    "text": "CONTIENE INGREDIENTES DE TRIGO.",
+    "box_2d": [
+     883.0,
+     10.0,
+     969.0,
+     520.0
+    ]
+   }
+  ]
+ }
+}

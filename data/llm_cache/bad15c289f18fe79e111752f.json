@@ -1,0 +1,33 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nAfter the new tox data, the signal word changes from DANGER to WARNING (Spanish: PELIGRO becomes AVISO) everywhere on the label.\n>>>\n\nNUMBERED SENTENCES:\nS1: After the new tox data, the signal word changes from DANGER to WARNING (Spanish:\nS2: PELIGRO becomes AVISO) everywhere on the label.",
+ "response": {
+  "changes": [
+   {
+    "theme": "copy",
+    "action": "replace",
+    "target_description": "English signal word",
+    "old_value": "DANGER",
+    "new_value": "WARNING",
+    "source_sentence_ids": [
+     "S1"
+    ],
+    "source_quote": "the signal word changes from DANGER to WARNING"
+   },
+   {
+    "theme": "copy",
+    "action": "replace",
+    "target_description": "Spanish signal word",
+    "old_value": "PELIGRO",
+    "new_value": "AVISO",
+    "source_sentence_ids": [
+     "S1",
+     "S2"
+    ],
+    "source_quote": "PELIGRO becomes AVISO"
+   }
+  ]
+ }
+}

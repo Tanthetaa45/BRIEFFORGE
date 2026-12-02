@@ -1,0 +1,17 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "ab9249ad9ac3",
+ "user": "REQUESTED CHANGES:\nC1 [recipe/remove] sunflower oil in vegetable oil blend: sunflower oil -> -\n\nCARTON TEXT (id (panel): text):\nE004 (region_top_centre): PRINGLES\nE005 (region_middle_centre): ORIGINAL\nE006 (region_bottom_centre): 5.2 oz\nE007 (region_top_centre): INGREDIENTS: DRIED POTATOES, VEGETABLE OIL (CORN, COTTONSEED, HIGH OLEIC SOYBEAN, AND/OR SUNFLOWER OIL), DEGERMINATED YELLOW CORN FLOUR, CORNSTARCH, RICE FLOUR, MALTODEXTRIN, MONO- AND DIGLYCERIDES, SALT, WHEAT STARCH.\nE008 (region_middle_left): CONTAINS WHEAT INGREDIENTS.\nE009 (region_bottom_centre): INGREDIENTES: PAPAS SECAS, ACEITE VEGETAL (MAÍZ, SEMILLA DE ALGODÓN, SOYA ALTO OLEICO, Y/O ACEITE DE GIRASOL), HARINA DE MAÍZ AMARILLO DESGERMINADO, MAICENA, HARINA DE ARROZ, MALTODEXTRINA, MONO Y DIGLICÉRIDOS, SAL, ALMIDÓN DE TRIGO.\nE010 (region_bottom_left): CONTIENE INGREDIENTES DE TRIGO.\nE011 (region_top_centre): Nutrition Facts Datos de Nutrición\nE012 (region_top_centre): About 5 servings per container/Aprox. 5 raciones por envase\nE013 (region_top_centre): Serving size/Tamaño por ración (1 oz/28g) (About 15 Crisps/Aprox. 15 Crujientes)\nE014 (region_top_centre): Amount per serving/Cantidad por ración\nE015 (region_top_centre): Calories/Calorías 150\nE016 (region_middle_right): % Daily Value*/% Valor Diario*\nE017 (region_middle_left): Total Fat/Grasa Total 9g\nE018 (region_middle_right): 12%\nE019 (region_middle_left): Saturated Fat/Grasa Saturada 2.5g\nE020 (region_middle_right): 13%\nE021 (region_middle_left): Trans Fat/Grasa Trans 0g\nE022 (region_middle_left): Cholesterol/Colesterol 0mg\nE023 (region_middle_right): 0%\nE024 (region_middle_left): Sodium/Sodio 150mg\nE025 (region_middle_right): 7%\nE026 (region_middle_centre): Total Carbohydrate/Carbohidrato Total 16g\nE027 (region_middle_right): 6%\nE028 (region_middle_left): Dietary Fiber/Fibra Dietética <1g\nE029 (region_middle_right): 3%\nE030 (region_middle_centre): Total Sugars/Azúcares Totales Og\nE031 (region_bottom_centre): Includes Og Added Sugars/Incluye Og azú",
+ "response": {
+  "proposals": [
+   {
+    "element_id": "E009",
+    "change_id": "C1",
+    "why": "The Spanish ingredient list must also have sunflower oil removed since the English ingredient list was updated.",
+    "proposed_new_value": "INGREDIENTES: PAPAS SECAS, ACEITE VEGETAL (MAÍZ, SEMILLA DE ALGODÓN, SOYA ALTO OLEICO), HARINA DE MAÍZ AMARILLO DESGERMINADO, MAICENA, HARINA DE ARROZ, MALTODEXTRINA, MONO Y DIGLICÉRIDOS, SAL, ALMIDÓN DE TRIGO.",
+    "evidence": "INGREDIENTES: PAPAS SECAS, ACEITE VEGETAL (MAÍZ, SEMILLA DE ALGODÓN, SOYA ALTO OLEICO, Y/O ACEITE DE GIRASOL), HARINA DE MAÍZ AMARILLO DESGERMINADO, MAICENA, HARINA DE ARROZ, MALTODEXTRINA, MONO Y DIGLICÉRIDOS, SAL, ALMIDÓN DE TRIGO."
+   }
+  ]
+ }
+}

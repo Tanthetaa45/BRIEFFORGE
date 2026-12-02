@@ -42,13 +42,17 @@ from .. import config
 from ..knowledge import units
 from ..knowledge.rules import Rule, RulePack, load_rules
 from ..llm import gateway
-from ..llm.prompts import IMPLICATION_PROPOSER
+from ..llm.prompts import IMPLICATION_PROPOSER, TRANSLATION_SPAN
 from ..models import ArtworkElement, EmailChange, ImpliedChange, Locator
 from .extract import normalize
 
 log = logging.getLogger("briefforge.ripple")
 
 AI_CONFIDENCE_CAP = 0.7      # spec: AI suggestions never exceed this; never pre-accepted
+MAX_AI_ROWS = 3              # at most this many AI suggestions per brief
+# Elements holding nutrition figures: their changes come from rules (lab values), never from AI guesses.
+_NUTRITION_FIGURES = re.compile(r"nutrition|daily value|calories|kcal|\bkj\b|energy|sugars?\b|\bfat\b|saturat|"
+                                r"carbohydrate|protein|sodium|salt\b|fib(?:re|er)|vitamin|typical values")
 # Marks an implied change that ADDS something not printed today (assemble.py shows "(none on pack)").
 ADD_SUFFIX = " — add"
 
@@ -109,7 +113,7 @@ def search(patterns: list[str], elements: list[ArtworkElement], exclude: set[str
     """Every element (or stacked group) whose normalised text matches any pattern. Single elements
     first; groups only for matches no single element explains."""
     exclude = exclude or set()
-    pool = [e for e in elements if e.kind == "text" and e.id not in exclude]
+    pool = [e for e in elements if e.kind in ("text", "graphic") and e.id not in exclude]   # graphics: vision pass
     hits: list[Hit] = []
     covered: set[str] = set()
     for e in pool:
@@ -155,6 +159,7 @@ class Ctx:
     locators: dict[str, Locator]       # change_id -> locator
     changes: list[EmailChange]
     answers: dict[str, str]
+    use_llm: bool = True               # handlers that ask the model (R-ING-09) fall back without it
 
     @property
     def located_ids(self) -> list[str]:
@@ -190,18 +195,19 @@ def handler(name: str) -> Callable[[Handler], Handler]:
 
 # ---------------------------------------------------------------- weight rules
 def _weights(ctx: Ctx) -> tuple[float | None, float | None, str]:
-    """(old grams, new grams, how the old weight is printed on the pack e.g. '480g')."""
-    old_ws = units.parse_weights(ctx.change.old_value or "")
-    new_ws = units.parse_weights(ctx.change.new_value or "")
+    """(old grams, new grams, how the old weight is printed on the pack e.g. '480g').
+    The email's metric figure wins when it states both ('20 oz (567g)'); without an old value in the
+    email, the weight printed on the located element is the old weight."""
+    old_g = units.weight_from_text(ctx.change.old_value or "")
+    new_g = units.weight_from_text(ctx.change.new_value or "")
     printed = ""
     for eid in ctx.located_ids:
         ws = units.parse_weights(ctx.by_id[eid].text)
         if ws:
             printed = ws[0].raw
-            old_ws = old_ws or ws
+            if old_g is None:
+                old_g = units.weight_from_text(ctx.by_id[eid].text)
             break
-    old_g = old_ws[0].grams if old_ws else None
-    new_g = new_ws[0].grams if new_ws else None
     return old_g, new_g, printed or (ctx.change.old_value or "")
 
 
@@ -215,80 +221,71 @@ def weight_metric_all(ctx: Ctx) -> list[ImpliedChange]:
     for e in ctx.elements:
         if e.kind != "text" or e.id in ctx.all_located:
             continue
-        for w in units.parse_weights(e.text):
-            if abs(w.grams - old_g) < 0.5 and w.unit in ("g", "kg", "gr", "gram", "grams"):
-                out.append(ctx.row("Net weight (additional occurrence)", [e.id], w.raw,
-                                   units.format_grams(new_g, like=w.raw)))
-                break
+        rw = units.rewrite_weights(e.text, old_g, new_g, tol=0.002, units_only=("g", "kg"))
+        if rw:
+            out.append(ctx.row("Net weight (additional occurrence)", [e.id], *rw))
     return out
-
-
-# A printed US net-weight statement: optional "NET WT", the ounces, optional "(1 LB 0.9 OZ)".
-_OZ_STATEMENT_RE = re.compile(
-    r"(?P<prefix>net\s*w(?:eigh)?t\.?\s*:?\s*)?\d+(?:\.\d+)?\s*oz\.?"
-    r"(?P<lboz>\s*\(\s*\d+\s*lbs?\.?\s*\d+(?:\.\d+)?\s*oz\.?\s*\))?", re.I)
 
 
 @handler("weight_us_customary")
 def weight_us_customary(ctx: Ctx) -> list[ImpliedChange]:
-    """Recompute an existing oz / lb-oz figure, or ADD the US declaration when none exists."""
-    _, new_g, printed = _weights(ctx)
+    """Recompute every existing oz / lb / lb-oz figure for the old weight (in its own format), or ADD
+    the US declaration when the pack has none. Figures inside the located statement are already
+    rewritten by the requested row, so they are not repeated here."""
+    old_g, new_g, printed = _weights(ctx)
     if new_g is None:
         return []
-    oz = units.oz_string(new_g).upper()
-    lbo = units.lb_oz_string(new_g)
-    statement = f"NET WT {oz}{f' ({lbo.upper()})' if lbo else ''} {units.format_grams(new_g, like=printed or None)}"
+    us_anywhere = False
     out: list[ImpliedChange] = []
     for e in ctx.elements:
         if e.kind != "text":
             continue
-        m = _OZ_STATEMENT_RE.search(e.text)
-        if not m:
+        has_us = bool(re.search(r"\d\s*(?:oz|lbs?)\b", e.text, re.I))
+        us_anywhere |= has_us
+        if not has_us or old_g is None or e.id in ctx.located_ids:
             continue
-        # Replace the whole printed statement and mirror its shape: keep "NET WT" and the
-        # "(1 LB 0.9 OZ)" part only if the artwork has them; the metric part is R-WEIGHT-01's job.
-        current = m.group(0).strip()
-        new = (("NET WT " if m.group("prefix") else "") + oz
-               + (f" ({lbo.upper()})" if m.group("lboz") and lbo else ""))
-        if current.islower():
-            new = new.lower()
-        out.append(ctx.row("Net weight (oz / lb-oz)", [e.id], current, new,
-                           reason=f"{ctx.rule.reason} {units.format_grams(new_g)} = {units.oz_string(new_g)}"
-                                  f"{f' = {lbo}' if lbo else ''}."))
-    if out:
+        rw = units.rewrite_weights(e.text, old_g, new_g, units_only=("oz", "lb"))
+        if rw:
+            lbo = units.lb_oz_string(new_g)
+            out.append(ctx.row("Net weight (oz / lb-oz)", [e.id], *rw,
+                               reason=f"{ctx.rule.reason} {units.format_grams(new_g)} = {units.oz_string(new_g)}"
+                                      f"{f' = {lbo}' if lbo else ''}."))
+    if out or us_anywhere:
         return out
+    oz = units.oz_string(new_g).upper()
+    lbo = units.lb_oz_string(new_g)
+    statement = f"NET WT {oz}{f' ({lbo.upper()})' if lbo else ''} {units.format_grams(new_g, like=printed or None)}"
     anchor = ctx.located_ids[:1]
     return [ctx.row(f"US net weight (oz / lb-oz){ADD_SUFFIX}", anchor, printed or "(none on pack)", statement,
                     reason="US labels declare net quantity in metric and US units; no ounce figure exists "
                            "on the pack today.")]
 
 
-_SERVING_SIZE_RE = re.compile(r"serving\s+size\s*:?\s*(\d+(?:\.\d+)?)\s*(g|ml)?\b", re.I)
-
-
 @handler("weight_servings")
 def weight_servings(ctx: Ctx) -> list[ImpliedChange]:
-    """Servings per container = new net weight / serving size, with label rounding (units.py)."""
+    """Servings per container = new net weight / serving size (in grams), with label rounding (units.py).
+    Silent when the email sets the servings itself."""
     _, new_g, _ = _weights(ctx)
-    if new_g is None:
+    if new_g is None or any("serving" in f"{c.target_description} {c.old_value} {c.new_value}".lower()
+                            for c in ctx.changes):
         return []
     out: list[ImpliedChange] = []
     for h in search(ctx.rule.targets, ctx.elements):
         el = ctx.by_id[h.element_ids[0]]
-        m_line = re.search(r"(?:about\s+)?\d+(?:\.\d+)?\s+servings?\s+per\s+(?:container|pack|package)", el.text, re.I)
-        current = m_line.group(0) if m_line else h.text
-        size = _SERVING_SIZE_RE.search(el.text) or next(
-            (m for m in (_SERVING_SIZE_RE.search(e.text) for e in ctx.elements if e.panel == el.panel) if m), None)
+        current = units.servings_line(el.text) or h.text
+        size = units.serving_grams(el.text) or next(
+            (g for g in (units.serving_grams(e.text) for e in ctx.elements if e.panel == el.panel) if g), None)
         answered = _number(ctx.answers.get(ctx.rule.question or ""))
-        serving_g = answered or (float(size.group(1)) if size else None)
+        serving_g = answered or (size[0] if size else None)
         if serving_g is None:
             out.append(ctx.row("Servings per container", [el.id], current, "TBD — serving size needed",
                                reason="Servings must be recalculated for the new weight, but the serving size "
-                                      "could not be read.", confidence=0.6, needs_question=ctx.rule.question))
+                                      "in grams could not be read.", confidence=0.6, needs_question=ctx.rule.question))
             continue
-        unit_known = bool(answered) or bool(size and size.group(2))
+        unit_known = bool(answered) or bool(size and size[1])
         raw = units.servings(new_g, serving_g)
-        new_line = units.servings_string(new_g, serving_g, like=current)
+        new_line = units.replace_servings(current, new_g, serving_g) if units.servings_line(current) \
+            else units.servings_string(new_g, serving_g)
         out.append(ctx.row(
             "Servings per container", [el.id], current, new_line,
             reason=f"{units.format_grams(new_g)} ÷ {serving_g:g} g serving = {raw:.2f} servings.",
@@ -369,7 +366,10 @@ def ingredient_order(ctx: Ctx) -> list[ImpliedChange]:
 @handler("allergen_check")
 def allergen_check(ctx: Ctx) -> list[ImpliedChange]:
     hits = search(ctx.rule.targets, ctx.elements)
-    hits = [h for h in hits if re.search(r"allergen|contains|may contain", normalize(ctx.by_id[h.element_ids[0]].text))
+    # A real allergen statement names an allergen ("Contains: wheat, milk"); "This product contains
+    # 0.267 pounds active ingredient" (a pesticide) is not one.
+    hits = [h for h in hits if (re.search(r"allergen", normalize(ctx.by_id[h.element_ids[0]].text))
+                                or "allergen" in ctx.pack.classes_of(ctx.by_id[h.element_ids[0]].text))
             and not re.search(r"servings?\s+per", normalize(ctx.by_id[h.element_ids[0]].text))]
     if not hits:
         return []
@@ -389,17 +389,28 @@ def allergen_check(ctx: Ctx) -> list[ImpliedChange]:
 
 @handler("removed_ingredient_mentions")
 def removed_ingredient_mentions(ctx: Ctx) -> list[ImpliedChange]:
-    """Claims, badges or copy still naming an ingredient that leaves the recipe."""
+    """Claims, badges, copy or pictures (a bee for honey) still referring to an ingredient that leaves the recipe."""
     old = (ctx.change.old_value or "").strip()
     if not old:
         return []
     block = _ingredient_block(ctx)
     skip = set(ctx.all_located) | ({block.id} if block else set())
     pattern = r"\b" + r"\W+".join(re.escape(w) for w in normalize(old).split()) + r"\b"
-    return [ctx.row(f"Mention of {old}", list(h.element_ids), h.text, "Remove or revise",
-                    reason=f"The pack still mentions {old}, which is being removed from the recipe.")
-            for h in search([pattern], ctx.elements, exclude=skip)
-            if not re.search(r"allergen|contains", normalize(ctx.by_id[h.element_ids[0]].text))]
+    out: list[ImpliedChange] = [
+        ctx.row(f"Mention of {old}", list(h.element_ids), h.text, "Remove or revise",
+                reason=f"The pack still mentions {old}, which is being removed from the recipe.")
+        for h in search([pattern], ctx.elements, exclude=skip)
+        if not re.search(r"allergen|contains", normalize(ctx.by_id[h.element_ids[0]].text))]
+    seen = {i for r in out for i in r.element_ids}
+    pictures = [w for ing, words in ctx.pack.ingredient_imagery.items() if ing in normalize(old) for w in words]
+    graphics = [e for e in ctx.elements if e.kind == "graphic" and e.id not in skip | seen]
+    for g in graphics:
+        hit = next((w for w in pictures if re.search(r"\b" + re.escape(w) + r"\b", g.search_text)), None)
+        if hit:
+            out.append(ctx.row(f"Imagery suggesting {old}", [g.id], g.text, "Remove or replace the image",
+                               reason=f"The pack shows {hit} imagery, which implies {old}; {old} is being removed "
+                                      "from the recipe.", confidence=0.75))
+    return out
 
 
 # Sugar figures, written against squashed text: "Total Sugars 18g Incl. 0g Added Sugars",
@@ -425,6 +436,133 @@ def nutrition_tbd(ctx: Ctx) -> list[ImpliedChange]:
                            reason="Changing the sweetener changes sugar values; figures must come from the lab.",
                            needs_question=ctx.rule.question))
     return out
+
+
+@handler("nutrition_confirm")
+def nutrition_confirm(ctx: Ctx) -> list[ImpliedChange]:
+    """One 'confirm nutrition with the lab' row per email. Silent when a sweetener changes, because
+    R-ING-04 already sends every sugar value to the lab."""
+    if any("sweetener" in ctx.pack.classes_of(f"{c.old_value} {c.new_value}") for c in _recipe_changes(ctx)):
+        return []
+    if ctx.change.id != _recipe_changes(ctx)[0].id:        # once per email, not once per recipe change
+        return []
+    hits = search(ctx.rule.targets, ctx.elements)
+    if not hits:
+        return []
+    h = hits[0]
+    span = find_phrase("nutrition facts", ctx.by_id[h.element_ids[0]].text)
+    current = ctx.by_id[h.element_ids[0]].text[span[0]:span[1]] if span else h.text
+    return [ctx.row("Nutrition values", list(h.element_ids), current, "Confirm with the lab whether values change",
+                    informational=True)]
+
+
+_CLAIM_WORDS = re.compile(
+    r"\b(?:more|less|extra|fewer|higher|lower|reduced|increased|now with|now made with|high in|rich in|"
+    r"source of|low in|free from|no added|zero|light|lite|bigger|\d+\s*%)\b", re.I)
+
+
+# An ingredient list's heading, in the languages packs commonly carry.
+_INGREDIENT_HEADING = re.compile(
+    r"^\W*(ingredients?|ingredientes|ingr[ée]dients|ingredienti|zutaten|ingredi[ëe]nten|ingredienser|"
+    r"sk[łl]adniki|ingrediencie|ingredienty|ainesosat|ingredientai)\s*:", re.I)
+
+
+class _SpanReply(BaseModel):
+    old_span: str = ""
+    new_span: str | None = None
+    certain: bool = False
+
+
+@handler("translated_ingredients")
+def translated_ingredients(ctx: Ctx) -> list[ImpliedChange]:
+    """Multilingual packs repeat the ingredient list per language: the same edit applies to each copy.
+    The model only points at the ingredient inside the other-language list (and translates it); code
+    checks the span is really printed there, so a wrong answer can never invent a current value."""
+    c = ctx.change
+    if not c.old_value:
+        return []
+    source_ids = {i for i in ctx.located_ids if _INGREDIENT_HEADING.match(ctx.by_id[i].text)}
+    if not source_ids:
+        return []
+    source_heading = _INGREDIENT_HEADING.match(ctx.by_id[next(iter(source_ids))].text)
+    others = [e for e in ctx.elements if e.kind == "text" and e.id not in ctx.all_located
+              and (m := _INGREDIENT_HEADING.match(e.text)) and source_heading
+              and m.group(1).lower() != source_heading.group(1).lower()]
+    out: list[ImpliedChange] = []
+    what = f"remove {c.old_value}" if c.action == "remove" else f"{c.old_value} -> {c.new_value}"
+    for e in others:
+        span, new = "", None
+        if ctx.use_llm:
+            try:
+                reply: _SpanReply = gateway.complete_json(
+                    TRANSLATION_SPAN, f"LIST:\n{e.text}\n\nCHANGE: {what}", model=config.FAST_MODEL, schema=_SpanReply)
+                if reply.old_span and reply.old_span in e.text:          # grounded, or ignored
+                    span, new = reply.old_span, reply.new_span if reply.certain else None
+            except (gateway.LLMUnavailable, gateway.LLMBadOutput) as exc:
+                log.warning("R-ING-09: model unavailable (%s); flagging the list without a span", exc)
+        heading = e.text.split(":")[0].strip()
+        if span:
+            value = "REMOVE" if c.action == "remove" else (new or f"TBD — translation of “{c.new_value}”")
+            out.append(ctx.row(f"Ingredients ({heading}) — {span}", [e.id], span, value))
+        else:
+            out.append(ctx.row(f"Ingredients ({heading})", [e.id], heading,
+                               f"Apply the same change in this language: {what}", confidence=0.6))
+    return out
+
+
+_PCT_RE = re.compile(r"(?<![\d.,])(\d{1,3}(?:[.,]\d+)?)\s*%")
+
+
+def _pct(text: str | None) -> float | None:
+    m = _PCT_RE.search(text or "")
+    return float(m.group(1).replace(",", ".")) if m else None
+
+
+@handler("percentage_complement")
+def percentage_complement(ctx: Ctx) -> list[ImpliedChange]:
+    """A composition that must total 100%: when one share changes (active ingredient 3.20% -> 3.50%),
+    its counterpart (other / inert ingredients 96.80%) must change by the same amount (-> 96.50%).
+    Only when the counterpart is unambiguous: exactly one figure equal to 100 - old, printed in the
+    located element or in an element on the same page that also prints the 100% total."""
+    old, new = _pct(ctx.change.old_value), _pct(ctx.change.new_value)
+    if old is None or new is None or old == new or not 0 < old < 100:
+        return []
+    want = 100 - old
+    located = [ctx.by_id[i] for i in ctx.located_ids if i in ctx.by_id]
+    pages = {e.page for e in located}
+    pool = located + [e for e in ctx.elements if e.page in pages and e not in located and e.kind == "text"
+                      and re.search(r"(?<![\d.,])100(?:[.,]0+)?\s*%", e.text)]
+    found: list[tuple[ArtworkElement, re.Match[str]]] = []
+    for e in pool:
+        for m in _PCT_RE.finditer(e.text):
+            if abs(float(m.group(1).replace(",", ".")) - want) < 0.005:
+                found.append((e, m))
+    if len({(e.id, m.start()) for e, m in found}) != 1:
+        return []
+    e, m = found[0]
+    printed = m.group(1)
+    dp = len(re.split(r"[.,]", printed)[1]) if re.search(r"[.,]", printed) else 0
+    share = 100 - new
+    dp_out = dp if dp else (0 if share == int(share) else 2)      # mirror "96.80", never round a whole "97"
+    value = f"{units.round_half_up(share, dp_out):.{dp_out}f}"
+    value = value.replace(".", ",") if "," in printed else value
+    return [ctx.row("Complementary percentage", [e.id], m.group(0), f"{value}%",
+                    reason=f"The composition must total 100%: {old:g}% -> {new:g}% means this share goes from "
+                           f"{want:g}% to {100 - new:g}%.")]
+
+
+@handler("claim_substantiation")
+def claim_substantiation(ctx: Ctx) -> list[ImpliedChange]:
+    """'Now with more berries!' or '30% less sugar' must be backed by the recipe / data before print."""
+    new = ctx.change.new_value or ""
+    m = _CLAIM_WORDS.search(new)
+    if ctx.change.action not in ("add", "replace") or not m:
+        return []
+    current = (ctx.change.old_value or "(none on pack)") if ctx.located_ids else "(none on pack)"
+    return [ctx.row("Claim substantiation", ctx.located_ids, current,
+                    "Confirm the recipe / data support this claim before print",
+                    reason=f"\u201c{new}\u201d claims \u201c{m.group(0)}\u201d; the product must actually "
+                           "deliver it (regulatory / legal check).", informational=True)]
 
 
 @handler("oil_single")
@@ -525,6 +663,7 @@ def matching_rules(change: EmailChange, pack: RulePack | None = None) -> list[Ru
 # ---------------------------------------------------------------- LLM proposals
 class _Proposal(BaseModel):
     element_id: str
+    change_id: str = ""
     why: str = ""
     proposed_new_value: str | None = None
     evidence: str = ""
@@ -543,13 +682,20 @@ def _propose(changes: list[EmailChange], elements: list[ArtworkElement], covered
     user = (f"REQUESTED CHANGES:\n{requested}\n\nCARTON TEXT (id (panel): text):\n{carton}\n\n"
             f"ALREADY COVERED IDS: {', '.join(sorted(covered)) or 'none'}")
     reply = gateway.complete_json(IMPLICATION_PROPOSER, user, model=config.REASONING_MODEL, schema=_ProposalReply)
+    change_ids = {c.id for c in changes}
     numbers_known = {n for c in changes for n in re.findall(r"\d+(?:\.\d+)?", f"{c.old_value} {c.new_value}")}
     out: list[ImpliedChange] = []
     for p in reply.proposals:
         el = by_id.get(p.element_id)
-        if el is None or el.kind != "text" or p.element_id in covered:
+        if el is None or el.kind not in ("text", "graphic") or p.element_id in covered:
             log.info("dropping AI proposal for unknown/covered/non-text id %s", p.element_id)
             continue                                         # closed-world ID rule
+        if p.change_id and p.change_id not in change_ids:
+            log.info("dropping AI proposal for %s: cites unknown change %s", p.element_id, p.change_id)
+            continue
+        if _NUTRITION_FIGURES.search(el.search_text):
+            log.info("dropping AI proposal for %s: nutrition figures are handled by rules", p.element_id)
+            continue                                         # rules (R-ING-04 / R-ING-08) own the nutrition panel
         span = find_phrase(p.evidence, el.text) if p.evidence else None
         if span is None:
             log.info("dropping AI proposal for %s: evidence not verbatim", p.element_id)
@@ -564,6 +710,8 @@ def _propose(changes: list[EmailChange], elements: list[ArtworkElement], covered
                                  reason=p.why.strip() or "Suggested by AI review.", origin="ai_suggested",
                                  confidence=confidence))
         covered.add(el.id)
+        if len(out) >= MAX_AI_ROWS:                          # a few strong suggestions beat a noisy list
+            break
     return out
 
 
@@ -584,7 +732,7 @@ def ripple(changes: list[EmailChange], locators: list[Locator], elements: list[A
             if fn is None:
                 log.error("rule %s names unknown handler %s", rule.id, rule.handler)
                 continue
-            ctx = Ctx(change, rule, pack, elements, by_id, loc_by_change, changes, answers or {})
+            ctx = Ctx(change, rule, pack, elements, by_id, loc_by_change, changes, answers or {}, use_llm)
             for r in fn(ctx):
                 key = (r.rule_id, tuple(r.element_ids), r.current_value)   # one row per rule+place
                 if key in seen:

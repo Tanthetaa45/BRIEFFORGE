@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nLegal asked us to drop the GMO free badge from the Berry Crunch carton. Nothing else changes.\n>>>\n\nNUMBERED SENTENCES:\nS1: Legal asked us to drop the GMO free badge from the Berry Crunch carton.\nS2: Nothing else changes.",
+ "response": {
+  "changes": [
+   {
+    "theme": "copy",
+    "action": "remove",
+    "target_description": "GMO free badge",
+    "old_value": "GMO free badge",
+    "new_value": null,
+    "source_sentence_ids": [
+     "S1"
+    ],
+    "source_quote": "drop the GMO free badge"
+   }
+  ]
+ }
+}

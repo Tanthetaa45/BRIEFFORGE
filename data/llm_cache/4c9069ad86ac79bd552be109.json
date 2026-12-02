@@ -1,0 +1,34 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "barcode",
+    "kind": "barcode",
+    "text": "6 93465 23511 9",
+    "depicts": "UPC barcode",
+    "box_2d": [
+     230.0,
+     0.0,
+     608.0,
+     41.0
+    ]
+   },
+   {
+    "label": "sun logo",
+    "kind": "logo",
+    "text": "",
+    "depicts": "Sun with rays",
+    "box_2d": [
+     141.0,
+     404.0,
+     219.0,
+     458.0
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.1-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "date_highlight",
+    "kind": "icon",
+    "text": "5/29/2026",
+    "depicts": "highlighted date box",
+    "box_2d": [
+     936.0,
+     87.0,
+     949.0,
+     154.0
+    ]
+   }
+  ]
+ }
+}

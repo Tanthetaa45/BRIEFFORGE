@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nCruesli noix : les noisettes passent de 4% à 5% dans la recette.\n>>>\n\nNUMBERED SENTENCES:\nS1: Cruesli noix :\nS2: les noisettes passent de 4% à 5% dans la recette.",
+ "response": {
+  "changes": [
+   {
+    "theme": "recipe",
+    "action": "replace",
+    "target_description": "noisettes percentage",
+    "old_value": "4%",
+    "new_value": "5%",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "les noisettes passent de 4% à 5% dans la recette."
+   }
+  ]
+ }
+}

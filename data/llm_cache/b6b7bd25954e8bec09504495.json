@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.1-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nOur office moved. Replace '5000 CentreGreen Way, Suite 400 Cary, NC 27513' with '1 Fenton Main Street, Cary, NC 27511' on the label.\n>>>\n\nNUMBERED SENTENCES:\nS1: Our office moved.\nS2: Replace '5000 CentreGreen Way, Suite 400 Cary, NC 27513' with '1 Fenton Main Street, Cary, NC 27511' on the label.",
+ "response": {
+  "changes": [
+   {
+    "theme": "other",
+    "action": "replace",
+    "target_description": "Office address",
+    "old_value": "5000 CentreGreen Way, Suite 400 Cary, NC 27513",
+    "new_value": "1 Fenton Main Street, Cary, NC 27511",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "Replace '5000 CentreGreen Way, Suite 400 Cary, NC 27513' with '1 Fenton Main Street, Cary, NC 27511' on the label."
+   }
+  ]
+ }
+}

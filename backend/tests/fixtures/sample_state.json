@@ -256,7 +256,7 @@
    "element_ids": [
     "E040"
    ],
-   "current_value": "of w h i c h s u g a r s 1 5 g",
+   "current_value": "of which sugars 15g",
    "new_value": "TBD — new values from lab",
    "reason": "Changing the sweetener changes sugar values; figures must come from the lab.",
    "origin": "implied",
@@ -270,8 +270,7 @@
    "trigger_change_id": "C3",
    "element": "'NO ADDED SUGAR' claim",
    "element_ids": [
-    "E059",
-    "E060"
+    "E059"
    ],
    "current_value": "NO ADDED SUGAR",
    "new_value": "Review with regulatory — remove or reword",
@@ -378,8 +377,7 @@
     "ingredients": "Honey (1%), Coconut Sugar"
    },
    "element_ids": [
-    "E059",
-    "E060"
+    "E059"
    ],
    "options": [
     "Flag for regulatory review",
@@ -675,7 +673,7 @@
    "origin": "implied",
    "theme": "recipe",
    "element": "Typical values per 100 g — sugars",
-   "current_value": "of w h i c h s u g a r s 1 5 g",
+   "current_value": "of which sugars 15g",
    "new_value": "TBD — new values from lab",
    "location": "Left panel, page 1",
    "element_ids": [
@@ -700,8 +698,7 @@
    "new_value": "Review with regulatory — remove or reword",
    "location": "Top flap (above Back panel), page 1",
    "element_ids": [
-    "E059",
-    "E060"
+    "E059"
    ],
    "reason": "Date syrup is an added sugar, so the 'No added sugar' claim may not be permitted.",
    "source": "Rule R-ING-06 / conflict K3",
@@ -786,7 +783,7 @@
    "items": [
     "GRANOLA",
     "GRANOLA",
-    "GRANOLA GRANOLA",
+    "GRANOLA",
     "PRODUCED BY DANCING FISH GRANOLA CO."
    ],
    "note": "Logo, brand name and wordmarks stay as they are."
@@ -828,24 +825,20 @@
    "items": [
     "Amount per serving Calories 166",
     "NUTRITION FACTS",
-    "Ty p i c a l Va l u e s p e r 1 0 0 g",
+    "Typical Values per 100g",
     "Vitamin D 89mcg 12% Calcium 206mg 48% Iron 5mg 20% Potassium",
     "* The % Daily Value (DV) tells you how much a nutrient in a ",
-    "PAC K AG I N G P OW E R E D BY PAC K AG I N G P OW E R E D B"
+    "PACKAGING POWERED BY"
    ],
    "note": "Only the rows listed in the brief change in the nutrition panel."
   },
   {
    "group": "Claims and certifications",
    "element_ids": [
-    "E061",
-    "E064",
-    "E065"
+    "E060"
    ],
    "items": [
-    "OVEN BAKED",
-    "GMO",
-    "FREE"
+    "OVEN BAKED"
    ],
    "note": "Other claims unchanged (USDA Organic, Certified Vegan and recycling marks are vector logos)."
   },
@@ -888,17 +881,17 @@
     "E055",
     "E057",
     "E058",
+    "E061",
     "E062",
-    "E063",
+    "E064",
+    "E065",
     "E066",
     "E067",
     "E068",
     "E069",
     "E070",
     "E071",
-    "E072",
-    "E073",
-    "E074"
+    "E072"
    ],
    "items": [
     "Front panel",

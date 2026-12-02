@@ -1,0 +1,37 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "FR BISCUITS FOURRÉS (35%) PARFUM CHOCOLAT.",
+    "box_2d": [
+     33.0,
+     19.0,
+     187.0,
+     982.0
+    ]
+   },
+   {
+    "text": "Ingrédients: Céréale 50% (Farine de BLE 34,8%, farine de\nBLE complète 15,2%), sucre, huiles végétales (palme, colza),\ncacao maigre en poudre 4,5%, sirop de glucose, amidon de\nBLE, poudres à lever (carbonates d'ammonium, carbonates\nde sodium), émulsifiant (lécithines de SOJA), sel, LAIT écrémé\nen poudre, perméat de lactosérum (de LAIT), arômes.",
+    "box_2d": [
+     149.0,
+     0.0,
+     804.0,
+     989.0
+    ]
+   },
+   {
+    "text": "PEUT CONTENIR OEUF.",
+    "box_2d": [
+     814.0,
+     0.0,
+     921.0,
+     372.0
+    ]
+   }
+  ]
+ }
+}

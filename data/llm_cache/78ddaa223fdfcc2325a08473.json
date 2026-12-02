@@ -1,0 +1,22 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nFormulation update for Liver Support: replace Magnesium Silicate with Rice Flour in the other ingredients.\n>>>\n\nNUMBERED SENTENCES:\nS1: Formulation update for Liver Support:\nS2: replace Magnesium Silicate with Rice Flour in the other ingredients.",
+ "response": {
+  "changes": [
+   {
+    "theme": "recipe",
+    "action": "replace",
+    "target_description": "Magnesium Silicate in other ingredients",
+    "old_value": "Magnesium Silicate",
+    "new_value": "Rice Flour",
+    "source_sentence_ids": [
+     "S1",
+     "S2"
+    ],
+    "source_quote": "replace Magnesium Silicate with Rice Flour in the other ingredients."
+   }
+  ]
+ }
+}

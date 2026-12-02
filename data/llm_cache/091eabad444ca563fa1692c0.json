@@ -1,0 +1,23 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "group_box",
+    "kind": "icon",
+    "text": "3",
+    "depicts": "Group number box",
+    "box_2d": [
+     154.0,
+     706.0,
+     198.0,
+     762.0,
+     799.0
+    ]
+   }
+  ]
+ }
+}
