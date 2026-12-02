@@ -216,6 +216,44 @@ def _match_weight_change(change: EmailChange, text_elements: list[ArtworkElement
     )
 
 
+# Elements naming a nutrient or a per-quantity basis hold nutrition figures, never the net weight.
+_NUTRITION_WORDS = re.compile(
+    r"\b(fat|saturates?|sugars?|salt|sodium|protein|carbohydrates?|fib(?:re|er)|energy|calories|kcal|kj"
+    r"|cholesterol|serving|per\s*100|typical\s+values|daily\s+value)\b")
+
+
+def _match_weight_statement_fallback(change: EmailChange, text_elements: list[ArtworkElement]) -> Locator | None:
+    """The email's old weight is not printed anywhere (e.g. email says "from 454 g", pack says "480g").
+    Point at the pack's actual net-weight statement instead of reporting not_found, so reconcile can raise
+    a `value_mismatch` ("email says 454 g, artwork shows 480g") — spec acceptance test M6.
+    Only weights within 0.5x-2x of the email's value count, so nutrition figures such as "per 100g" or
+    "15g" are never mistaken for the net weight. Low confidence: the user must confirm via the conflict."""
+    needle_ws = units.parse_weights(change.old_value or "")
+    if not needle_ws:
+        return None
+    target_g = needle_ws[0].grams
+    hits: list[tuple[ArtworkElement, str]] = []
+    for el in text_elements:
+        if _NUTRITION_WORDS.search(el.search_text):
+            continue                                   # "Fat 3.8g", "per 100g", "Sugars 2.4g" are not net weights
+        for w in units.parse_weights(el.text):
+            if 0.5 * target_g <= w.grams <= 2 * target_g:
+                hits.append((el, w.raw))
+                break
+    if not hits:
+        return None
+    eids = [el.id for el, _ in hits]
+    return Locator(
+        change_id=change.id,
+        element_ids=eids,
+        matched_text={el.id: raw for el, raw in hits},
+        match_method="fuzzy",
+        confidence=0.6,
+        not_found=False,
+        multiple_occurrences=len(eids) > 1,
+    )
+
+
 def _locate_exact(needle: str, text_elements: list[ArtworkElement], is_weight: bool) -> list[tuple[ArtworkElement, str]]:
     """Rung 1: exact normalized / squashed search over all non-dieline text elements."""
     needle_norm = normalize(needle)
@@ -385,6 +423,13 @@ def _locate_one(change: EmailChange, elements: list[ArtworkElement]) -> Locator:
                 not_found=False,
                 multiple_occurrences=False,
             )
+
+        # Rung 3 (weight only): the stated old weight is not on the pack -> use the pack's net-weight
+        # statement so reconcile reports value_mismatch instead of not_found.
+        if is_weight:
+            wfallback = _match_weight_statement_fallback(change, text_elements)
+            if wfallback is not None:
+                return wfallback
 
     # Rung 2b / 4: old_value is None (e.g. "oil is now sunflower oil only") -> keyword + fuzzy + adjudicator.
     else:

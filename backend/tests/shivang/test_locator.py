@@ -1,4 +1,19 @@
-"""Tests for Shivang's task 1: pipeline/locator.py."""
+"""
+WHAT THIS FILE IS FOR
+  Tests pipeline/locator.py: the sample's five changes land on exactly the fixture's elements; the
+  tagline is found despite curly vs straight quotes and '&'; every occurrence is returned; an unknown
+  target gives not_found; the LLM adjudicator can only return candidate ids (closed world); and when
+  the email's old weight is not printed (e.g. "from 454 g"), the pack's net-weight statement is used
+  instead — never a nutrition figure.
+
+WHERE IT SITS IN THE WORKFLOW
+  make test -> pytest. Guards the graph's `locate` node (highlights, current values, value mismatches).
+
+ON THE FRONTEND
+  Nothing visible; it guarantees the highlight boxes point at the right places on the artwork.
+
+Owner: Shivang.
+"""
 from __future__ import annotations
 
 import json
@@ -152,3 +167,28 @@ def test_adjudicator_enforces_closed_world_ids(tmp_path: Path, monkeypatch: pyte
         assert loc.match_method == "adjudicated"
     finally:
         gateway.set_client(None)
+
+
+def test_missing_old_weight_falls_back_to_net_weight_statement(sample_elements: list[ArtworkElement]) -> None:
+    ch = EmailChange(
+        id="C1", theme="weight", action="replace", target_description="Net weight",
+        old_value="454 g", new_value="600 g", source_sentence_ids=["S1"], source_quote="from 454 g to 600 g",
+    )
+    loc = locate([ch], sample_elements)[0]
+    assert not loc.not_found
+    assert list(loc.matched_text.values()) == ["480g"]        # the pack's real net weight, nothing else
+    assert loc.confidence == 0.6
+
+
+def test_weight_fallback_never_picks_nutrition_figures() -> None:
+    els = [
+        ArtworkElement(id="E001", page=1, panel="back", kind="text", text="Fat 3.8g",
+                       search_text=normalize("Fat 3.8g"), bbox=BBox(x0=0, y0=0, x1=40, y1=10)),
+        ArtworkElement(id="E002", page=1, panel="left", kind="text", text="Sugars 4g",
+                       search_text=normalize("Sugars 4g"), bbox=BBox(x0=0, y0=20, x1=40, y1=30)),
+    ]
+    ch = EmailChange(
+        id="C1", theme="weight", action="replace", target_description="Net weight",
+        old_value="5 g", new_value="6 g", source_sentence_ids=["S1"], source_quote="from 5 g to 6 g",
+    )
+    assert locate([ch], els)[0].not_found is True
