@@ -1,0 +1,22 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.1-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "page number",
+    "kind": "icon",
+    "text": "Page 4 of 27",
+    "depicts": "page number indicator",
+    "box_2d": [
+     903.0,
+     449.0,
+     919.0,
+     549.0
+    ]
+   }
+  ]
+ }
+}

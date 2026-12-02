@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "ab9249ad9ac3",
+ "user": "REQUESTED CHANGES:\nC1 [copy/replace] per-portion energy on the front label: 81 kcal -> 80 kcal\n\nCARTON TEXT (id (panel): text):\nE004 (region_middle_centre): nutella\nE005 (region_bottom_right): 400g\nE007 (region_middle_centre): nutella\nE009 (region_middle_centre): nutella\nE010 (region_middle_left): FERRERO\nE011 (region_middle_right): Ⓡ\nE012 (region_middle_right): A cons\nE013 (region_middle_right): 15g:\nE014 (region_middle_right): 339 KJ 81 kcal\nE015 (region_middle_right): 4%*\nE016 (region_bottom_right): 100g: 2278 kJ/546 kcal\nE017 (region_bottom_right): 3017\nE018 (region_bottom_centre): 29\n\nALREADY COVERED IDS: E014",
+ "response": {
+  "proposals": []
+ }
+}

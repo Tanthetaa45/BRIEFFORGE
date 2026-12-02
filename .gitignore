@@ -20,6 +20,13 @@ data/checkpoints.db
 node_modules/
 .next/
 .DS_Store
+# Generated data stays local, except what the project needs to run and be tested offline:
+# the sample inputs, the evaluation sets (+ test artworks) and the recorded model replies.
+/data/*
+!/data/samples/
+!/data/eval/
+!/data/llm_cache/
+data/eval/artworks/raw/
 
 # Local editor settings (each person keeps their own)
 .vscode/

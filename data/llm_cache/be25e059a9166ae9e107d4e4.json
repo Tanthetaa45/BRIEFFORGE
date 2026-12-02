@@ -1,0 +1,32 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nWe're moving to a bigger bottle: 45 tablets becomes 60 tablets, and servings per container goes from 22 to 30.\n>>>\n\nNUMBERED SENTENCES:\nS1: We're moving to a bigger bottle:\nS2: 45 tablets becomes 60 tablets, and servings per container goes from 22 to 30.",
+ "response": {
+  "changes": [
+   {
+    "theme": "weight",
+    "action": "replace",
+    "target_description": "Tablet count",
+    "old_value": "45 tablets",
+    "new_value": "60 tablets",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "45 tablets becomes 60 tablets"
+   },
+   {
+    "theme": "weight",
+    "action": "replace",
+    "target_description": "Servings per container",
+    "old_value": "22",
+    "new_value": "30",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "servings per container goes from 22 to 30"
+   }
+  ]
+ }
+}

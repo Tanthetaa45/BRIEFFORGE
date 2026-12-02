@@ -1,0 +1,46 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "Quaker man mascot",
+    "kind": "mascot",
+    "text": "QUAKER",
+    "depicts": "Quaker man portrait logo",
+    "box_2d": [
+     55.0,
+     513.0,
+     210.0,
+     705.0
+    ]
+   },
+   {
+    "label": "Cereal bowl photo",
+    "kind": "photo",
+    "text": "",
+    "depicts": "Bowl of crunchy cereal with nuts and milk",
+    "box_2d": [
+     463.0,
+     375.0,
+     965.0,
+     991.0
+    ]
+   },
+   {
+    "label": "Cereal spoon photo",
+    "kind": "photo",
+    "text": "",
+    "depicts": "Spoon with cereal and nuts",
+    "box_2d": [
+     708.0,
+     193.0,
+     878.0,
+     399.0
+    ]
+   }
+  ]
+ }
+}

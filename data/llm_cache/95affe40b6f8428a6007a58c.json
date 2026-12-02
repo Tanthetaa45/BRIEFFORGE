@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.1-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nSmall recipe tweak: the oat flakes are now 82% of the mix instead of 79%.\n>>>\n\nNUMBERED SENTENCES:\nS1: Small recipe tweak:\nS2: the oat flakes are now 82% of the mix instead of 79%.",
+ "response": {
+  "changes": [
+   {
+    "theme": "recipe",
+    "action": "replace",
+    "target_description": "oat flakes percentage",
+    "old_value": "79%",
+    "new_value": "82%",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "the oat flakes are now 82% of the mix instead of 79%."
+   }
+  ]
+ }
+}

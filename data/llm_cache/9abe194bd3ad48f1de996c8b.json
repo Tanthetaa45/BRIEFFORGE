@@ -1,0 +1,58 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "brand logo",
+    "kind": "logo",
+    "text": "PLANETARY HERBALS",
+    "depicts": "Planetary Herbals brand logo with leaf accents",
+    "box_2d": [
+     106.0,
+     107.0,
+     264.0,
+     375.0
+    ]
+   },
+   {
+    "label": "globe illustration",
+    "kind": "illustration",
+    "text": "",
+    "depicts": "Planet Earth illustration showing continents and oceans",
+    "box_2d": [
+     673.0,
+     15.0,
+     982.0,
+     275.0
+    ]
+   },
+   {
+    "label": "signature",
+    "kind": "icon",
+    "text": "Michael Tierra",
+    "depicts": "Michael Tierra signature",
+    "box_2d": [
+     809.0,
+     277.0,
+     873.0,
+     417.0
+    ]
+   },
+   {
+    "label": "barcode",
+    "kind": "barcode",
+    "text": "0 21078 10470 4",
+    "depicts": "UPC barcode",
+    "box_2d": [
+     758.0,
+     737.0,
+     862.0,
+     915.0
+    ]
+   }
+  ]
+ }
+}

@@ -60,8 +60,9 @@ class TextLine(BaseModel):
     bbox: BBox
 
 
-# text = live copy · barcode = detected bars · image = photograph · dieline = printer/fold marks
-ElementKind = Literal["text", "barcode", "image", "dieline"]
+# text = live copy (or OCR) · barcode = detected bars · image = photograph · dieline = printer/fold marks
+# graphic = logo / certification mark / badge / icon / illustration found by the vision pass
+ElementKind = Literal["text", "barcode", "image", "dieline", "graphic"]
 
 
 class ArtworkElement(BaseModel):
@@ -75,7 +76,7 @@ class ArtworkElement(BaseModel):
     bbox: BBox
     lines: list[TextLine] = Field(default_factory=list)
     font_size: float = 0.0
-    source: Literal["pdf", "ocr", "geometry"] = "pdf"   # how we know: live text, OCR, or shape detection
+    source: Literal["pdf", "ocr", "geometry", "vision"] = "pdf"   # how we know: live text, OCR, shapes, AI vision
     confidence: float = 1.0
 
 

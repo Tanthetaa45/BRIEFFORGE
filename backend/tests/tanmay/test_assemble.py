@@ -149,7 +149,9 @@ def test_one_row_lists_every_occurrence() -> None:
                   match_method="exact", confidence=0.97, multiple_occurrences=True)
     rows, _ = assemble([ch], [loc], [], [], {}, els)
     assert len(rows) == 1 and rows[0].element_ids == ["E1", "E2"]
-    assert rows[0].current_value == "480g / 480 g" and "multiple_occurrences" in rows[0].flags
+    # the whole statement incl. its "Net wt" label is rewritten, so the designer finds it at a glance
+    assert rows[0].current_value == "480g / Net wt 480 g" and rows[0].new_value == "600g / Net wt 600 g"
+    assert "multiple_occurrences" in rows[0].flags
     assert "Back panel" in rows[0].location and "Front panel" in rows[0].location
 
 

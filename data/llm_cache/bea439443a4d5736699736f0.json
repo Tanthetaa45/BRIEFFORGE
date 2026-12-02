@@ -1,0 +1,32 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.1-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nDouglas Labs multivitamin: the 120 Tablets bottle is being replaced by 180 Tablets; servings per container 30 -> 45.\n>>>\n\nNUMBERED SENTENCES:\nS1: Douglas Labs multivitamin:\nS2: the 120 Tablets bottle is being replaced by 180 Tablets; servings per container 30 -> 45.",
+ "response": {
+  "changes": [
+   {
+    "theme": "weight",
+    "action": "replace",
+    "target_description": "Bottle count",
+    "old_value": "120 Tablets",
+    "new_value": "180 Tablets",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "120 Tablets bottle is being replaced by 180 Tablets"
+   },
+   {
+    "theme": "other",
+    "action": "replace",
+    "target_description": "Servings per container",
+    "old_value": "30",
+    "new_value": "45",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "servings per container 30 -> 45"
+   }
+  ]
+ }
+}

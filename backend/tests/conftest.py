@@ -2,7 +2,9 @@
 WHAT THIS FILE IS FOR
   Shared pytest fixtures. `isolated_db` gives a test its own clean SQLite database (sessions + audit
   log) and checkpoint file in the test's tmp folder, migrated with Alembic exactly as in production,
-  and a freshly compiled agent pointed at them. Tests never touch data/briefforge.db.
+  and a freshly compiled agent pointed at them. The vision cache (data/cache/<pdf>/vision.json) is also
+  redirected to the tmp folder, so a fake model in a test can never poison the real cache.
+  Tests never touch data/briefforge.db or data/cache.
 
 WHERE IT SITS IN THE WORKFLOW
   pytest loads this automatically for every test under backend/tests/. Anyone's test that touches
@@ -28,6 +30,7 @@ def isolated_db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Eng
     engine = db.make_engine(f"sqlite:///{tmp_path / 'briefforge.db'}")
     monkeypatch.setattr(db, "engine", engine)
     monkeypatch.setattr(config, "CHECKPOINT_DB", str(tmp_path / "checkpoints.db"))
+    monkeypatch.setattr(config, "CACHE_DIR", tmp_path / "cache")          # vision results per PDF
     graph.reset_app()
     yield engine
     graph.reset_app()

@@ -64,6 +64,9 @@ DIELINE_RE = re.compile(
 # Subset of the above that NAMES a panel; used by segment_panels() to label each fold-line column.
 PANEL_LABEL_RE = re.compile(r"^(front|back|left|right|top|bottom|side|base)\s+panel$|^principal\s+display\s+panel$", re.I)
 TINY_FONT = 3.0  # pt — anything this small is a registration / plate code, not readable copy
+# Bump whenever extraction output changes (text cleaning, grouping, panels). It is part of the cache file
+# name, so an improved extractor never serves results cached by an older version.
+EXTRACTOR_VERSION = 5
 
 
 # ---------------------------------------------------------------- normalisation
@@ -127,11 +130,90 @@ def _bb(t: Sequence[float]) -> BBox:
     return BBox(x0=t[0], y0=t[1], x1=t[2], y1=t[3])
 
 
+def _is_letter_spaced(text: str, min_tokens: int = 4) -> bool:
+    """'Ty p i c a l Va l u e s' — most 'words' are single characters (tracking set as space glyphs)."""
+    tokens = text.split()
+    return len(tokens) >= min_tokens and sum(len(t) == 1 for t in tokens) / len(tokens) >= 0.6
+
+
+_CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")    # stray control glyphs (e.g. \x08 tab leaders)
+
+
+def _line_text(chars: list[dict[str, Any]], force: bool = False,
+               direction: tuple[float, float] = (1.0, 0.0)) -> str:
+    """A line's text from its characters. Letter-spaced lines are rebuilt into real words: tracking is
+    set as space glyphs that touch their neighbours (gap ~0), while a real word space has a visible gap
+    on either side, so 'of w h i c h s u g a r s 1 5 g' -> 'of which sugars 15g'.
+    Gaps are measured along the writing direction, so rotated (vertical) lines are rebuilt too."""
+    chars = [c for c in chars if not _CONTROL.fullmatch(c["c"])]
+    raw = "".join(c["c"] for c in chars)
+    if not (force or _is_letter_spaced(raw)):
+        return raw
+    dx, dy = direction
+
+    def span(c: dict[str, Any]) -> tuple[float, float]:
+        # Extent of the character's box projected on the writing direction.
+        x0, y0, x1, y1 = c["bbox"]
+        proj = [x * dx + y * dy for x in (x0, x1) for y in (y0, y1)]
+        return min(proj), max(proj)
+
+    out: list[str] = []
+    for i, c in enumerate(chars):
+        if c["c"] != " ":
+            out.append(c["c"])
+            continue
+        before = span(c)[0] - span(chars[i - 1])[1] if i > 0 else 0.0
+        after = span(chars[i + 1])[0] - span(c)[1] if i + 1 < len(chars) else 0.0
+        if max(before, after) > 0.5:                      # visible gap -> a real word boundary
+            out.append(" ")
+    return re.sub(r" {2,}", " ", "".join(out))
+
+
+def _join_char_lines(lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Very wide tracking makes PyMuPDF emit every letter as its own line ('S','u','p',…,' ','F',…).
+    Re-join runs of single-character lines that share a baseline and direction into one line; the
+    space glyph between words is kept, so 'S u p p l e m e n t   F a c t s' -> 'Supplement Facts'."""
+    def one_char(l: dict[str, Any]) -> bool:
+        return sum(len(c["c"]) for s in l["spans"] for c in s["chars"]) == 1
+
+    def same_baseline(a: dict[str, Any], b: dict[str, Any]) -> bool:
+        if a["dir"] != b["dir"]:
+            return False
+        horizontal = abs(a["dir"][1]) < 0.05
+        i0, i1 = (1, 3) if horizontal else (0, 2)          # compare the axis across the writing direction
+        return abs(a["bbox"][i0] - b["bbox"][i0]) < 0.5 and abs(a["bbox"][i1] - b["bbox"][i1]) < 0.5
+
+    out: list[dict[str, Any]] = []
+    run: list[dict[str, Any]] = []
+
+    def flush() -> None:
+        if len(run) >= 4:
+            x0 = min(l["bbox"][0] for l in run); y0 = min(l["bbox"][1] for l in run)
+            x1 = max(l["bbox"][2] for l in run); y1 = max(l["bbox"][3] for l in run)
+            out.append({**run[0], "bbox": (x0, y0, x1, y1), "spans": [s for l in run for s in l["spans"]]})
+        else:
+            out.extend(run)
+        run.clear()
+
+    for l in lines:
+        if one_char(l) and (not run or same_baseline(run[-1], l)):
+            run.append(l)
+            continue
+        flush()
+        if one_char(l):
+            run.append(l)
+        else:
+            out.append(l)
+    flush()
+    return out
+
+
 def _raw_blocks(page: pymupdf.Page) -> tuple[list[_Blk], list[BBox]]:
     """Step 1: read every text block (with per-line text, bbox, font size, direction) and every image box."""
-    # PyMuPDF's richest text output: blocks -> lines -> spans. get_text() is typed as str | list | dict,
-    # so tell the type checker which one "dict" mode returns.
-    d = cast(TextDict, page.get_text("dict"))
+    # PyMuPDF's richest text output: blocks -> lines -> spans -> chars ("rawdict" adds per-character
+    # boxes, needed to undo letter-spacing). get_text() is typed as str | list | dict, so tell the type
+    # checker which one this mode returns.
+    d = cast(TextDict, page.get_text("rawdict"))
     blocks: list[_Blk] = []
     images: list[BBox] = []
     seen: set[tuple[tuple[str, ...], tuple[int, ...]]] = set()
@@ -139,18 +221,28 @@ def _raw_blocks(page: pymupdf.Page) -> tuple[list[_Blk], list[BBox]]:
         if b["type"] == 1:      # type 1 = image block (product photography)
             images.append(_bb(b["bbox"]))
             continue
+        b["lines"] = _join_char_lines(b["lines"])
         lines: list[TextLine] = []
         sizes: list[float] = []
         line_sizes: list[float] = []
         horiz = True
+        # A block whose lines are mostly letter-spaced uses the same tracking throughout, so its short
+        # lines ("Fa t", "1 5 g") are rebuilt too; ordinary text blocks are never touched.
+        raws = [_CONTROL.sub("", "".join(c["c"] for s in l["spans"] for c in s["chars"])) for l in b["lines"]]
+        visible = [r for r in raws if r.strip()]
+        tracked_block = bool(visible) and sum(_is_letter_spaced(r, 3) for r in visible) / len(visible) >= 0.5
         for l in b["lines"]:
-            txt = "".join(s["text"] for s in l["spans"])
+            chars = [c for s in l["spans"] for c in s["chars"]]
+            txt = _line_text(chars, force=tracked_block, direction=(l["dir"][0], l["dir"][1]))
             if not txt.strip() and len(b["lines"]) > 1:
                 continue        # drop blank lines inside multi-line blocks
+            if lines and txt == lines[-1].text and _bb(l["bbox"]) == lines[-1].bbox:
+                continue        # the same line printed twice on top of itself (overprint inside one block)
             lines.append(TextLine(text=txt, bbox=_bb(l["bbox"])))
             # Font size of the visible characters; fall back to all spans so a lone space glyph
             # still gets a size (otherwise curved text breaks at every space).
-            ls: list[float] = [s["size"] for s in l["spans"] if s["text"].strip()] or [s["size"] for s in l["spans"]]
+            ls: list[float] = [s["size"] for s in l["spans"] if "".join(c["c"] for c in s["chars"]).strip()] \
+                or [s["size"] for s in l["spans"]]
             line_sizes.append(max(ls) if ls else 0.0)
             sizes.extend(ls)
             dx, dy = l["dir"]   # writing direction vector; (1, 0) = normal left-to-right
@@ -163,7 +255,8 @@ def _raw_blocks(page: pymupdf.Page) -> tuple[list[_Blk], list[BBox]]:
             continue
         seen.add(key)
         size = max(sizes) if sizes else 0.0
-        blk = _Blk(lines=lines, size=size, horizontal=horiz, extra={"line_sizes": line_sizes})
+        first_dir = tuple(b["lines"][0]["dir"]) if b["lines"] else (1.0, 0.0)
+        blk = _Blk(lines=lines, size=size, horizontal=horiz, extra={"line_sizes": line_sizes, "dir": first_dir})
         blk.single_glyph = len(lines) == 1 and len(lines[0].text.strip()) <= 1
         blocks.append(blk)
     return blocks, images
@@ -192,7 +285,7 @@ def _split_dieline(blocks: list[_Blk]) -> list[_Blk]:
             out.append(_Blk(lines=[m], size=sz, horizontal=b.horizontal, kind="dieline"))
         if keep:
             out.append(_Blk(lines=keep, size=max(keep_sizes), horizontal=b.horizontal,
-                            extra={"line_sizes": keep_sizes}))
+                            extra={"line_sizes": keep_sizes, "dir": b.extra.get("dir", (1.0, 0.0))}))
     return out
 
 
@@ -241,6 +334,21 @@ def _merge_glyph_runs(blocks: list[_Blk]) -> list[_Blk]:
     return uniq
 
 
+def _rotated_next_line(a: _Blk, c: _Blk) -> bool:
+    """Rotated badge copy ('NO ADDED' / 'SUGAR' set at an angle): `c` is the next line of `a` when both
+    share writing direction and size, and `c` sits within ~2 type-sizes of `a`, offset mostly
+    perpendicular to the writing direction (i.e. the next line, not the next word or another badge)."""
+    da, dc = a.extra.get("dir", (1.0, 0.0)), c.extra.get("dir", (1.0, 0.0))
+    if abs(da[0] - dc[0]) > 0.05 or abs(da[1] - dc[1]) > 0.05:
+        return False
+    vx, vy = c.bbox.cx - a.bbox.cx, c.bbox.cy - a.bbox.cy
+    dist = (vx * vx + vy * vy) ** 0.5
+    if dist == 0 or dist > 2.0 * max(a.size, 1):
+        return False
+    along = abs(vx * da[0] + vy * da[1])          # component along the writing direction
+    return along <= 0.5 * dist
+
+
 def _merge_stacked(blocks: list[_Blk]) -> list[_Blk]:
     """Step 4: join vertically stacked blocks of the same style (multi-line taglines, badges).
     Without this, "Start tapping, swishing & shaking" and "your tail fins!" would be two elements
@@ -260,6 +368,13 @@ def _merge_stacked(blocks: list[_Blk]) -> list[_Blk]:
                     continue
                 if a.horizontal != c.horizontal:
                     continue
+                if not a.horizontal:
+                    if not _rotated_next_line(a, c):
+                        continue
+                    a.lines = a.lines + c.lines
+                    items.pop(j)
+                    changed = True
+                    break
                 ab, cb = a.bbox, c.bbox
                 gap = cb.y0 - ab.y1         # vertical gap; slightly negative = boxes overlap (tight leading)
                 if not (-0.5 * max(a.size, 1) <= gap <= 0.8 * max(a.size, 1)):
@@ -404,6 +519,98 @@ def segment_panels(page: pymupdf.Page, page_no: int, marks: list[_Blk]) -> tuple
     return panels, confident
 
 
+def _split_across_panels(blocks: list[_Blk], panels: list[Panel]) -> list[_Blk]:
+    """An element can never span two panels. PyMuPDF sometimes groups lines that merely sit near each
+    other (a headline on one panel and body copy on the next) into one block; split such blocks at the
+    panel boundaries, line by line. Glyph runs and single-line blocks are left alone."""
+    if len(panels) < 2:
+        return blocks
+    out: list[_Blk] = []
+    for b in blocks:
+        if b.single_glyph or len(b.lines) < 2:
+            out.append(b)
+            continue
+        sizes: list[float] = b.extra.get("line_sizes") or []
+        aligned = len(sizes) == len(b.lines)
+        groups: dict[str, list[int]] = {}
+        for i, line in enumerate(b.lines):
+            groups.setdefault(panel_of(line.bbox, panels), []).append(i)
+        if len(groups) == 1:
+            out.append(b)
+            continue
+        for idxs in groups.values():
+            group_sizes = [sizes[i] for i in idxs] if aligned else [b.size]
+            extra: dict[str, Any] = {"dir": b.extra.get("dir", (1.0, 0.0))}
+            if aligned:
+                extra["line_sizes"] = group_sizes
+            out.append(_Blk(lines=[b.lines[i] for i in idxs], size=max(group_sizes), horizontal=b.horizontal,
+                            kind=b.kind, extra=extra))
+    return out
+
+
+def name_unlabelled_panels(panels: list[Panel], elements: list[ArtworkElement]) -> bool:
+    """Fold lines found but no dieline labels: name main panels from what is printed on them.
+    front = the panel with the largest type (the principal display panel carries the biggest copy);
+    back = the panel holding the ingredient list (else the nutrition panel); every other one = side.
+    Renames panels AND elements in place; returns True if anything was renamed. A page with a single
+    'unknown' panel (no fold lines at all) is left alone — guessing a face there would be wrong."""
+    def is_main(p: Panel) -> bool:
+        return not p.name.startswith(("top_flap_", "bottom_flap_", "glue_flap"))
+    mains = [p for p in panels if is_main(p)]
+    unlabelled = [p for p in mains if p.name.startswith("unknown")]
+    if not unlabelled or len(mains) < 2:
+        return False
+    texts = {p.name: [e for e in elements if e.panel == p.name and e.kind == "text"] for p in unlabelled}
+    taken = {p.name for p in mains if not p.name.startswith("unknown")}
+    rename: dict[str, str] = {}
+    if "front" not in taken:
+        front = max(unlabelled, key=lambda p: max((e.font_size for e in texts[p.name]), default=0.0))
+        if texts[front.name]:
+            rename[front.name] = "front"
+    if "back" not in taken:
+        for marker in ("ingredients", "nutrition"):
+            back = next((p for p in unlabelled if p.name not in rename
+                         and any(e.search_text.startswith(marker) for e in texts[p.name])), None)
+            if back is not None:
+                rename[back.name] = "back"
+                break
+    side_no = 0
+    for p in unlabelled:
+        if p.name not in rename:
+            side_no += 1
+            rename[p.name] = "side" if side_no == 1 else f"side_{side_no}"
+    for p in panels:
+        base = p.name.replace("top_flap_", "").replace("bottom_flap_", "")
+        if base in rename:
+            p.name = p.name.replace(base, rename[base])
+            p.label_source = "heuristic"
+    for e in elements:
+        base = e.panel.replace("top_flap_", "").replace("bottom_flap_", "")
+        if base in rename:
+            e.panel = e.panel.replace(base, rename[base])
+    return True
+
+
+def _pages(nums: list[int]) -> str:
+    """'Page 3' / 'Pages 1, 2, 4'."""
+    return f"Page {nums[0]}" if len(nums) == 1 else f"Pages {', '.join(map(str, nums))}"
+
+
+def region_of(b: BBox, width: float, height: float) -> str:
+    """'region_top_left' … 'region_bottom_right': a 3 x 3 grid over the page, by the box centre."""
+    v = ("top", "middle", "bottom")[min(2, int(3 * b.cy / max(height, 1)))]
+    h = ("left", "centre", "right")[min(2, int(3 * b.cx / max(width, 1)))]
+    return f"region_{v}_{h}"
+
+
+def panel_at(b: BBox, panels: list[Panel], width: float, height: float) -> str:
+    """panel_of(), except on a page with no fold layout (one 'unknown' panel) it names the page region."""
+    name = panel_of(b, panels)
+    if name == "unknown" and all(p.name == "unknown" for p in panels):
+        return region_of(b, width, height)
+    return name
+
+
 def panel_of(b: BBox, panels: list[Panel]) -> str:
     """Name of the panel containing the centre of a box."""
     for p in panels:
@@ -435,6 +642,10 @@ def panel_label(name: str) -> str:
         return "Glue flap"
     if name == "unknown":
         return "Unlabelled area"
+    if name.startswith("region_"):                     # flat label / document page: where on the page
+        v, h = name[7:].split("_")
+        return "Centre area" if (v, h) == ("middle", "centre") else \
+            f"{v.capitalize()}{'' if h == 'centre' else '-' + h} area".replace("Middle-", "Middle ")
     return name.replace("_", " ").split()[0].capitalize() + " panel"
 
 
@@ -450,7 +661,7 @@ def extract(pdf_path: str | Path, use_cache: bool = True) -> dict:
     Plain dicts (not models) so the result can be cached as JSON and sent over the API unchanged."""
     pdf_path = Path(pdf_path)
     h = pdf_hash(pdf_path)
-    cache = CACHE_DIR / h / "extraction.json"
+    cache = CACHE_DIR / h / f"extraction-v{EXTRACTOR_VERSION}.json"
     if use_cache and cache.exists():
         return json.loads(cache.read_text())
 
@@ -459,19 +670,19 @@ def extract(pdf_path: str | Path, use_cache: bool = True) -> dict:
     panels_all: list[Panel] = []
     warnings: list[str] = []
     sizes: list[dict[str, float]] = []
+    textless_pages: list[int] = []       # no live text: the vision pass OCRs them
+    flat_pages: list[int] = []           # no fold lines: locations are page areas
     for pno in range(doc.page_count):
         page = doc[pno]
         sizes.append({"width": page.rect.width, "height": page.rect.height})   # in PDF points
         raw, images = _raw_blocks(page)
         if sum(len(b.text) for b in raw) < 20:
-            # Text converted to outlines -> nothing to read. OCR is out of scope for round 1, so warn.
-            warnings.append(f"Page {pno + 1} has almost no live text (outlined?). Locations may be approximate; verify visually.")
+            textless_pages.append(pno + 1)   # outlined text or a photo / scan
         blocks = _merge_stacked(_merge_glyph_runs(_split_dieline(raw)))
         marks = [b for b in blocks if b.kind == "dieline"]
         panels, confident = segment_panels(page, pno + 1, marks)
-        if not confident:
-            warnings.append("Panel layout was not recognised with confidence; panel names may be approximate.")
         panels_all.extend(panels)
+        blocks = _split_across_panels(blocks, panels)
 
         page_elems: list[ArtworkElement] = []
         for b in blocks:
@@ -501,8 +712,27 @@ def extract(pdf_path: str | Path, use_cache: bool = True) -> dict:
                 text=f"Barcode{(' ' + digits) if digits else ''} (graphic; human-readable digits not live text)",
                 search_text="barcode upc ean gtin " + digits, bbox=bb, source="geometry", confidence=0.9))
         # Reading order: panel first, then top-to-bottom (5 pt bands), then left-to-right.
+        if not confident:
+            renamed = name_unlabelled_panels(panels, page_elems)
+            if renamed:
+                warnings.append("Panels were named from their content (no dieline panel labels found); "
+                                "verify panel names visually.")
+            elif all(e.panel == "unknown" for e in page_elems):
+                # No fold lines at all: a flat label or a document page. Name each element by the region
+                # of the page it sits in, so the brief still says where to look ("Top-left area, page 2").
+                for e in page_elems:
+                    e.panel = region_of(e.bbox, page.rect.width, page.rect.height)
+                flat_pages.append(pno + 1)
         page_elems.sort(key=lambda e: (panel_rank(e.panel), round(e.bbox.y0 / 5), e.bbox.x0))
         elements.extend(page_elems)
+
+    # One warning per kind (not one per page): long documents would otherwise bury the brief in repeats.
+    if textless_pages:
+        warnings.append(f"{_pages(textless_pages)} {'has' if len(textless_pages) == 1 else 'have'} no live text "
+                        "(outlined text, photo or scan): their text comes from OCR — verify values visually.")
+    if flat_pages:
+        warnings.append(f"No dieline / fold lines on {_pages(flat_pages).lower()}: locations are given as "
+                        "page areas (e.g. \"Top-left area, page 2\").")
 
     # Stable IDs E001.. — the closed-world ID list every LLM call must choose from.
     for i, e in enumerate(elements, 1):

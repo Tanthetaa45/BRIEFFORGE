@@ -35,7 +35,7 @@ from ..knowledge import units
 from ..models import (ArtworkElement, BriefRow, Conflict, DoNotChange, EmailChange, ImpliedChange, Locator,
                       RowOrigin)
 from .extract import panel_label
-from .ripple import ADD_SUFFIX
+from .ripple import ADD_SUFFIX, find_phrase
 
 THEME_ORDER = ["weight", "recipe", "copy", "barcode", "other"]
 NONE_ON_PACK = "(none on pack)"
@@ -109,6 +109,9 @@ def _new_value(change: EmailChange, current: str) -> str:
         if ws and units.parse_weights(current):
             return units.format_grams(ws[0].grams, like=units.parse_weights(current)[0].raw)
         return new
+    if change.theme != "recipe" and current.isupper() and not new.isupper() and change.old_value \
+            and change.old_value.strip().lower() in current.lower():
+        return new.upper()                                   # mirror all-caps artwork ("DANCING FISH", "60 TABLETS")
     if change.theme == "recipe" and current and current not in (NONE_ON_PACK, NOT_FOUND):
         new_clean = re.sub(r"\s+only$", "", new, flags=re.I)
         old = (change.old_value or "").strip()
@@ -120,6 +123,30 @@ def _new_value(change: EmailChange, current: str) -> str:
     return new
 
 
+def _weight_statement(ch: EmailChange, element_ids: list[str], by_id: dict[str, ArtworkElement],
+                      current: str, new: str) -> tuple[str, str]:
+    """A printed weight statement is rewritten as a whole, every unit in place:
+    'NET WT 1 LB 2 OZ (18 OZ) (510g)' -> '1 LB 4 OZ (20 OZ) (567g)'. The maths is units.rewrite_weights;
+    the email's metric figure decides when it gives both ('20 oz (567g)')."""
+    new_g = units.weight_from_text(ch.new_value or "")
+    if new_g is None:
+        return current, new
+    pairs: list[tuple[str, str]] = []
+    for i in element_ids:
+        text = by_id[i].text
+        old_g = units.weight_from_text(ch.old_value or "") or units.weight_from_text(text)
+        rw = units.rewrite_weights(text, old_g, new_g) if old_g else None
+        if rw is None and old_g and ch.old_value:
+            printed = units.weight_from_text(text)            # email's old value differs from the artwork's
+            rw = units.rewrite_weights(text, printed, new_g) if printed else None
+        if rw:
+            pairs.append(rw)
+    if not pairs:
+        return current, new
+    pairs = list(dict.fromkeys(pairs))
+    return " / ".join(c for c, _ in pairs), " / ".join(n for _, n in pairs)
+
+
 def _requested_reason(change: EmailChange, current: str) -> str:
     old = change.old_value or (current if current not in (NONE_ON_PACK, NOT_FOUND) else "")
     new = change.new_value or ""
@@ -127,6 +154,8 @@ def _requested_reason(change: EmailChange, current: str) -> str:
         return "The new value is not available yet; keep the space empty (no placeholder, no old value)."
     if change.action == "remove":
         return f"The email asks to remove this ({change.target_description})."
+    if change.action == "add":
+        return f"New copy requested: add \u201c{new}\u201d."
     if change.theme == "weight":
         return f"Pack size changes from {old} to {new}."
     if change.theme == "recipe":
@@ -138,9 +167,102 @@ def _requested_reason(change: EmailChange, current: str) -> str:
     return f"Requested in the email: {change.action.replace('_', ' ')} {change.target_description}."
 
 
+def _graphic_rows(ch: EmailChange, graphic_ids: list[str], confidence: float,
+                  by_id: dict[str, ArtworkElement]) -> list[BriefRow]:
+    """A logo or certification mark is redrawn or removed by the designer, not retyped: its own row."""
+    if not graphic_ids:
+        return []
+    labels = " / ".join(dict.fromkeys(by_id[i].text for i in graphic_ids))
+    if ch.action == "remove":
+        new = "Remove the mark"
+    elif ch.new_value:
+        new = f"Update the artwork: {ch.new_value}"
+    else:
+        new = "Review the artwork"
+    return [BriefRow(id="", origin="requested", theme=ch.theme, element="Logo / mark (artwork)", current_value=labels,
+                     new_value=new, location=_location(graphic_ids, by_id), element_ids=graphic_ids,
+                     reason=f"The {ch.target_description.lower()} change also affects this graphic.",
+                     source=_email_source(ch), match_method="adjudicated", confidence=round(min(confidence, 0.85), 2),
+                     flags=["graphic_artwork"] + (["multiple_occurrences"] if len(graphic_ids) > 1 else []))]
+
+
+_QUALIFIERS = r"(?:certified|100\s*%|made\s+with|contains)"
+
+
+def _subject_words(ch: EmailChange) -> list[str]:
+    """The words naming what is removed ("organic certification" -> ["organic", "certification"])."""
+    stop = {"the", "and", "our", "all", "its", "from", "pack", "claim", "line", "text", "copy", "badge", "logo"}
+    return [w for w in re.findall(r"[a-z]+", (ch.target_description or ch.old_value or "").lower())
+            if len(w) >= 3 and w not in stop]
+
+
+def _is_concept_removal(ch: EmailChange, phrases: list[str]) -> bool:
+    """'Remove our organic certification': the email's words are not printed as such; the subject
+    ('organic') appears inside other copy, which must be edited rather than deleted."""
+    if ch.action != "remove" or not ch.old_value or not phrases:
+        return False
+    return not any(ch.old_value.strip().lower() in p.lower() for p in phrases)
+
+
+def _remove_subject(text: str, words: list[str]) -> str | None:
+    """Text with the subject removed — the whole phrase first ("GMO free"), then single words — plus a
+    qualifier such as 'certified', tidied. None if the subject is not in the text."""
+    phrases = ([r"\W+".join(re.escape(w) for w in words)] if len(words) > 1 else []) + [re.escape(w) for w in words]
+    for w in phrases:
+        pattern = rf"(?:\b{_QUALIFIERS}\s+)?\b{w}\b[ \t]*,?[ \t]*"
+        if re.search(pattern, text, re.I):
+            out = re.sub(pattern, "", text, count=1, flags=re.I)
+            out = re.sub(r"\s{2,}", " ", out).replace(" ,", ",").strip(" ,")
+            return out[:1].upper() + out[1:] if text[:1].isupper() else out
+    return None
+
+
+_ELEMENT_WORDS = re.compile(r"\b(badge|logo|line|mark|seal|symbol|icon|flash|sticker|stamp|roundel|banner)\b", re.I)
+
+
+def _concept_removal_rows(ch: EmailChange, element_ids: list[str], loc: Locator,
+                          by_id: dict[str, ArtworkElement]) -> list[BriefRow]:
+    """One row per place the subject is printed.
+    'Lose the organic certification' (a fact changes): every mention is edited, REMOVE if nothing remains.
+    'Drop the GMO free badge' (names an element): the element that IS the subject -> REMOVE; other copy that
+    merely mentions it becomes an informational check — the email did not ask to change it."""
+    words = _subject_words(ch)
+    element_only = bool(_ELEMENT_WORDS.search(f"{ch.old_value} {ch.target_description}"))
+    rows: list[BriefRow] = []
+    for i in element_ids:
+        el = by_id[i]
+        in_list = el.search_text.startswith("ingredient")
+        base = (loc.matched_text.get(i) or el.text) if in_list else el.text   # list item vs whole statement
+        edited = _remove_subject(base, words)
+        is_the_element = edited is not None and len(edited.strip(" ,.!-")) <= 2
+        if element_only and not is_the_element:
+            m = re.search(r"\W+".join(re.escape(w) for w in words), base, re.I)
+            subject = m.group(0) if m else " ".join(words)       # as printed ("GMO free")
+            rows.append(BriefRow(
+                id="", origin="requested", theme=ch.theme, element=f"Other mention of “{subject}”",
+                current_value=base, new_value=f"Also states “{subject}” — confirm whether to keep",
+                location=_location([i], by_id), element_ids=[i],
+                reason=f"The email removes the {ch.target_description}; this copy makes the same claim.",
+                source=_email_source(ch), match_method=loc.match_method, confidence=round(loc.confidence, 2),
+                flags=["concept_removal", "informational"]))
+            continue
+        rows.append(BriefRow(
+            id="", origin="requested", theme=ch.theme,
+            element="Ingredient list" if in_list else (
+                f"{ch.target_description[:1].upper()}{ch.target_description[1:]}" if is_the_element
+                else f"{ch.target_description[:1].upper()}{ch.target_description[1:]} — wording"),
+            current_value=base, new_value=edited if edited and edited != base else "REMOVE",
+            location=_location([i], by_id), element_ids=[i],
+            reason=f"The email removes {ch.target_description}; this text still states it.",
+            source=_email_source(ch), match_method=loc.match_method, confidence=round(loc.confidence, 2),
+            flags=["concept_removal"]))
+    return rows
+
+
 def _requested_rows(changes: list[EmailChange], locators: dict[str, Locator], conflicts: list[Conflict],
                     answers: dict[str, str], by_id: dict[str, ArtworkElement]) -> list[BriefRow]:
     rows: list[BriefRow] = []
+    made: list[tuple[BriefRow, EmailChange]] = []          # requested row -> the change it came from
     for ch in changes:
         loc = locators.get(ch.id)
         flags: list[str] = []
@@ -161,15 +283,28 @@ def _requested_rows(changes: list[EmailChange], locators: dict[str, Locator], co
             if ambiguous and ambiguous.startswith("Only"):
                 chosen = re.findall(r"\((E\d+)\)", ambiguous)
                 element_ids = [i for i in element_ids if i in chosen] or element_ids
+            graphic_ids = [i for i in element_ids if i in by_id and by_id[i].kind == "graphic"]
+            element_ids = [i for i in element_ids if i not in graphic_ids]      # copy edits; graphics get own rows
+            rows += _graphic_rows(ch, graphic_ids, loc.confidence, by_id)
             phrases = [loc.matched_text.get(i) or by_id[i].text for i in element_ids if i in by_id]
+            if _is_concept_removal(ch, phrases):
+                rows += _concept_removal_rows(ch, element_ids, loc, by_id)
+                continue
+            if graphic_ids and not element_ids:
+                continue                                        # only graphics matched: their rows say it all
             current = " / ".join(dict.fromkeys(p for p in phrases if p)) or NONE_ON_PACK
             if ch.theme == "barcode":
                 current = "Current barcode"
             confidence, method = loc.confidence, loc.match_method
             if len(element_ids) > 1:
                 flags.append("multiple_occurrences")
+            if ch.action == "add" and not element_ids:
+                current = NONE_ON_PACK                          # new copy: nothing printed today
+                flags.append("new_element")
 
         new = _new_value(ch, current)
+        if ch.theme == "weight" and element_ids:
+            current, new = _weight_statement(ch, element_ids, by_id, current, new)
         reason = _requested_reason(ch, current)
         source = _email_source(ch)
         origin: RowOrigin = "requested"
@@ -199,12 +334,81 @@ def _requested_rows(changes: list[EmailChange], locators: dict[str, Locator], co
             new = "LEAVE EMPTY — show a 'barcode pending' marker on proofs only; keep space and quiet zone"
             source += " + answer to Q-BARCODE"
 
+        location = _add_location(ch) if ch.action == "add" and not element_ids else _location(element_ids, by_id)
         rows.append(BriefRow(
             id="", origin=origin, theme=ch.theme, element=_element_name(ch, _in_ingredients(element_ids, by_id)),
-            current_value=current, new_value=new, location=_location(element_ids, by_id),
+            current_value=current, new_value=new, location=location,
             element_ids=element_ids, reason=reason, source=source, match_method=method,
             confidence=round(confidence, 2), flags=flags))
-    return rows
+        made.append((rows[-1], ch))
+    return _merge_shared_elements(rows, made, by_id)
+
+
+def _merge_shared_elements(rows: list[BriefRow], made: list[tuple[BriefRow, EmailChange]],
+                           by_id: dict[str, ArtworkElement]) -> list[BriefRow]:
+    """Two requested edits to ONE element (DANGER -> WARNING and PELIGRO -> AVISO on 'DANGER-PELIGRO')
+    become one row per element with every edit applied ('WARNING-AVISO'). Two half-rows would each
+    show a new value that undoes the other's edit."""
+    edits: dict[str, list[tuple[BriefRow, EmailChange]]] = {}
+    for row, ch in made:
+        if ch.action != "replace" or not ch.old_value or not ch.new_value or ch.theme in ("weight", "barcode"):
+            continue
+        for i in row.element_ids:
+            if i in by_id and by_id[i].kind == "text" and find_phrase(ch.old_value, by_id[i].text):
+                edits.setdefault(i, []).append((row, ch))
+    merged: list[BriefRow] = []
+    emptied: set[int] = set()                                # rows that gave an element to a merged row
+    for eid, pairs in edits.items():
+        if len({id(r) for r, _ in pairs}) < 2:
+            continue
+        text = by_id[eid].text
+        spans = [(find_phrase(ch.old_value or "", text), ch) for _, ch in pairs]
+        spans = sorted(((sp, ch) for sp, ch in spans if sp), key=lambda t: t[0][0])
+        start, end = spans[0][0][0], max(sp[1] for sp, _ in spans)
+        new, pos = [], start
+        for (s0, s1), ch in spans:
+            if s0 < pos:
+                continue                                    # overlapping edits: keep the first
+            old = text[s0:s1]
+            rep = (ch.new_value or "").strip()
+            new.append(text[pos:s0] + (rep.upper() if old.isupper() and not rep.isupper() else rep))
+            pos = s1
+        new.append(text[pos:end])
+        first = pairs[0][0]
+        for row, _ in pairs:                                 # this element now lives in the merged row
+            row.element_ids = [i for i in row.element_ids if i != eid]
+            emptied.add(id(row))
+        merged.append(first.model_copy(update={
+            "element": " + ".join(dict.fromkeys(r.element for r, _ in pairs)),
+            "current_value": text[start:end], "new_value": "".join(new), "element_ids": [eid],
+            "location": _location([eid], by_id),
+            "reason": " ".join(dict.fromkeys(r.reason for r, _ in pairs)),
+            "source": " + ".join(dict.fromkeys(r.source for r, _ in pairs)),
+            "flags": sorted({f for r, _ in pairs for f in r.flags if f != "multiple_occurrences"} | {"combined_edits"}),
+        }))
+    kept: list[BriefRow] = []
+    for row in rows:
+        if id(row) in emptied:
+            if not row.element_ids:
+                continue                                     # all its elements moved into merged rows
+            # Re-describe what is left: its location and the printed phrases still in it.
+            row.location = _location(row.element_ids, by_id)
+            left = [p for p in row.current_value.split(" / ") if any(p in by_id[i].text for i in row.element_ids)]
+            row.current_value = " / ".join(dict.fromkeys(left)) or row.current_value
+            if len(row.element_ids) == 1:
+                row.flags = [f for f in row.flags if f != "multiple_occurrences"]
+        kept.append(row)
+    return kept + merged
+
+
+_PANEL_WORDS = re.compile(r"\b(front|back|left|right|side|top|bottom|base|lid)\b", re.I)
+
+
+def _add_location(change: EmailChange) -> str:
+    """Where new copy goes, from the email's own words ("a flash on the front" -> Front panel)."""
+    m = _PANEL_WORDS.search(f"{change.target_description} {change.source_quote}")
+    where = f"{m.group(1).capitalize()} panel" if m else "Panel to be decided"
+    return f"{where} — new element, designer to place"
 
 
 def _in_ingredients(element_ids: list[str], by_id: dict[str, ArtworkElement]) -> bool:
@@ -281,6 +485,8 @@ _CLAIMS = re.compile(r"organic|gmo|vegan|vegetarian|gluten|dairy|free\b|oven bak
                      r"no added|natural|kosher|halal|fair ?trade|non[- ]gmo|whole ?grain|high[- ]grain")
 _PRODUCER = re.compile(r"(?:produced|manufactured|made|distributed|packed)\s+(?:by|for)\s+(.+)", re.I)
 _GENERIC_BRAND_WORDS = {"co", "company", "ltd", "inc", "llc", "gmbh", "the", "and", "foods", "by"}
+# Words the vision pass uses to describe a brand graphic ("Dancing Fish Logo: DANCING FISH ... logo mascot").
+_MARK_WORDS = {"logo", "wordmark", "mark", "brand", "mascot", "fish", "character", "emblem"}
 
 
 def _brand_words(elements: list[ArtworkElement]) -> set[str]:
@@ -319,25 +525,29 @@ def do_not_change(rows: Iterable[BriefRow], elements: list[ArtworkElement]) -> l
                                       items=[" ".join(e.text.split())[:60] for e in got], note=note))
 
     def words(e: ArtworkElement) -> set[str]:
-        return set(re.findall(r"[a-z]+", e.search_text))
+        # The printed / labelled words only: a vision graphic's search_text also holds a free-text
+        # description of the picture ("cartoon fish dancing"), which must not decide its group.
+        return set(re.findall(r"[a-z]+", e.text.lower()))
 
     add("Dieline and print marks", "Fold lines, orientation and plate marks are production marks, not artwork.",
         lambda e: e.kind == "dieline")
     add("Barcode quiet zone", "Keep the barcode space, size and quiet zone exactly as they are.", None)
     add("Adjacent to a change — do not move", "These sit right next to an element that changes; keep their "
         "position and size when re-flowing the changed copy.",
-        lambda e: e.kind == "text" and any(_near(e, c) for c in changed_els))
+        lambda e: e.kind in ("text", "graphic") and any(_near(e, c) for c in changed_els))
     add("Brand identity", "Brand name, wordmarks and producer line stay as they are.",
-        lambda e: e.kind == "text" and bool(brand) and bool(words(e) & brand)        # at least one brand word
-        and (words(e) <= brand | _GENERIC_BRAND_WORDS | {"produced", "by"} or bool(_PRODUCER.search(e.text))))
+        lambda e: e.kind in ("text", "graphic") and bool(brand) and bool(words(e) & brand)   # >= 1 brand word
+        and (words(e) <= brand | _GENERIC_BRAND_WORDS | _MARK_WORDS | {"produced", "by"}
+             or bool(_PRODUCER.search(e.text))))
     add("Nutrition (other values)", "Only the nutrition rows listed in the brief change.",
         lambda e: e.kind == "text" and bool(_NUTRITION.search(e.search_text) or _NUTRITION.search(
             re.sub(r"(?<=\w) (?=\w\b)", "", e.search_text))))
-    add("Claims and certifications", "Other claims and certification copy stay unchanged.",
-        lambda e: e.kind == "text" and bool(_CLAIMS.search(e.search_text)))
+    add("Claims and certifications", "Other claims, certification marks and recycling symbols stay unchanged.",
+        lambda e: e.kind in ("text", "graphic") and bool(_CLAIMS.search(e.search_text)))
     add("Product identity", "Product name, flavour, headline copy and photography stay unchanged.",
         lambda e: e.kind == "image" or (e.kind == "text" and e.font_size >= 11))
-    add("Other copy", "All other text stays exactly as printed.", lambda e: e.kind == "text")
+    add("Other copy and marks", "All other text, logos and icons stay exactly as printed.",
+        lambda e: e.kind in ("text", "graphic"))
     return groups
 
 

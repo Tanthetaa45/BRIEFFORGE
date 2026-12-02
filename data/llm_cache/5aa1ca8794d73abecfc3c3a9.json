@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3-flash-preview",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nWe are rebranding: \"Dancing Fish\" becomes \"Leaping Salmon\" on all packs, starting with Berry Crunch.\n>>>\n\nNUMBERED SENTENCES:\nS1: We are rebranding:\nS2: \"Dancing Fish\" becomes \"Leaping Salmon\" on all packs, starting with Berry Crunch.",
+ "response": {
+  "changes": [
+   {
+    "theme": "copy",
+    "action": "replace",
+    "target_description": "Brand name",
+    "old_value": "Dancing Fish",
+    "new_value": "Leaping Salmon",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "\"Dancing Fish\" becomes \"Leaping Salmon\""
+   }
+  ]
+ }
+}

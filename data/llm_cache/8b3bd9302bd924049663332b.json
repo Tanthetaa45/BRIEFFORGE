@@ -1,0 +1,22 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "Coke Logo",
+    "kind": "logo",
+    "text": "Coke R ORIGINAL TASTE",
+    "depicts": "Coca-Cola brand logo and original taste text",
+    "box_2d": [
+     110.0,
+     78.0,
+     259.0,
+     902.0
+    ]
+   }
+  ]
+ }
+}

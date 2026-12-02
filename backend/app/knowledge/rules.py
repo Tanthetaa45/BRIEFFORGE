@@ -42,6 +42,7 @@ class RulePack(BaseModel):
     version: int
     rules: list[Rule]
     ingredient_classes: dict[str, list[str]]
+    ingredient_imagery: dict[str, list[str]] = Field(default_factory=dict)   # ingredient -> picture words
 
     def classes_of(self, text: str | None) -> set[str]:
         """Ingredient classes mentioned in text: classes_of("date syrup") -> {"sweetener"}."""

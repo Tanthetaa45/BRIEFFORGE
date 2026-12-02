@@ -1,0 +1,34 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "brand_logo",
+    "kind": "logo",
+    "text": "PRINGLES",
+    "depicts": "Pringles mascot face and logo",
+    "box_2d": [
+     57.0,
+     160.0,
+     342.0,
+     834.0
+    ]
+   },
+   {
+    "label": "crisps_illustration",
+    "kind": "illustration",
+    "text": "",
+    "depicts": "stack of curved potato crisps",
+    "box_2d": [
+     444.0,
+     169.0,
+     832.0,
+     805.0
+    ]
+   }
+  ]
+ }
+}

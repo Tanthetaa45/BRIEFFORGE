@@ -23,6 +23,7 @@ ON THE FRONTEND
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import logging
@@ -61,6 +62,8 @@ def set_client(fn: ChatFn | None) -> None:
 def _groq_chat(model: str, messages: list[dict], temperature: float) -> str:
     if not config.GROQ_API_KEY:
         raise LLMUnavailable("GROQ_API_KEY is not set")
+    if any(m.get("images") for m in messages):
+        raise LLMUnavailable("image input is only implemented for the Gemini provider")
     from groq import Groq  # imported lazily so tests never need the network stack
 
     client = Groq(api_key=config.GROQ_API_KEY, timeout=60)
@@ -87,8 +90,12 @@ def _gemini_chat(model: str, messages: list[dict], temperature: float) -> str:
     import httpx
 
     system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
-    contents = [{"role": "model" if m["role"] == "assistant" else "user", "parts": [{"text": m["content"]}]}
+    contents = [{"role": "model" if m["role"] == "assistant" else "user",
+                 # Images (base64 PNG) go before the text, as Gemini recommends for vision prompts.
+                 "parts": [{"inlineData": {"mimeType": "image/png", "data": img}} for img in m.get("images", [])]
+                          + [{"text": m["content"]}]}
                 for m in messages if m["role"] != "system"]
+    has_images = any(m.get("images") for m in messages)
     body = {
         "contents": contents,
         "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"},
@@ -97,7 +104,7 @@ def _gemini_chat(model: str, messages: list[dict], temperature: float) -> str:
         body["systemInstruction"] = {"parts": [{"text": system}]}
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     r = httpx.post(url, json=body, headers={"x-goog-api-key": config.GEMINI_API_KEY},
-                   timeout=config.LLM_TIMEOUT_S)
+                   timeout=config.LLM_VISION_TIMEOUT_S if has_images else config.LLM_TIMEOUT_S)
     if r.status_code == 429 or r.status_code >= 500:
         raise _HTTPTransient(f"Gemini HTTP {r.status_code}")
     if r.status_code == 404:
@@ -194,8 +201,9 @@ def _call_with_retry(model: str, messages: list[dict], temperature: float) -> st
         raise LLMUnavailable(f"{type(exc).__name__}: {exc}") from exc
 
 
-def cache_key(model: str, system: str, user: str, temperature: float) -> str:
-    raw = json.dumps([model, system, user, round(temperature, 3)], ensure_ascii=False)
+def cache_key(model: str, system: str, user: str, temperature: float, images: list[bytes] | None = None) -> str:
+    image_hashes = [hashlib.sha256(b).hexdigest() for b in images or []]   # a different image is a different call
+    raw = json.dumps([model, system, user, round(temperature, 3)] + image_hashes, ensure_ascii=False)
     return hashlib.sha256(raw.encode()).hexdigest()[:24]
 
 
@@ -219,14 +227,15 @@ def _validate(data: Any, schema: Any) -> Any:
 
 
 def complete_json(system: str, user: str, *, model: str | None = None, schema: Any = None,
-                  temperature: float = 0.0, use_cache: bool = True) -> Any:
+                  temperature: float = 0.0, use_cache: bool = True, images: list[bytes] | None = None) -> Any:
     """Ask for JSON; return the parsed (and, with `schema`, validated) value.
 
     `schema` may be a Pydantic model or any type TypeAdapter accepts (e.g. dict, list[Model]).
+    `images` (PNG bytes) are sent with the user message for vision prompts (Gemini only).
     Raises LLMUnavailable (no key / offline miss / provider down) or LLMBadOutput.
     """
     model = model or config.REASONING_MODEL
-    key = cache_key(model, system, user, temperature)
+    key = cache_key(model, system, user, temperature, images)
     path = config.LLM_CACHE_DIR / f"{key}.json"
 
     if use_cache and path.exists():
@@ -235,7 +244,10 @@ def complete_json(system: str, user: str, *, model: str | None = None, schema: A
     if config.DEMO_OFFLINE:
         raise LLMUnavailable(f"offline mode: no cached response for {key}")
 
-    messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+    user_msg: dict[str, Any] = {"role": "user", "content": user}
+    if images:
+        user_msg["images"] = [base64.b64encode(b).decode("ascii") for b in images]
+    messages: list[dict[str, Any]] = [{"role": "system", "content": system}, user_msg]
     raw = _call(model, messages, temperature)
     try:
         value = _validate(parse_json(raw), schema)

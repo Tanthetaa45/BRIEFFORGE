@@ -1,0 +1,190 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "General\nMills",
+    "box_2d": [
+     18.0,
+     17.0,
+     103.0,
+     198.0
+    ]
+   },
+   {
+    "text": "Cheerios",
+    "box_2d": [
+     95.0,
+     104.0,
+     290.0,
+     856.0
+    ]
+   },
+   {
+    "text": "Toasted Whole Grain Oat Cereal",
+    "box_2d": [
+     292.0,
+     303.0,
+     319.0,
+     656.0
+    ]
+   },
+   {
+    "text": "made\nwith",
+    "box_2d": [
+     343.0,
+     146.0,
+     385.0,
+     215.0
+    ]
+   },
+   {
+    "text": "100%",
+    "box_2d": [
+     343.0,
+     222.0,
+     398.0,
+     453.0
+    ]
+   },
+   {
+    "text": "WHOLE\nGRAIN",
+    "box_2d": [
+     359.0,
+     461.0,
+     403.0,
+     587.0
+    ]
+   },
+   {
+    "text": "OATS",
+    "box_2d": [
+     360.0,
+     592.0,
+     408.0,
+     802.0
+    ]
+   },
+   {
+    "text": "CAN\nHELP LOWER\nCHOLESTEROL\nAS PART OF A HEART\nHEALTHY DIET",
+    "box_2d": [
+     705.0,
+     122.0,
+     793.0,
+     308.0
+    ]
+   },
+   {
+    "text": "Serving\nSuggestion\nEnlarged to\nShow detail",
+    "box_2d": [
+     794.0,
+     303.0,
+     843.0,
+     391.0
+    ]
+   },
+   {
+    "text": "PER 1 CUP SERVING",
+    "box_2d": [
+     874.0,
+     545.0,
+     888.0,
+     674.0
+    ]
+   },
+   {
+    "text": "100\nCALORIES",
+    "box_2d": [
+     892.0,
+     547.0,
+     922.0,
+     592.0
+    ]
+   },
+   {
+    "text": "0.5g\nSAT FAT\n3% DV",
+    "box_2d": [
+     898.0,
+     600.0,
+     936.0,
+     642.0
+    ]
+   },
+   {
+    "text": "140mg\nSODIUM\n6% DV",
+    "box_2d": [
+     900.0,
+     650.0,
+     939.0,
+     696.0
+    ]
+   },
+   {
+    "text": "1g\nSUGARS",
+    "box_2d": [
+     903.0,
+     709.0,
+     924.0,
+     745.0
+    ]
+   },
+   {
+    "text": "3g\nFIBER\n11% DV",
+    "box_2d": [
+     904.0,
+     770.0,
+     942.0,
+     810.0
+    ]
+   },
+   {
+    "text": "CALCIUM\n10% DV",
+    "box_2d": [
+     912.0,
+     822.0,
+     941.0,
+     863.0
+    ]
+   },
+   {
+    "text": "SEE NUTRITION FACTS FOR \"AS PREPARED\" INFORMATION",
+    "box_2d": [
+     938.0,
+     541.0,
+     955.0,
+     836.0
+    ]
+   },
+   {
+    "text": "THREE GRAMS OF SOLUBLE FIBER DAILY FROM WHOLE GRAIN OAT FOODS, LIKE\nCHEERIOS™ CEREAL, IN A DIET LOW IN SATURATED FAT AND CHOLESTEROL, MAY\nREDUCE THE RISK OF HEART DISEASE. CHEERIOS CEREAL PROVIDES 1 GRAM PER SERVING.",
+    "box_2d": [
+     872.0,
+     17.0,
+     933.0,
+     461.0
+    ]
+   },
+   {
+    "text": "NET WT 1 LB 2 OZ (18 OZ) (510g)",
+    "box_2d": [
+     940.0,
+     18.0,
+     969.0,
+     327.0
+    ]
+   },
+   {
+    "text": "10¢ OFFICIAL COUPON\nGRI5\nBOX TOPS\nEDUCATION\nEXPIRES 11/1/16",
+    "box_2d": [
+     43.0,
+     810.0,
+     133.0,
+     971.0
+    ]
+   }
+  ]
+ }
+}
