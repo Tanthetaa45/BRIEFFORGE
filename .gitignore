@@ -20,5 +20,11 @@ node_modules/
 .next/
 .DS_Store
 
-# Internal design spec (kept local, not published)
+# Local editor settings (each person keeps their own)
+.vscode/
+
+# Kept local, not published
 docs/*.docx
+TEAM.md
+ASSUMPTIONS.md
+/docs/
