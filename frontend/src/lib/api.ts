@@ -1,7 +1,12 @@
 import { API_BASE_URL, apiUrl } from "./config";
 import type {
+  AnswersRequest,
+  AnswersResponse,
+  BriefResponse,
   CreateSessionInput,
+  ElementsResponse,
   HealthResponse,
+  IssuesResponse,
   SessionCreateResponse,
   SessionState,
 } from "./types";
@@ -40,9 +45,14 @@ async function extractErrorMessage(res: Response): Promise<string> {
 }
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const headers = new Headers(init?.headers);
+  if (!headers.has("Accept")) {
+    headers.set("Accept", "application/json");
+  }
+
   let res: Response;
   try {
-    res = await fetch(apiUrl(path), init);
+    res = await fetch(apiUrl(path), { ...init, headers });
   } catch {
     throw new ApiError(
       `Unable to reach the BriefForge backend at ${API_BASE_URL}. Confirm the FastAPI server is running.`,
@@ -56,7 +66,19 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(message, res.status, false);
   }
 
-  return (await res.json()) as T;
+  try {
+    return (await res.json()) as T;
+  } catch {
+    throw new ApiError(
+      `Received an invalid JSON response from the backend (status ${res.status}).`,
+      res.status,
+      false,
+    );
+  }
+}
+
+function sessionPath(sessionId: string, suffix: string): string {
+  return `/sessions/${encodeURIComponent(sessionId)}${suffix}`;
 }
 
 export async function checkHealth(): Promise<HealthResponse> {
@@ -84,22 +106,62 @@ export async function createSampleSession(): Promise<SessionCreateResponse> {
 }
 
 export async function getSessionState(sessionId: string): Promise<SessionState> {
-  return requestJson<SessionState>(`/sessions/${encodeURIComponent(sessionId)}/state`, {
+  return requestJson<SessionState>(sessionPath(sessionId, "/state"), {
     method: "GET",
   });
 }
 
+export async function getSessionElements(sessionId: string): Promise<ElementsResponse> {
+  return requestJson<ElementsResponse>(sessionPath(sessionId, "/elements"), {
+    method: "GET",
+  });
+}
+
+export async function getSessionIssues(sessionId: string): Promise<IssuesResponse> {
+  return requestJson<IssuesResponse>(sessionPath(sessionId, "/issues"), {
+    method: "GET",
+  });
+}
+
+/**
+ * Retrieve the session's current brief rows and Do-Not-Change groups.
+ * Note: the backend route is registered as POST /sessions/{session_id}/brief.
+ */
+export async function getSessionBrief(sessionId: string): Promise<BriefResponse> {
+  return requestJson<BriefResponse>(sessionPath(sessionId, "/brief"), {
+    method: "POST",
+  });
+}
+
+/**
+ * Store answers and conflict resolutions on the backend.
+ * Note: this queues graph resumption; the next /analyze SSE stream executes the resumed graph.
+ */
+export async function submitSessionAnswers(
+  sessionId: string,
+  answers: Record<string, string>,
+): Promise<AnswersResponse> {
+  const body: AnswersRequest = { answers };
+  return requestJson<AnswersResponse>(sessionPath(sessionId, "/answers"), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+}
+
 export function getAnalyzeStreamUrl(sessionId: string): string {
-  return apiUrl(`/sessions/${encodeURIComponent(sessionId)}/analyze`);
+  return apiUrl(sessionPath(sessionId, "/analyze"));
 }
 
 export function getPageImageUrl(sessionId: string, pageNumber: number, dpi = 150): string {
-  return apiUrl(`/sessions/${encodeURIComponent(sessionId)}/pages/${pageNumber}.png?dpi=${dpi}`);
+  return apiUrl(sessionPath(sessionId, `/pages/${pageNumber}.png?dpi=${dpi}`));
 }
 
 export function getExportDownloadUrl(
   sessionId: string,
   fmt: "pdf" | "xlsx" | "csv" | "png",
 ): string {
-  return apiUrl(`/sessions/${encodeURIComponent(sessionId)}/export?fmt=${fmt}`);
+  return apiUrl(sessionPath(sessionId, `/export?fmt=${fmt}`));
 }
