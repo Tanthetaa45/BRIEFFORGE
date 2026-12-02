@@ -17,15 +17,19 @@ Owner: Somya. Contract: docs/CONTRACTS.md.
 """
 from __future__ import annotations
 
+import asyncio
+import json
 import logging
 import shutil
 import uuid
+from collections.abc import AsyncGenerator, AsyncIterator
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from typing import Any
 
 import pymupdf
 from fastapi import APIRouter, File, Form, HTTPException, Path as PathParam, Query, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 
 from .. import config, graph
 from ..pipeline.extract import extract, render_page
@@ -36,6 +40,106 @@ router = APIRouter(prefix="/sessions", tags=["sessions"])
 
 _PDF_MAGIC = b"%PDF-"
 _INTERNAL_STATE_KEYS = frozenset({"pdf_path", "sheet_path"})
+SSE_KEEPALIVE_SECONDS: float = 15.0
+_TERMINAL_STAGES = frozenset({"needs_input", "rows_ready", "done", "error"})
+
+
+class _SessionLockPool:
+    """Reference-counted per-session asyncio locks; deletes entries once no callers remain."""
+
+    def __init__(self) -> None:
+        self._locks: dict[str, asyncio.Lock] = {}
+        self._refs: dict[str, int] = {}
+
+    @asynccontextmanager
+    async def acquire(self, session_id: str) -> AsyncIterator[None]:
+        lock = self._locks.get(session_id)
+        if lock is None:
+            lock = asyncio.Lock()
+            self._locks[session_id] = lock
+        self._refs[session_id] = self._refs.get(session_id, 0) + 1
+        try:
+            async with lock:
+                yield
+        finally:
+            remaining = self._refs.get(session_id, 1) - 1
+            if remaining <= 0:
+                self._refs.pop(session_id, None)
+                self._locks.pop(session_id, None)
+            else:
+                self._refs[session_id] = remaining
+
+
+_analyze_locks = _SessionLockPool()
+
+
+def _sanitize_error_payload(payload: Any) -> dict[str, Any]:
+    """Ensure SSE error payloads never expose internal filesystem paths or tracebacks."""
+    if not isinstance(payload, dict):
+        return {"message": "Analysis failed."}
+    message = str(payload.get("message") or "Analysis failed.")
+    sensitive = (
+        "Traceback",
+        str(config.ROOT),
+        str(config.DATA_DIR),
+        str(config.SESSIONS_DIR),
+        str(config.SAMPLES_DIR),
+    )
+    if any(token and token in message for token in sensitive):
+        return {"message": "Analysis failed due to an internal error."}
+    return {**payload, "message": message}
+
+
+async def _event_stream(session_id: str) -> AsyncIterator[str]:
+    """Yield SSE frames for one session under its per-session lock with periodic keep-alives."""
+    async with _analyze_locks.acquire(session_id):
+        events = graph.run_until_interrupt(session_id)
+
+        async def _next_event() -> dict[str, Any]:
+            return await anext(events)
+
+        pending: asyncio.Task[dict[str, Any]] | None = None
+        try:
+            while True:
+                if pending is None:
+                    pending = asyncio.create_task(_next_event())
+                done, _ = await asyncio.wait({pending}, timeout=SSE_KEEPALIVE_SECONDS)
+                if not done:
+                    yield ": keep-alive\n\n"
+                    continue
+                task = pending
+                pending = None
+                try:
+                    event = task.result()
+                except StopAsyncIteration:
+                    break
+
+                stage = str(event.get("stage", ""))
+                payload = event.get("payload", {})
+                if stage == "error":
+                    payload = _sanitize_error_payload(payload)
+                frame = json.dumps({"stage": stage, "payload": payload}, ensure_ascii=False)
+                yield f"data: {frame}\n\n"
+                if stage in _TERMINAL_STAGES:
+                    # Let run_until_interrupt's worker thread finish checkpointing and post its
+                    # sentinel before releasing the per-session lock or closing the event loop.
+                    with suppress(StopAsyncIteration, asyncio.TimeoutError):
+                        await asyncio.wait_for(_next_event(), timeout=1.0)
+                    break
+        except asyncio.CancelledError:
+            raise
+        except Exception:  # noqa: BLE001 — never expose stack traces over SSE
+            log.exception("Unexpected error during SSE stream for session %s", session_id)
+            err = json.dumps({"stage": "error", "payload": {"message": "Analysis failed unexpectedly."}})
+            yield f"data: {err}\n\n"
+        finally:
+            if pending is not None and not pending.done():
+                pending.cancel()
+                with suppress(asyncio.CancelledError, StopAsyncIteration, Exception):
+                    await pending
+            if isinstance(events, AsyncGenerator):
+                with suppress(Exception):
+                    await events.aclose()
 
 
 def _validate_pdf(pdf_bytes: bytes) -> None:
@@ -220,3 +324,25 @@ def get_session_page_png(
         raise HTTPException(status_code=500, detail="Could not render artwork page.") from exc
 
     return FileResponse(png_path, media_type="image/png", filename=f"page-{page_number}.png")
+
+
+@router.get("/{session_id}/analyze")
+async def analyze_session(session_id: str) -> StreamingResponse:
+    """Stream LangGraph analysis progress and pause events over Server-Sent Events."""
+    try:
+        graph.get_state(session_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=f"Session '{session_id}' not found.") from exc
+    except Exception as exc:  # noqa: BLE001 — never expose internal stack traces to the UI
+        log.exception("Failed to validate session before analysis")
+        raise HTTPException(status_code=500, detail="Could not start analysis.") from exc
+
+    return StreamingResponse(
+        _event_stream(session_id),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
