@@ -1,168 +1,333 @@
 "use client";
 
-import { ArrowLeft, CheckCircle2, Loader2, RefreshCw } from "lucide-react";
+import {
+  ArrowLeft,
+  Loader2,
+  Radio,
+  RefreshCw,
+  RotateCcw,
+  WifiOff,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useState } from "react";
-import { ApiError, getSessionState } from "@/lib/api";
-import { useSession } from "@/lib/session-context";
-import type { SessionState } from "@/lib/types";
+import { Suspense } from "react";
+import { AnalysisSummary } from "@/components/analysis/AnalysisSummary";
+import { AnalysisTimeline } from "@/components/analysis/AnalysisTimeline";
+import { ReviewHandoffPreview } from "@/components/analysis/ReviewHandoffPreview";
 import { AppShell } from "@/components/layout/AppShell";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Card, CardHeader } from "@/components/ui/Card";
+import { Card } from "@/components/ui/Card";
+import { useSession } from "@/lib/session-context";
+import { useAnalysisSession } from "@/lib/use-analysis-session";
+import type { AnalysisPhase, StreamConnectionState } from "@/lib/use-analysis-session";
+import type { WorkflowStepId } from "@/lib/types";
+
+function shellStepForPhase(phase: AnalysisPhase): WorkflowStepId {
+  switch (phase) {
+    case "in_review":
+      return "review";
+    case "final":
+      return "export";
+    default:
+      return "analyze";
+  }
+}
+
+function shellCopyForPhase(phase: AnalysisPhase): { title: string; subtitle: string } {
+  switch (phase) {
+    case "loading":
+      return {
+        title: "Loading Analysis Session",
+        subtitle: "Fetching the latest checkpointed state from the FastAPI backend.",
+      };
+    case "analyzing":
+      return {
+        title: "Live Artwork Analysis",
+        subtitle:
+          "Streaming extraction, email parsing, element matching, ripple rules, and conflict checks.",
+      };
+    case "needs_input":
+      return {
+        title: "Input Needed to Continue",
+        subtitle:
+          "Analysis paused at conflicts and follow-up questions before assembling the final brief.",
+      };
+    case "in_review":
+      return {
+        title: "Ready for Brief Review",
+        subtitle:
+          "Candidate brief rows and Do-Not-Change groups are assembled and awaiting human approval.",
+      };
+    case "final":
+      return {
+        title: "Brief Finalized",
+        subtitle: "This revision brief is locked and ready for designer deliverables.",
+      };
+    case "error":
+      return {
+        title: "Analysis Attention Required",
+        subtitle: "Review the backend or connection details below before continuing.",
+      };
+  }
+}
+
+function ConnectionStatusBadge({
+  phase,
+  connection,
+}: {
+  phase: AnalysisPhase;
+  connection: StreamConnectionState;
+}) {
+  if (connection === "open") {
+    return (
+      <Badge tone="success">
+        <Radio className="h-3 w-3" />
+        Live stream
+      </Badge>
+    );
+  }
+  if (connection === "connecting") {
+    return (
+      <Badge tone="accent">
+        <Loader2 className="h-3 w-3 animate-spin" />
+        Connecting stream
+      </Badge>
+    );
+  }
+  if (connection === "reconnecting") {
+    return (
+      <Badge tone="warning">
+        <Loader2 className="h-3 w-3 animate-spin" />
+        Reconnecting stream
+      </Badge>
+    );
+  }
+  if (phase === "analyzing" && connection === "closed") {
+    return (
+      <Badge tone="danger">
+        <WifiOff className="h-3 w-3" />
+        Stream disconnected
+      </Badge>
+    );
+  }
+  if (phase === "needs_input") {
+    return <Badge tone="warning">Paused for input</Badge>;
+  }
+  if (phase === "in_review") {
+    return <Badge tone="success">Checkpoint hydrated</Badge>;
+  }
+  if (phase === "final") {
+    return <Badge tone="success">Locked</Badge>;
+  }
+  return null;
+}
 
 function SessionAnalysisContent() {
   const params = useParams<{ sessionId: string }>();
   const sessionId = params.sessionId;
-  const { session } = useSession();
+  const { session: activeMeta } = useSession();
+  const analysis = useAnalysisSession(sessionId);
 
-  const [state, setState] = useState<SessionState | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchState = useCallback(async () => {
-    try {
-      const data = await getSessionState(sessionId);
-      setState(data);
-      setError(null);
-    } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err.message);
-      } else {
-        setError("Unable to load session state.");
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [sessionId]);
-
-  useEffect(() => {
-    let active = true;
-    getSessionState(sessionId)
-      .then((data) => {
-        if (!active) return;
-        setState(data);
-        setError(null);
-      })
-      .catch((err: unknown) => {
-        if (!active) return;
-        if (err instanceof ApiError) {
-          setError(err.message);
-        } else {
-          setError("Unable to load session state.");
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [sessionId]);
-
-  const handleRetry = () => {
-    setLoading(true);
-    setError(null);
-    void fetchState();
-  };
-
-  const matchedMeta = session?.sessionId === sessionId ? session : null;
+  const matchedMeta = activeMeta?.sessionId === sessionId ? activeMeta : null;
+  const { title, subtitle } = shellCopyForPhase(analysis.phase);
+  const canReconnectTransport =
+    analysis.phase === "analyzing" && analysis.connection === "closed";
+  const canRefreshState =
+    !analysis.pipelineError &&
+    (analysis.phase === "needs_input" ||
+      analysis.phase === "in_review" ||
+      analysis.phase === "final");
 
   return (
     <AppShell
-      activeStep="analyze"
-      title="Session Created"
-      subtitle="The change request is registered on the backend and ready for live analysis."
+      activeStep={shellStepForPhase(analysis.phase)}
+      title={title}
+      subtitle={subtitle}
       headerAction={
-        <Link href="/">
-          <Button variant="secondary" size="sm" icon={<ArrowLeft className="h-3.5 w-3.5" />}>
-            New Request
-          </Button>
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          {canRefreshState ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<RefreshCw className="h-3.5 w-3.5" />}
+              onClick={analysis.reload}
+            >
+              Refresh
+            </Button>
+          ) : null}
+          <Link href="/">
+            <Button variant="secondary" size="sm" icon={<ArrowLeft className="h-3.5 w-3.5" />}>
+              New Request
+            </Button>
+          </Link>
+        </div>
       }
     >
       <div className="space-y-6">
-        {loading ? (
+        {/* Session Metadata Bar */}
+        <Card>
+          <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-3.5">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
+              <div>
+                <span className="text-ink-subtle">Session </span>
+                <span className="font-mono font-semibold text-ink">{sessionId}</span>
+              </div>
+              <div className="truncate">
+                <span className="text-ink-subtle">Artwork </span>
+                <span className="font-medium text-ink">
+                  {matchedMeta
+                    ? matchedMeta.artworkName
+                    : analysis.sessionState?.is_sample
+                      ? "Dancing Fish sample"
+                      : "Uploaded artwork PDF"}
+                </span>
+              </div>
+              {analysis.sessionState ? (
+                <div>
+                  <span className="text-ink-subtle">Backend status </span>
+                  <span className="font-mono font-medium text-ink-secondary">
+                    {analysis.sessionState.status}
+                  </span>
+                </div>
+              ) : null}
+            </div>
+
+            <ConnectionStatusBadge phase={analysis.phase} connection={analysis.connection} />
+          </div>
+        </Card>
+
+        {/* Initial Loading */}
+        {analysis.phase === "loading" ? (
           <Card>
             <div className="flex items-center gap-3 p-6 text-sm text-ink-secondary">
-              <Loader2 className="h-4 w-4 animate-spin text-accent-text" />
-              <span>Loading session state from backend…</span>
+              <Loader2 className="h-4 w-4 animate-spin text-accent-text shrink-0" />
+              <span>Loading session state and checking checkpoint progress…</span>
             </div>
           </Card>
-        ) : error ? (
+        ) : null}
+
+        {/* Distinct Error & Transport Banners */}
+        {analysis.pipelineError ? (
+          <Alert tone="error" title="Analysis pipeline stopped">
+            <p>{analysis.pipelineError.message}</p>
+            <p className="mt-1 text-[11px] opacity-85">
+              This is a backend pipeline error. The analysis stream was stopped and not restarted
+              automatically.
+            </p>
+          </Alert>
+        ) : null}
+
+        {analysis.transportError ? (
           <Alert
-            tone="error"
-            title="Could not load session"
+            tone="warning"
+            title={
+              analysis.connection === "reconnecting"
+                ? "Stream connection interrupted — reconnecting"
+                : "Analysis stream disconnected"
+            }
             action={
-              <Button
-                variant="secondary"
-                size="sm"
-                icon={<RefreshCw className="h-3.5 w-3.5" />}
-                onClick={handleRetry}
-              >
-                Retry
-              </Button>
+              canReconnectTransport ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={<RotateCcw className="h-3.5 w-3.5" />}
+                  onClick={analysis.reconnectStream}
+                >
+                  Reconnect Stream
+                </Button>
+              ) : undefined
             }
           >
-            {error}
+            {analysis.transportError.message}
           </Alert>
-        ) : state ? (
+        ) : null}
+
+        {analysis.apiError ? (
+          <Alert
+            tone="error"
+            title={
+              analysis.apiError.status > 0
+                ? `Backend request failed (HTTP ${analysis.apiError.status})`
+                : "Unable to reach backend"
+            }
+            action={
+              analysis.apiErrorSource === "elements" ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={<RefreshCw className="h-3.5 w-3.5" />}
+                  onClick={() => void analysis.refreshElements()}
+                >
+                  Retry Elements
+                </Button>
+              ) : !analysis.pipelineError ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={<RefreshCw className="h-3.5 w-3.5" />}
+                  onClick={analysis.reload}
+                >
+                  Retry
+                </Button>
+              ) : undefined
+            }
+          >
+            {analysis.apiError.message}
+          </Alert>
+        ) : null}
+
+        {analysis.parseErrors.length > 0 || analysis.unknownStages.length > 0 ? (
+          <Alert tone="warning" title="Stream protocol notices">
+            {analysis.parseErrors.length > 0 ? (
+              <p>
+                Ignored {analysis.parseErrors.length} malformed stream frame
+                {analysis.parseErrors.length === 1 ? "" : "s"}.
+              </p>
+            ) : null}
+            {analysis.unknownStages.length > 0 ? (
+              <p>
+                Observed unrecognized stage
+                {analysis.unknownStages.length === 1 ? "" : "s"}:{" "}
+                <span className="font-mono">
+                  {analysis.unknownStages.map((s) => s.stage).join(", ")}
+                </span>
+                .
+              </p>
+            ) : null}
+          </Alert>
+        ) : null}
+
+        {/* Active / Hydrated Workspace */}
+        {analysis.phase !== "loading" && (analysis.sessionState || analysis.pipelineError) ? (
           <>
-            <Alert tone="success" title="Session registered on FastAPI backend">
-              Session <span className="font-mono font-semibold">{state.session_id}</span> is stored
-              in SQLite with status <span className="font-mono font-semibold">{state.status}</span>.
-            </Alert>
+            {analysis.phase === "needs_input" ? (
+              <Alert tone="warning" title="Analysis paused — human input required">
+                The pipeline paused with {analysis.conflicts.length} conflict
+                {analysis.conflicts.length === 1 ? "" : "s"} and {analysis.questions.length}{" "}
+                question{analysis.questions.length === 1 ? "" : "s"}. Review the detected items
+                below; interactive answer submission will be connected in P2-5.
+              </Alert>
+            ) : null}
 
-            <Card>
-              <CardHeader
-                title="Registered Session Summary"
-                description="Live state retrieved from GET /sessions/{session_id}/state."
-                badge={
-                  <Badge tone="accent">
-                    <CheckCircle2 className="h-3 w-3" />
-                    {state.status}
-                  </Badge>
-                }
-              />
-              <dl className="grid grid-cols-1 gap-4 p-6 text-sm sm:grid-cols-3">
-                <div className="rounded-lg border border-line-muted bg-surface-secondary p-3.5">
-                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
-                    Session ID
-                  </dt>
-                  <dd className="mt-1 font-mono text-sm font-medium text-ink">
-                    {state.session_id}
-                  </dd>
-                </div>
-                <div className="rounded-lg border border-line-muted bg-surface-secondary p-3.5">
-                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
-                    Workflow Status
-                  </dt>
-                  <dd className="mt-1 font-mono text-sm font-medium text-ink">
-                    {state.status}
-                  </dd>
-                </div>
-                <div className="rounded-lg border border-line-muted bg-surface-secondary p-3.5">
-                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
-                    Source Artwork
-                  </dt>
-                  <dd className="mt-1 truncate text-sm font-medium text-ink">
-                    {matchedMeta
-                      ? matchedMeta.artworkName
-                      : state.is_sample
-                        ? "Dancing Fish sample"
-                        : "Uploaded artwork PDF"}
-                  </dd>
-                </div>
-              </dl>
-            </Card>
+            {/* Review Handoff Preview when in_review or final */}
+            {analysis.phase === "in_review" || analysis.phase === "final" ? (
+              <ReviewHandoffPreview session={analysis} />
+            ) : null}
 
-            <Alert tone="info" title="Next phase: Live SSE Analysis & Artwork Viewer">
-              Phase 2 will connect this workspace to{" "}
-              <span className="font-mono">GET /sessions/{state.session_id}/analyze</span>, the
-              interactive PDF page viewer, and the Conflicts &amp; Questions tabs.
-            </Alert>
+            {/* Main 2-column Analysis Workspace */}
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              <div className="lg:col-span-4">
+                <AnalysisTimeline session={analysis} />
+              </div>
+              <div className="lg:col-span-8">
+                <AnalysisSummary
+                  session={analysis}
+                  onRefreshElements={() => void analysis.refreshElements()}
+                />
+              </div>
+            </div>
           </>
         ) : null}
       </div>
@@ -170,7 +335,7 @@ function SessionAnalysisContent() {
   );
 }
 
-export default function SessionAnalysisPlaceholderPage() {
+export default function SessionAnalysisPage() {
   return (
     <Suspense
       fallback={

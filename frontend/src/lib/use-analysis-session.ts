@@ -54,6 +54,8 @@ export type AnswerSubmissionState =
   | { status: "submitting" }
   | { status: "error"; error: ApiError };
 
+export type ApiErrorSource = "state" | "elements" | "terminal_hydrate";
+
 export interface UnknownStageRecord {
   stage: string;
   payload: unknown;
@@ -92,6 +94,7 @@ export interface AnalysisSessionState {
 
   // Distinct error categories (never conflated)
   apiError: ApiError | null;
+  apiErrorSource: ApiErrorSource | null;
   pipelineError: ErrorEventPayload | null;
   transportError: SseError | null;
   parseErrors: SseError[];
@@ -144,6 +147,7 @@ export function createInitialAnalysisState(sessionId: string): AnalysisSessionSt
     rows: [],
     doNotChange: [],
     apiError: null,
+    apiErrorSource: null,
     pipelineError: null,
     transportError: null,
     parseErrors: [],
@@ -287,6 +291,7 @@ export function hydrateFromSessionState(
     rows: sessionState.rows ?? prev.rows,
     doNotChange: sessionState.do_not_change ?? prev.doNotChange,
     apiError: null,
+    apiErrorSource: null,
     pipelineError: null,
   };
 }
@@ -496,6 +501,7 @@ export function analysisSessionReducer(
         phase: "error",
         connection: "idle",
         apiError: action.error,
+        apiErrorSource: "state",
       };
 
     case "TERMINAL_HYDRATE_SUCCESS": {
@@ -518,6 +524,7 @@ export function analysisSessionReducer(
       return {
         ...state,
         apiError: action.error,
+        apiErrorSource: "terminal_hydrate",
       };
 
     case "ELEMENTS_LOADING":
@@ -535,6 +542,8 @@ export function analysisSessionReducer(
         extractedElementCount: action.data.elements.length,
         pageSizes: action.data.page_sizes,
         warnings: action.data.warnings,
+        apiError: state.apiErrorSource === "elements" ? null : state.apiError,
+        apiErrorSource: state.apiErrorSource === "elements" ? null : state.apiErrorSource,
       };
 
     case "ELEMENTS_ERROR":
@@ -542,6 +551,7 @@ export function analysisSessionReducer(
         ...state,
         elementsLoading: false,
         apiError: action.error,
+        apiErrorSource: "elements",
       };
 
     case "ISSUES_LOADED":
@@ -611,6 +621,7 @@ export function analysisSessionReducer(
         answers: { ...state.answers, ...action.answers },
         answerSubmission: { status: "idle" },
         apiError: null,
+        apiErrorSource: null,
         pipelineError: null,
         transportError: null,
       };
