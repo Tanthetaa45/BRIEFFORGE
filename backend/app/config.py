@@ -28,6 +28,12 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+def _env_float(name: str, default: float) -> float:
+    """Numeric setting from the environment; a missing OR blank value (e.g. `CONF_LOW=` in .env) means default."""
+    raw = os.getenv(name, "").strip()
+    return float(raw) if raw else default
+
+
 ROOT = Path(__file__).resolve().parents[2]   # .../Esko AIForge (backend/app/config.py -> up 2)
 load_dotenv(ROOT / ".env")                   # copies .env values into os.environ (real env vars win)
 
@@ -41,7 +47,7 @@ for _d in (CACHE_DIR, SESSIONS_DIR, LLM_CACHE_DIR):
     _d.mkdir(parents=True, exist_ok=True)
 
 # ---- LLM provider and models
-LLM_PROVIDER = os.getenv("LLM_PROVIDER", "gemini").lower()   # gemini | groq
+LLM_PROVIDER = (os.getenv("LLM_PROVIDER") or "gemini").strip().lower()   # gemini | groq
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 # (reasoning model, fast model) per provider. Reasoning = email parsing + ripple proposals;
@@ -60,15 +66,19 @@ _DEFAULT_FALLBACKS = {
 }
 MODEL_FALLBACKS = [m.strip() for m in (os.getenv("MODEL_FALLBACKS") or _DEFAULT_FALLBACKS.get(LLM_PROVIDER, "")).split(",")
                    if m.strip()]
+# Seconds to wait for one model reply before moving to the next fallback model.
+LLM_TIMEOUT_S = _env_float("LLM_TIMEOUT_S", 25.0)
 # DEMO_OFFLINE=1 -> the gateway only replays data/llm_cache; it never touches the network.
-DEMO_OFFLINE = os.getenv("DEMO_OFFLINE", "0") == "1"
+DEMO_OFFLINE = os.getenv("DEMO_OFFLINE", "0").strip() == "1"
 
 # ---- trust thresholds
-CONF_HIGH = float(os.getenv("CONF_HIGH", "0.85"))   # >= this: normal row, may be bulk-accepted
-CONF_LOW = float(os.getenv("CONF_LOW", "0.6"))      # <  this: red, never pre-accepted
-FUZZY_THRESHOLD = int(os.getenv("FUZZY_THRESHOLD", "88"))   # RapidFuzz partial_ratio needed for a fuzzy match
+CONF_HIGH = _env_float("CONF_HIGH", 0.85)   # >= this: normal row, may be bulk-accepted
+CONF_LOW = _env_float("CONF_LOW", 0.6)      # <  this: red, never pre-accepted
+FUZZY_THRESHOLD = int(_env_float("FUZZY_THRESHOLD", 88))   # RapidFuzz partial_ratio needed for a fuzzy match
 MAX_QUESTIONS = 6                                    # never ask the user more than this at once
 
 # ---- web + storage
-ALLOWED_ORIGIN = os.getenv("ALLOWED_ORIGIN", "http://localhost:3000")   # the Next.js dev server
-DB_URL = os.getenv("DB_URL", f"sqlite:///{DATA_DIR / 'briefforge.db'}")  # swap for a Postgres URL in production
+ALLOWED_ORIGIN = os.getenv("ALLOWED_ORIGIN") or "http://localhost:3000"   # the Next.js dev server
+DB_URL = os.getenv("DB_URL") or f"sqlite:///{DATA_DIR / 'briefforge.db'}"  # swap for a Postgres URL in production
+CHECKPOINT_DB = str(DATA_DIR / "checkpoints.db")   # LangGraph agent state (paused sessions survive restarts)
+FIXTURE_PATH = ROOT / "backend" / "tests" / "fixtures" / "sample_state.json"   # stand-in for unmerged stages

@@ -172,7 +172,7 @@
    "id": "I1",
    "rule_id": "R-WEIGHT-02",
    "trigger_change_id": "C1",
-   "element": "US net weight (oz / lb-oz)",
+   "element": "US net weight (oz / lb-oz) — add",
    "element_ids": [
     "E030"
    ],
@@ -198,7 +198,7 @@
    "origin": "implied",
    "confidence": 0.9,
    "informational": false,
-   "needs_question": "Q1"
+   "needs_question": "Q-SERVING"
   },
   {
    "id": "I3",
@@ -212,12 +212,28 @@
    "new_value": "Date Syrup (position and % to confirm)",
    "reason": "Ingredients are listed by weight; date syrup's position and percentage must be confirmed.",
    "origin": "implied",
-   "confidence": 0.9,
+   "confidence": 0.85,
    "informational": false,
-   "needs_question": "Q3"
+   "needs_question": "Q-ING-POSITION"
   },
   {
    "id": "I4",
+   "rule_id": "R-ING-04",
+   "trigger_change_id": "C3",
+   "element": "Nutrition summary — sugars",
+   "element_ids": [
+    "E023"
+   ],
+   "current_value": "Sugars 2.4g",
+   "new_value": "TBD — new values from lab",
+   "reason": "Changing the sweetener changes sugar values; figures must come from the lab.",
+   "origin": "implied",
+   "confidence": 0.85,
+   "informational": false,
+   "needs_question": "Q-SUGARS"
+  },
+  {
+   "id": "I5",
    "rule_id": "R-ING-04",
    "trigger_change_id": "C3",
    "element": "Nutrition Facts — Total / Added Sugars",
@@ -228,31 +244,31 @@
    "new_value": "TBD — new values from lab",
    "reason": "Changing the sweetener changes sugar values; figures must come from the lab.",
    "origin": "implied",
-   "confidence": 0.9,
+   "confidence": 0.85,
    "informational": false,
-   "needs_question": "Q2"
-  },
-  {
-   "id": "I5",
-   "rule_id": "R-ING-02",
-   "trigger_change_id": "C3",
-   "element": "Allergen statement",
-   "element_ids": [
-    "E026"
-   ],
-   "current_value": "ALLERGEN INFORMATION: May Contain Almonds, May Contain Brazil Nuts, May Contain Pecan Nuts, May Contain Walnuts or Cereals Containing Gluten, May Contain Nuts, Oats.",
-   "new_value": "No change expected — confirm",
-   "reason": "Date syrup and sunflower oil add no new major allergens; confirm with QA.",
-   "origin": "implied",
-   "confidence": 0.8,
-   "informational": true,
-   "needs_question": null
+   "needs_question": "Q-SUGARS"
   },
   {
    "id": "I6",
+   "rule_id": "R-ING-04",
+   "trigger_change_id": "C3",
+   "element": "Typical values per 100 g — sugars",
+   "element_ids": [
+    "E040"
+   ],
+   "current_value": "of w h i c h s u g a r s 1 5 g",
+   "new_value": "TBD — new values from lab",
+   "reason": "Changing the sweetener changes sugar values; figures must come from the lab.",
+   "origin": "implied",
+   "confidence": 0.85,
+   "informational": false,
+   "needs_question": "Q-SUGARS"
+  },
+  {
+   "id": "I7",
    "rule_id": "R-ING-06",
    "trigger_change_id": "C3",
-   "element": "'No added sugar' claim badge",
+   "element": "'NO ADDED SUGAR' claim",
    "element_ids": [
     "E059",
     "E060"
@@ -266,22 +282,6 @@
    "needs_question": null
   },
   {
-   "id": "I7",
-   "rule_id": "R-ING-07",
-   "trigger_change_id": "C3",
-   "element": "Dietary claim (vegan)",
-   "element_ids": [
-    "E028"
-   ],
-   "current_value": "DIETARY INFORMATION: Suitable for Vegans.",
-   "new_value": "No change — now consistent",
-   "reason": "Honey is not vegan; replacing it with date syrup makes the vegan claim accurate.",
-   "origin": "implied",
-   "confidence": 0.7,
-   "informational": true,
-   "needs_question": null
-  },
-  {
    "id": "I8",
    "rule_id": "R-WEIGHT-05",
    "trigger_change_id": "C1",
@@ -289,11 +289,44 @@
    "element_ids": [],
    "current_value": "Carton sized for 480 g",
    "new_value": "Confirm with packaging team",
-   "reason": "A 25% larger fill may need a larger carton; if the dieline changes, all positions change.",
+   "reason": "A 25% larger fill may need a larger carton; if the dieline changes, every panel position changes with it.",
    "origin": "implied",
    "confidence": 0.8,
    "informational": true,
-   "needs_question": "Q5"
+   "needs_question": "Q-CARTON"
+  },
+  {
+   "id": "I9",
+   "rule_id": "R-ING-02",
+   "trigger_change_id": "C2",
+   "element": "Allergen statement",
+   "element_ids": [
+    "E026"
+   ],
+   "current_value": "ALLERGEN INFORMATION: May Contain Almonds, May Contain Brazil Nuts, May Contain Pecan Nuts, May Contain Walnuts or Cereals Containing Gluten, May Contain Nuts, Oats.",
+   "new_value": "No change expected — confirm",
+   "reason": "Sunflower oil and date syrup add no new major allergens; confirm with QA.",
+   "origin": "implied",
+   "confidence": 0.8,
+   "informational": true,
+   "needs_question": null
+  },
+  {
+   "id": "I10",
+   "rule_id": "R-ING-07",
+   "trigger_change_id": "C3",
+   "element": "Dietary claim",
+   "element_ids": [
+    "E028",
+    "E029"
+   ],
+   "current_value": "DIETARY INFORMATION: Suitable for Vegans.",
+   "new_value": "No change — now consistent",
+   "reason": "Honey is not vegan; replacing it with date syrup makes the claim accurate.",
+   "origin": "implied",
+   "confidence": 0.7,
+   "informational": true,
+   "needs_question": null
   }
  ],
  "conflicts": [
@@ -359,7 +392,7 @@
  ],
  "questions": [
   {
-   "id": "Q1",
+   "id": "Q-SERVING",
    "prompt": "The serving size reads '85' with no unit. Is it 85 g, and should servings be rounded?",
    "why_we_ask": "Needed to recalculate servings per container (R-WEIGHT-03).",
    "rule_id": "R-WEIGHT-03",
@@ -374,7 +407,7 @@
    ]
   },
   {
-   "id": "Q2",
+   "id": "Q-SUGARS",
    "prompt": "Will Total and Added Sugars change with date syrup?",
    "why_we_ask": "Nutrition values must come from the lab (R-ING-04).",
    "rule_id": "R-ING-04",
@@ -385,11 +418,13 @@
    ],
    "default": "To be supplied by lab (TBD)",
    "blocks_rows": [
-    "I4"
+    "I4",
+    "I5",
+    "I6"
    ]
   },
   {
-   "id": "Q3",
+   "id": "Q-ING-POSITION",
    "prompt": "Does date syrup keep honey's position and declared percentage in the ingredient list?",
    "why_we_ask": "Ingredients are ordered by weight (R-ING-01).",
    "rule_id": "R-ING-01",
@@ -404,7 +439,7 @@
    ]
   },
   {
-   "id": "Q4",
+   "id": "Q-BARCODE",
    "prompt": "Should the barcode area be blank or show a 'barcode pending' marker on proofs?",
    "why_we_ask": "The new code arrives next week (R-BAR-01).",
    "rule_id": "R-BAR-01",
@@ -419,7 +454,7 @@
    ]
   },
   {
-   "id": "Q5",
+   "id": "Q-CARTON",
    "prompt": "Does the physical carton size change for the 600 g fill?",
    "why_we_ask": "A larger carton changes the dieline (R-WEIGHT-05).",
    "rule_id": "R-WEIGHT-05",
@@ -487,10 +522,10 @@
     "E035"
    ],
    "reason": "600 g ÷ 85 g serving = 7.06 servings.",
-   "source": "Rule R-WEIGHT-03 + answer to Q1",
+   "source": "Rule R-WEIGHT-03 + answer to Q-SERVING",
    "rule_id": "R-WEIGHT-03",
    "match_method": "",
-   "confidence": 0.85,
+   "confidence": 0.9,
    "status": "pending",
    "flags": [
     "default_applied"
@@ -580,7 +615,7 @@
    "theme": "recipe",
    "element": "Ingredient order and declared %",
    "current_value": "Honey (1%)",
-   "new_value": "Confirm date syrup position by weight and its %",
+   "new_value": "Date Syrup (position and % to confirm)",
    "location": "Back panel, page 1",
    "element_ids": [
     "E014"
@@ -597,7 +632,7 @@
    "id": "R9",
    "origin": "implied",
    "theme": "recipe",
-   "element": "Nutrition Facts — sugars",
+   "element": "Nutrition Facts — Total / Added Sugars",
    "current_value": "Total Sugars 18g Incl. 0g Added Sugars",
    "new_value": "TBD — new values from lab",
    "location": "Left panel, page 1",
@@ -605,7 +640,7 @@
     "E038"
    ],
    "reason": "Changing the sweetener changes sugar values; figures must come from the lab.",
-   "source": "Rule R-ING-04 + answer to Q2",
+   "source": "Rule R-ING-04 + answer to Q-SUGARS",
    "rule_id": "R-ING-04",
    "match_method": "",
    "confidence": 0.85,
@@ -618,7 +653,49 @@
    "id": "R10",
    "origin": "implied",
    "theme": "recipe",
-   "element": "'No added sugar' claim",
+   "element": "Nutrition summary — sugars",
+   "current_value": "Sugars 2.4g",
+   "new_value": "TBD — new values from lab",
+   "location": "Back panel, page 1",
+   "element_ids": [
+    "E023"
+   ],
+   "reason": "Changing the sweetener changes sugar values; figures must come from the lab.",
+   "source": "Rule R-ING-04 + answer to Q-SUGARS",
+   "rule_id": "R-ING-04",
+   "match_method": "",
+   "confidence": 0.85,
+   "status": "pending",
+   "flags": [
+    "default_applied"
+   ]
+  },
+  {
+   "id": "R11",
+   "origin": "implied",
+   "theme": "recipe",
+   "element": "Typical values per 100 g — sugars",
+   "current_value": "of w h i c h s u g a r s 1 5 g",
+   "new_value": "TBD — new values from lab",
+   "location": "Left panel, page 1",
+   "element_ids": [
+    "E040"
+   ],
+   "reason": "Changing the sweetener changes sugar values; figures must come from the lab.",
+   "source": "Rule R-ING-04 + answer to Q-SUGARS",
+   "rule_id": "R-ING-04",
+   "match_method": "",
+   "confidence": 0.85,
+   "status": "pending",
+   "flags": [
+    "default_applied"
+   ]
+  },
+  {
+   "id": "R12",
+   "origin": "implied",
+   "theme": "recipe",
+   "element": "'NO ADDED SUGAR' claim",
    "current_value": "NO ADDED SUGAR",
    "new_value": "Review with regulatory — remove or reword",
    "location": "Top flap (above Back panel), page 1",
@@ -635,7 +712,7 @@
    "flags": []
   },
   {
-   "id": "R11",
+   "id": "R13",
    "origin": "implied",
    "theme": "recipe",
    "element": "Allergen statement",
@@ -645,7 +722,7 @@
    "element_ids": [
     "E026"
    ],
-   "reason": "Date syrup and sunflower oil add no new major allergens; confirm with QA.",
+   "reason": "Sunflower oil and date syrup add no new major allergens; confirm with QA.",
    "source": "Rule R-ING-02",
    "rule_id": "R-ING-02",
    "match_method": "",
@@ -656,16 +733,38 @@
    ]
   },
   {
-   "id": "R12",
+   "id": "R14",
+   "origin": "implied",
+   "theme": "recipe",
+   "element": "Dietary claim",
+   "current_value": "DIETARY INFORMATION: Suitable for Vegans.",
+   "new_value": "No change — now consistent",
+   "location": "Back panel, page 1",
+   "element_ids": [
+    "E028",
+    "E029"
+   ],
+   "reason": "Honey is not vegan; replacing it with date syrup makes the claim accurate.",
+   "source": "Rule R-ING-07",
+   "rule_id": "R-ING-07",
+   "match_method": "",
+   "confidence": 0.7,
+   "status": "pending",
+   "flags": [
+    "informational"
+   ]
+  },
+  {
+   "id": "R15",
    "origin": "implied",
    "theme": "weight",
-   "element": "Carton size",
+   "element": "Carton size / dieline",
    "current_value": "Carton sized for 480 g",
    "new_value": "Confirm with packaging team",
    "location": "Whole carton (outside artwork scope)",
    "element_ids": [],
-   "reason": "A 25% larger fill may need a larger carton; if the dieline changes, all positions change.",
-   "source": "Rule R-WEIGHT-05",
+   "reason": "A 25% larger fill may need a larger carton; if the dieline changes, every panel position changes with it.",
+   "source": "Rule R-WEIGHT-05 + answer to Q-CARTON",
    "rule_id": "R-WEIGHT-05",
    "match_method": "",
    "confidence": 0.8,
@@ -722,7 +821,6 @@
     "E036",
     "E037",
     "E039",
-    "E040",
     "E045",
     "E046",
     "E047"
@@ -731,7 +829,6 @@
     "Amount per serving Calories 166",
     "NUTRITION FACTS",
     "Ty p i c a l Va l u e s p e r 1 0 0 g",
-    "E n e r g y 1 8 6 8 k J/ 4 4 5 kc a l Fa t 1 5 g of w h i c ",
     "Vitamin D 89mcg 12% Calcium 206mg 48% Iron 5mg 20% Potassium",
     "* The % Daily Value (DV) tells you how much a nutrient in a ",
     "PAC K AG I N G P OW E R E D BY PAC K AG I N G P OW E R E D B"
@@ -741,13 +838,11 @@
   {
    "group": "Claims and certifications",
    "element_ids": [
-    "E029",
     "E061",
     "E064",
     "E065"
    ],
    "items": [
-    "All our products are certified organic, GMO free, suitable f",
     "OVEN BAKED",
     "GMO",
     "FREE"
@@ -761,8 +856,6 @@
     "E017",
     "E019",
     "E022",
-    "E023",
-    "E028",
     "E032"
    ],
    "items": [
@@ -770,8 +863,6 @@
     "197kJ 46kcal",
     "Fat 3.8g",
     "Saturates",
-    "1.1g Sugars 2.4g Salt 0.4g",
-    "DIETARY INFORMATION: Suitable for Vegans.",
     "Store in a cool, dry place. Once opened, keep packaging clos"
    ],
    "note": "Storage, producer line and front-of-pack mini nutrition icons unchanged."

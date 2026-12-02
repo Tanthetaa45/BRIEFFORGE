@@ -36,6 +36,9 @@ from app.pipeline.extract import extract
 OUT = Path(__file__).with_name("sample_state.json")
 
 
+SUGAR_REASON = "Changing the sweetener changes sugar values; figures must come from the lab."
+
+
 def build() -> dict[str, Any]:
     email = (SAMPLES_DIR / "email.txt").read_text()
     ex = extract(SAMPLES_DIR / "artwork.pdf")
@@ -55,6 +58,9 @@ def build() -> dict[str, Any]:
     E_BAR = find(lambda e: e["kind"] == "barcode")
     E_NAS1 = find(lambda e: e["text"].strip() == "NO ADDED")
     E_NAS2 = find(lambda e: e["text"].strip() == "SUGAR")
+    E_SUG_ICON = find(lambda e: "Sugars 2.4g" in e["text"])          # back-panel nutrition icons
+    E_PER100 = find(lambda e: "s u g a r s" in e["text"])            # letter-spaced per-100 g table
+    E_VEG2 = find(lambda e: "suitable for vegetarians" in e["text"])
     ing = els[E_ING]["text"]
 
     # Sentence spans, numbered as in the spec (S2/S3 split at the colon). The real splitter lives in email_parser.py.
@@ -104,40 +110,48 @@ def build() -> dict[str, Any]:
         Locator(change_id="C5", element_ids=[E_BAR], matched_text={E_BAR: els[E_BAR]["text"]}, match_method="geometry", confidence=0.9),
     ]
 
+    # Frozen from the verified ripple engine output (rules only), spec section 10.1.
     implied = [
-        ImpliedChange(id="I1", rule_id="R-WEIGHT-02", trigger_change_id="C1", element="US net weight (oz / lb-oz)",
+        ImpliedChange(id="I1", rule_id="R-WEIGHT-02", trigger_change_id="C1", element="US net weight (oz / lb-oz) — add",
                       element_ids=[E_WEIGHT], current_value="480g", new_value="NET WT 21.16 OZ (1 LB 5.2 OZ) 600g",
-                      reason="US labels declare net quantity in metric and US units; no ounce figure exists on the pack today."),
+                      reason="US labels declare net quantity in metric and US units; no ounce figure exists on the pack today.",
+                      confidence=0.9),
         ImpliedChange(id="I2", rule_id="R-WEIGHT-03", trigger_change_id="C1", element="Servings per container",
                       element_ids=[E_SERV], current_value="8 servings per container",
                       new_value="about 7 servings per container",
-                      reason="600 g ÷ 85 g serving = 7.06 servings.", needs_question="Q1"),
+                      reason="600 g ÷ 85 g serving = 7.06 servings.", confidence=0.9, needs_question="Q-SERVING"),
         ImpliedChange(id="I3", rule_id="R-ING-01", trigger_change_id="C3", element="Ingredient order and declared %",
                       element_ids=[E_ING], current_value=honey_phrase, new_value="Date Syrup (position and % to confirm)",
                       reason="Ingredients are listed by weight; date syrup's position and percentage must be confirmed.",
-                      needs_question="Q3"),
-        ImpliedChange(id="I4", rule_id="R-ING-04", trigger_change_id="C3", element="Nutrition Facts — Total / Added Sugars",
+                      confidence=0.85, needs_question="Q-ING-POSITION"),
+        ImpliedChange(id="I4", rule_id="R-ING-04", trigger_change_id="C3", element="Nutrition summary — sugars",
+                      element_ids=[E_SUG_ICON], current_value="Sugars 2.4g", new_value="TBD — new values from lab",
+                      reason=SUGAR_REASON, confidence=0.85, needs_question="Q-SUGARS"),
+        ImpliedChange(id="I5", rule_id="R-ING-04", trigger_change_id="C3", element="Nutrition Facts — Total / Added Sugars",
                       element_ids=[E_NUT], current_value="Total Sugars 18g Incl. 0g Added Sugars",
-                      new_value="TBD — new values from lab",
-                      reason="Changing the sweetener changes sugar values; figures must come from the lab.", needs_question="Q2"),
-        ImpliedChange(id="I5", rule_id="R-ING-02", trigger_change_id="C3", element="Allergen statement",
-                      element_ids=[E_ALG], current_value=els[E_ALG]["text"], new_value="No change expected — confirm",
-                      reason="Date syrup and sunflower oil add no new major allergens; confirm with QA.",
-                      informational=True, confidence=0.8),
-        ImpliedChange(id="I6", rule_id="R-ING-06", trigger_change_id="C3", element="'No added sugar' claim badge",
+                      new_value="TBD — new values from lab", reason=SUGAR_REASON, confidence=0.85, needs_question="Q-SUGARS"),
+        ImpliedChange(id="I6", rule_id="R-ING-04", trigger_change_id="C3", element="Typical values per 100 g — sugars",
+                      element_ids=[E_PER100], current_value="of w h i c h s u g a r s 1 5 g",
+                      new_value="TBD — new values from lab", reason=SUGAR_REASON, confidence=0.85, needs_question="Q-SUGARS"),
+        ImpliedChange(id="I7", rule_id="R-ING-06", trigger_change_id="C3", element="'NO ADDED SUGAR' claim",
                       element_ids=[E_NAS1, E_NAS2], current_value="NO ADDED SUGAR",
                       new_value="Review with regulatory — remove or reword",
                       reason="Date syrup is an added sugar, so the 'No added sugar' claim may not be permitted.",
                       confidence=0.75),
-        ImpliedChange(id="I7", rule_id="R-ING-07", trigger_change_id="C3", element="Dietary claim (vegan)",
-                      element_ids=[E_DIET], current_value=els[E_DIET]["text"], new_value="No change — now consistent",
-                      reason="Honey is not vegan; replacing it with date syrup makes the vegan claim accurate.",
-                      informational=True, confidence=0.7),
         ImpliedChange(id="I8", rule_id="R-WEIGHT-05", trigger_change_id="C1", element="Carton size / dieline",
                       element_ids=[], current_value="Carton sized for 480 g", new_value="Confirm with packaging team",
-                      reason="A 25% larger fill may need a larger carton; if the dieline changes, all positions change.",
-                      informational=True, confidence=0.8, needs_question="Q5"),
+                      reason="A 25% larger fill may need a larger carton; if the dieline changes, every panel position "
+                             "changes with it.", informational=True, confidence=0.8, needs_question="Q-CARTON"),
+        ImpliedChange(id="I9", rule_id="R-ING-02", trigger_change_id="C2", element="Allergen statement",
+                      element_ids=[E_ALG], current_value=els[E_ALG]["text"], new_value="No change expected — confirm",
+                      reason="Sunflower oil and date syrup add no new major allergens; confirm with QA.",
+                      informational=True, confidence=0.8),
+        ImpliedChange(id="I10", rule_id="R-ING-07", trigger_change_id="C3", element="Dietary claim",
+                      element_ids=[E_DIET, E_VEG2], current_value=els[E_DIET]["text"], new_value="No change — now consistent",
+                      reason="Honey is not vegan; replacing it with date syrup makes the claim accurate.",
+                      informational=True, confidence=0.7),
     ]
+    imp = {i.id: i for i in implied}
 
     conflicts = [
         Conflict(id="K1", change_id="C3", kind="sheet_vs_artwork",
@@ -157,24 +171,26 @@ def build() -> dict[str, Any]:
                  default_option="Flag for regulatory review", blocking=True),
     ]
 
+    # Question ids are the rule pack's question keys (ripple_rules.yaml `question:`), so an
+    # ImpliedChange.needs_question points straight at its question.
     questions = [
-        Question(id="Q1", prompt="The serving size reads '85' with no unit. Is it 85 g, and should servings be rounded?",
+        Question(id="Q-SERVING", prompt="The serving size reads '85' with no unit. Is it 85 g, and should servings be rounded?",
                  why_we_ask="Needed to recalculate servings per container (R-WEIGHT-03).", rule_id="R-WEIGHT-03",
                  options=["85 g, round to 'about 7'", "Different serving size"], default="85 g, round to 'about 7'",
                  blocks_rows=["I2"]),
-        Question(id="Q2", prompt="Will Total and Added Sugars change with date syrup?",
+        Question(id="Q-SUGARS", prompt="Will Total and Added Sugars change with date syrup?",
                  why_we_ask="Nutrition values must come from the lab (R-ING-04).", rule_id="R-ING-04",
                  options=["To be supplied by lab (TBD)", "I have the new values"], default="To be supplied by lab (TBD)",
-                 blocks_rows=["I4"]),
-        Question(id="Q3", prompt="Does date syrup keep honey's position and declared percentage in the ingredient list?",
+                 blocks_rows=["I4", "I5", "I6"]),
+        Question(id="Q-ING-POSITION", prompt="Does date syrup keep honey's position and declared percentage in the ingredient list?",
                  why_we_ask="Ingredients are ordered by weight (R-ING-01).", rule_id="R-ING-01",
                  options=["Keep position, % to be confirmed", "Different position"],
                  default="Keep position, % to be confirmed", blocks_rows=["I3"]),
-        Question(id="Q4", prompt="Should the barcode area be blank or show a 'barcode pending' marker on proofs?",
+        Question(id="Q-BARCODE", prompt="Should the barcode area be blank or show a 'barcode pending' marker on proofs?",
                  why_we_ask="The new code arrives next week (R-BAR-01).", rule_id="R-BAR-01",
                  options=["Blank, no placeholder", "Show 'barcode pending' marker"], default="Blank, no placeholder",
                  blocks_rows=["R7"]),
-        Question(id="Q5", prompt="Does the physical carton size change for the 600 g fill?",
+        Question(id="Q-CARTON", prompt="Does the physical carton size change for the 600 g fill?",
                  why_we_ask="A larger carton changes the dieline (R-WEIGHT-05).", rule_id="R-WEIGHT-05",
                  options=["Not known, flag to packaging team", "Same carton", "New carton"],
                  default="Not known, flag to packaging team", blocks_rows=["I8"]),
@@ -185,20 +201,24 @@ def build() -> dict[str, Any]:
         from app.pipeline.extract import panel_label
         return f"{panel_label(e['panel'])}, page {e['page']}"
 
+    def implied_row(rid: str, iid: str, theme: str, source: str, flags: list[str] | None = None) -> BriefRow:
+        i = imp[iid]
+        return BriefRow(id=rid, origin="implied", theme=theme, element=i.element, current_value=i.current_value,
+                        new_value=i.new_value, location=loc(i.element_ids[0]) if i.element_ids else
+                        "Whole carton (outside artwork scope)", element_ids=i.element_ids, reason=i.reason,
+                        source=source, rule_id=i.rule_id, confidence=i.confidence,
+                        flags=(flags or []) + (["informational"] if i.informational else []))
+
     rows = [
         BriefRow(id="R1", origin="requested", theme="weight", element="Net weight statement", current_value="480g",
                  new_value="600g", location=loc(E_WEIGHT), element_ids=[E_WEIGHT],
                  reason="Pack size increases from 480 g to 600 g.", source="Email S1: “from 480 g to 600 g”",
                  match_method="exact", confidence=0.97),
         BriefRow(id="R2", origin="implied", theme="weight", element="US net weight (oz / lb-oz) — add",
-                 current_value="(none on pack)", new_value="NET WT 21.16 OZ (1 LB 5.2 OZ) 600g", location=loc(E_WEIGHT),
-                 element_ids=[E_WEIGHT], reason=implied[0].reason, source="Rule R-WEIGHT-02 (computed from 600 g)",
+                 current_value="(none on pack)", new_value=imp["I1"].new_value, location=loc(E_WEIGHT),
+                 element_ids=[E_WEIGHT], reason=imp["I1"].reason, source="Rule R-WEIGHT-02 (computed from 600 g)",
                  rule_id="R-WEIGHT-02", confidence=0.9),
-        BriefRow(id="R3", origin="implied", theme="weight", element="Servings per container",
-                 current_value="8 servings per container", new_value="about 7 servings per container",
-                 location=loc(E_SERV), element_ids=[E_SERV], reason=implied[1].reason,
-                 source="Rule R-WEIGHT-03 + answer to Q1", rule_id="R-WEIGHT-03", confidence=0.85,
-                 flags=["default_applied"]),
+        implied_row("R3", "I2", "weight", "Rule R-WEIGHT-03 + answer to Q-SERVING", ["default_applied"]),
         BriefRow(id="R4", origin="requested", theme="recipe", element="Ingredients — oil", current_value=oil_phrase,
                  new_value="Sunflower Oil", location=loc(E_ING), element_ids=[E_ING],
                  reason="Recipe now uses sunflower oil only.", source="Email S3: “the oil is now sunflower oil only”",
@@ -215,26 +235,14 @@ def build() -> dict[str, Any]:
                  location=loc(E_BAR), element_ids=[E_BAR],
                  reason="New barcode arrives from GS1 next week.", source="Email S5: “leave that empty for now”",
                  match_method="geometry", confidence=0.9),
-        BriefRow(id="R8", origin="implied", theme="recipe", element="Ingredient order and declared %",
-                 current_value=honey_phrase, new_value="Confirm date syrup position by weight and its %",
-                 location=loc(E_ING), element_ids=[E_ING], reason=implied[2].reason, source="Rule R-ING-01",
-                 rule_id="R-ING-01", confidence=0.85),
-        BriefRow(id="R9", origin="implied", theme="recipe", element="Nutrition Facts — sugars",
-                 current_value="Total Sugars 18g Incl. 0g Added Sugars", new_value="TBD — new values from lab",
-                 location=loc(E_NUT), element_ids=[E_NUT], reason=implied[3].reason,
-                 source="Rule R-ING-04 + answer to Q2", rule_id="R-ING-04", confidence=0.85, flags=["default_applied"]),
-        BriefRow(id="R10", origin="implied", theme="recipe", element="'No added sugar' claim",
-                 current_value="NO ADDED SUGAR", new_value="Review with regulatory — remove or reword",
-                 location=loc(E_NAS1), element_ids=[E_NAS1, E_NAS2], reason=implied[5].reason,
-                 source="Rule R-ING-06 / conflict K3", rule_id="R-ING-06", confidence=0.75),
-        BriefRow(id="R11", origin="implied", theme="recipe", element="Allergen statement",
-                 current_value=els[E_ALG]["text"], new_value="No change expected — confirm",
-                 location=loc(E_ALG), element_ids=[E_ALG], reason=implied[4].reason, source="Rule R-ING-02",
-                 rule_id="R-ING-02", confidence=0.8, flags=["informational"]),
-        BriefRow(id="R12", origin="implied", theme="weight", element="Carton size",
-                 current_value="Carton sized for 480 g", new_value="Confirm with packaging team",
-                 location="Whole carton (outside artwork scope)", element_ids=[], reason=implied[7].reason,
-                 source="Rule R-WEIGHT-05", rule_id="R-WEIGHT-05", confidence=0.8, flags=["informational"]),
+        implied_row("R8", "I3", "recipe", "Rule R-ING-01"),
+        implied_row("R9", "I5", "recipe", "Rule R-ING-04 + answer to Q-SUGARS", ["default_applied"]),
+        implied_row("R10", "I4", "recipe", "Rule R-ING-04 + answer to Q-SUGARS", ["default_applied"]),
+        implied_row("R11", "I6", "recipe", "Rule R-ING-04 + answer to Q-SUGARS", ["default_applied"]),
+        implied_row("R12", "I7", "recipe", "Rule R-ING-06 / conflict K3"),
+        implied_row("R13", "I9", "recipe", "Rule R-ING-02"),
+        implied_row("R14", "I10", "recipe", "Rule R-ING-07"),
+        implied_row("R15", "I8", "weight", "Rule R-WEIGHT-05 + answer to Q-CARTON"),
     ]
 
     used = {i for r in rows for i in r.element_ids}

@@ -1,0 +1,67 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nHi team, we are moving Berry Crunch from 480 g to 600 g from the next production run. We are also simplifying the recipe: the oil is now sunflower oil only, and we are replacing the honey with date syrup. Please remove the line \"Start tapping, swishing & shaking your tail fins!\" as marketing is replacing it with new copy “Berry good mornings start with a splash of crunch”. The new barcode is coming from the GS1 team next week, so leave that empty for now.\n>>>\n\nNUMBERED SENTENCES:\nS1: Hi team, we are moving Berry Crunch from 480 g to 600 g from the next production run.\nS2: We are also simplifying the recipe:\nS3: the oil is now sunflower oil only, and we are replacing the honey with date syrup.\nS4: Please remove the line \"Start tapping, swishing & shaking your tail fins!\" as marketing is replacing it with new copy “Berry good mornings start with a splash of crunch”.\nS5: The new barcode is coming from the GS1 team next week, so leave that empty for now.",
+ "response": {
+  "changes": [
+   {
+    "theme": "weight",
+    "action": "replace",
+    "target_description": "Net weight",
+    "old_value": "480 g",
+    "new_value": "600 g",
+    "source_sentence_ids": [
+     "S1"
+    ],
+    "source_quote": "moving Berry Crunch from 480 g to 600 g"
+   },
+   {
+    "theme": "recipe",
+    "action": "replace",
+    "target_description": "oil",
+    "old_value": null,
+    "new_value": "sunflower oil only",
+    "source_sentence_ids": [
+     "S2",
+     "S3"
+    ],
+    "source_quote": "the oil is now sunflower oil only"
+   },
+   {
+    "theme": "recipe",
+    "action": "replace",
+    "target_description": "honey",
+    "old_value": "honey",
+    "new_value": "date syrup",
+    "source_sentence_ids": [
+     "S2",
+     "S3"
+    ],
+    "source_quote": "replacing the honey with date syrup"
+   },
+   {
+    "theme": "copy",
+    "action": "replace",
+    "target_description": "marketing line",
+    "old_value": "Start tapping, swishing & shaking your tail fins!",
+    "new_value": "“Berry good mornings start with a splash of crunch”",
+    "source_sentence_ids": [
+     "S4"
+    ],
+    "source_quote": "remove the line \"Start tapping, swishing & shaking your tail fins!\" as marketing is replacing it with new copy “Berry good mornings start with a splash of crunch”"
+   },
+   {
+    "theme": "barcode",
+    "action": "leave_empty",
+    "target_description": "barcode",
+    "old_value": null,
+    "new_value": null,
+    "source_sentence_ids": [
+     "S5"
+    ],
+    "source_quote": "leave that empty for now"
+   }
+  ]
+ }
+}

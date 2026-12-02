@@ -31,6 +31,7 @@ class Item(BaseModel):
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    gateway._cooldown_until.clear()        # each test starts with every model healthy
     monkeypatch.setattr(config, "LLM_CACHE_DIR", tmp_path)
     monkeypatch.setattr(config, "DEMO_OFFLINE", False)
     yield
@@ -168,3 +169,36 @@ def test_retired_model_falls_back(monkeypatch: pytest.MonkeyPatch) -> None:
     gateway.set_client(fn)
     monkeypatch.setattr(config, "MODEL_FALLBACKS", ["new"])
     assert gateway.complete_json("s", "u12", model="old", schema=Item).a == 6
+
+
+def test_timeout_falls_back_without_retrying(monkeypatch: pytest.MonkeyPatch) -> None:
+    class ReadTimeout(Exception):
+        pass
+    seen: list[str] = []
+
+    def fn(model: str, messages: list[dict[str, str]], temperature: float) -> str:
+        seen.append(model)
+        if model == "slow":
+            raise ReadTimeout("timed out")
+        return '{"a": 2}'
+    gateway.set_client(fn)
+    monkeypatch.setattr(config, "MODEL_FALLBACKS", ["quick"])
+    assert gateway.complete_json("s", "u13", model="slow", schema=Item).a == 2
+    assert seen == ["slow", "quick"]          # the slow model was tried once, not twice
+
+
+def test_failed_model_is_skipped_on_next_call(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[str] = []
+
+    def fn(model: str, messages: list[dict[str, str]], temperature: float) -> str:
+        seen.append(model)
+        if model == "busy":
+            raise gateway._HTTPTransient("Gemini HTTP 503")
+        return '{"a": 1}'
+    gateway.set_client(fn)
+    monkeypatch.setattr(config, "MODEL_FALLBACKS", ["ok"])
+    monkeypatch.setattr(gateway._call_with_retry.retry, "wait", lambda *_: 0)
+    gateway.complete_json("s", "u14", model="busy", schema=Item)
+    seen.clear()
+    gateway.complete_json("s", "u15", model="busy", schema=Item)
+    assert seen == ["ok"]                      # cooling-down model is moved to the back of the line
