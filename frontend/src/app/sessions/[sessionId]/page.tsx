@@ -34,6 +34,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { ProtectedRoute } from "@/features/auth/ProtectedRoute";
 import { useSession } from "@/lib/session-context";
 import { useAnalysisSession } from "@/lib/use-analysis-session";
 import type { AnalysisPhase, StreamConnectionState } from "@/lib/use-analysis-session";
@@ -173,7 +174,7 @@ function SessionAnalysisContent() {
               Refresh
             </Button>
           ) : null}
-          <Link href="/">
+          <Link href="/dashboard">
             <Button variant="secondary" size="sm" icon={<ArrowLeft className="h-3.5 w-3.5" />}>
               New Request
             </Button>
@@ -370,14 +371,16 @@ function SessionAnalysisContent() {
 
 export default function SessionAnalysisPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-app text-sm text-ink-secondary">
-          Loading session workspace…
-        </div>
-      }
-    >
-      <SessionAnalysisContent />
-    </Suspense>
+    <ProtectedRoute>
+      <Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center bg-app text-sm text-ink-secondary">
+            Loading session workspace…
+          </div>
+        }
+      >
+        <SessionAnalysisContent />
+      </Suspense>
+    </ProtectedRoute>
   );
 }

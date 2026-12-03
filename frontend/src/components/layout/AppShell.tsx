@@ -15,12 +15,15 @@ import {
   FileUp,
   Layers,
   Loader2,
+  LogOut,
   RefreshCw,
   WifiOff,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { useAuth } from "@/features/auth/AuthContext";
 import { checkHealth } from "@/lib/api";
 import { API_BASE_URL } from "@/lib/config";
 import { useSession } from "@/lib/session-context";
@@ -45,6 +48,8 @@ export function AppShell({
   headerAction,
   children,
 }: AppShellProps) {
+  const router = useRouter();
+  const { user, logout } = useAuth();
   const { session } = useSession();
   const [health, setHealth] = useState<HealthStatus>("checking");
 
@@ -100,7 +105,7 @@ export function AppShell({
                   const isCompleted = idx < activeIndex;
                   const href =
                     step.id === "upload"
-                      ? "/"
+                      ? "/dashboard"
                       : session && step.id === "analyze"
                         ? `/sessions/${encodeURIComponent(session.sessionId)}`
                         : null;
@@ -203,6 +208,26 @@ export function AppShell({
               </div>
               <p className="truncate font-mono text-[10px] text-ink-muted">{API_BASE_URL}</p>
             </div>
+
+            {user ? (
+              <div className="rounded-lg border border-line bg-surface-secondary p-3 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-medium text-ink">{user.name}</p>
+                  <p className="truncate text-[10px] text-ink-muted">{user.email}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void logout().then(() => router.push("/"));
+                  }}
+                  title="Sign out"
+                  aria-label="Sign out"
+                  className="rounded p-1.5 text-ink-subtle hover:bg-surface-hover hover:text-ink cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : null}
           </div>
         </div>
       </aside>

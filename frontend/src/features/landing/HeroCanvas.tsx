@@ -1,0 +1,271 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Lazy-loaded Three.js 3D packaging carton & particle field background for the Hero section.
+ *   Reacts smoothly to pointer movement and scroll; caps pixel ratio, pauses when tab is hidden,
+ *   respects prefers-reduced-motion, falls back gracefully if WebGL is unavailable, and disposes all
+ *   GPU resources on unmount.
+ */
+"use client";
+
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import * as THREE from "three";
+import styles from "./landing.module.css";
+
+function supportsWebGL(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(
+      window.WebGLRenderingContext &&
+        (canvas.getContext("webgl2") || canvas.getContext("webgl")),
+    );
+  } catch {
+    return false;
+  }
+}
+
+function subscribeNoop(): () => void {
+  return () => {};
+}
+
+export function HeroCanvas() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const webglAvailable = useSyncExternalStore(
+    subscribeNoop,
+    supportsWebGL,
+    () => true,
+  );
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !webglAvailable) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: "high-performance",
+      });
+    } catch {
+      return;
+    }
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setClearColor(0x000000, 0);
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(
+      46,
+      Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1),
+      0.1,
+      100,
+    );
+    camera.position.set(0, 0.2, 6.4);
+
+    // 3D Packaging Carton Group (represents flat dieline folded into 3D pack)
+    const packGroup = new THREE.Group();
+    packGroup.position.set(1.75, 0.1, 0);
+    scene.add(packGroup);
+
+    const outerGeo = new THREE.BoxGeometry(1.75, 2.35, 0.72);
+    const outerEdges = new THREE.EdgesGeometry(outerGeo);
+    const outerMat = new THREE.LineBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.75,
+    });
+    const outerWire = new THREE.LineSegments(outerEdges, outerMat);
+    packGroup.add(outerWire);
+
+    const innerGeo = new THREE.BoxGeometry(1.45, 2.02, 0.48);
+    const innerMat = new THREE.MeshBasicMaterial({
+      color: 0x2563eb,
+      transparent: true,
+      opacity: 0.11,
+      wireframe: false,
+    });
+    const innerCore = new THREE.Mesh(innerGeo, innerMat);
+    packGroup.add(innerCore);
+
+    const innerEdges = new THREE.EdgesGeometry(innerGeo);
+    const innerEdgeMat = new THREE.LineBasicMaterial({
+      color: 0xa78bfa,
+      transparent: true,
+      opacity: 0.45,
+    });
+    packGroup.add(new THREE.LineSegments(innerEdges, innerEdgeMat));
+
+    // Orbiting highlight ring (represents ripple effect propagation)
+    const ringGeo = new THREE.TorusGeometry(1.85, 0.012, 12, 96);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: 0x22d3ee,
+      transparent: true,
+      opacity: 0.42,
+    });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = Math.PI * 0.38;
+    ring.rotation.y = Math.PI * 0.15;
+    packGroup.add(ring);
+
+    // Floating particle constellation
+    const isLowPower = (navigator.hardwareConcurrency || 4) <= 2;
+    const count = isLowPower ? 140 : 320;
+    const positions = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
+    const c1 = new THREE.Color(0x60a5fa);
+    const c2 = new THREE.Color(0x22d3ee);
+    const c3 = new THREE.Color(0xa78bfa);
+
+    for (let i = 0; i < count; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 14;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 8;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 6 - 1;
+      const picked = i % 3 === 0 ? c1 : i % 3 === 1 ? c2 : c3;
+      colors[i * 3] = picked.r;
+      colors[i * 3 + 1] = picked.g;
+      colors[i * 3 + 2] = picked.b;
+    }
+
+    const particlesGeo = new THREE.BufferGeometry();
+    particlesGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    particlesGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+
+    const particlesMat = new THREE.PointsMaterial({
+      size: 0.045,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.72,
+    });
+    const particles = new THREE.Points(particlesGeo, particlesMat);
+    scene.add(particles);
+
+    let pointerX = 0;
+    let pointerY = 0;
+    let scrollFactor = 0;
+
+    const onPointerMove = (e: PointerEvent) => {
+      pointerX = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
+      pointerY = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
+    };
+
+    const onScroll = () => {
+      scrollFactor = Math.min(window.scrollY / 900, 1.5);
+    };
+
+    const onResize = () => {
+      if (!container) return;
+      const w = Math.max(container.clientWidth, 1);
+      const h = Math.max(container.clientHeight, 1);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      // Center carton behind copy on narrow screens
+      packGroup.position.x = w < 900 ? 0 : 1.75;
+    };
+
+    onResize();
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
+
+    // Render one clean static frame for reduced-motion users
+    if (reducedMotion) {
+      packGroup.rotation.set(0.25, -0.45, 0.08);
+      renderer.render(scene, camera);
+      return () => {
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("resize", onResize);
+        outerGeo.dispose();
+        outerEdges.dispose();
+        outerMat.dispose();
+        innerGeo.dispose();
+        innerMat.dispose();
+        innerEdges.dispose();
+        innerEdgeMat.dispose();
+        ringGeo.dispose();
+        ringMat.dispose();
+        particlesGeo.dispose();
+        particlesMat.dispose();
+        renderer.dispose();
+        renderer.domElement.remove();
+      };
+    }
+
+    let rafId = 0;
+    let paused = document.hidden;
+    const clock = new THREE.Clock();
+
+    const animate = () => {
+      if (paused) return;
+      rafId = window.requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+
+      const targetRotY = -0.4 + pointerX * 0.35 + elapsed * 0.18;
+      const targetRotX = 0.22 + pointerY * 0.2 + scrollFactor * 0.35;
+
+      packGroup.rotation.y += (targetRotY - packGroup.rotation.y) * 0.05;
+      packGroup.rotation.x += (targetRotX - packGroup.rotation.x) * 0.05;
+      packGroup.position.y = 0.1 + Math.sin(elapsed * 1.1) * 0.12 - scrollFactor * 0.8;
+
+      ring.rotation.z = elapsed * 0.25;
+      particles.rotation.y = elapsed * 0.03 + pointerX * 0.08;
+      particles.rotation.x = pointerY * 0.05 - scrollFactor * 0.12;
+
+      renderer.render(scene, camera);
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        paused = true;
+        window.cancelAnimationFrame(rafId);
+      } else {
+        paused = false;
+        clock.getDelta();
+        animate();
+      }
+    };
+
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    animate();
+
+    return () => {
+      paused = true;
+      window.cancelAnimationFrame(rafId);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+      outerGeo.dispose();
+      outerEdges.dispose();
+      outerMat.dispose();
+      innerGeo.dispose();
+      innerMat.dispose();
+      innerEdges.dispose();
+      innerEdgeMat.dispose();
+      ringGeo.dispose();
+      ringMat.dispose();
+      particlesGeo.dispose();
+      particlesMat.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+      renderer.domElement.remove();
+    };
+    }, [webglAvailable]);
+
+  return (
+    <div
+      ref={containerRef}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+    >
+      {!webglAvailable ? <div className={styles.fallbackMesh} /> : null}
+    </div>
+  );
+}

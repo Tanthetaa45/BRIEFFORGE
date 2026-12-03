@@ -1,0 +1,111 @@
+/* Scoped styles for the decoupled BriefForge Home/Landing page. Never leaks into Dashboard. */
+
+.landingRoot {
+  position: relative;
+  min-height: 100vh;
+  background-color: #050814;
+  color: #f8fafc;
+  overflow-x: clip;
+  isolation: isolate;
+}
+
+.ambientGlowTop {
+  position: absolute;
+  inset: -120px auto auto 50%;
+  width: min(1100px, 120vw);
+  height: 640px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(37, 99, 235, 0.24) 0%,
+    rgba(6, 182, 212, 0.12) 42%,
+    rgba(139, 92, 246, 0.04) 68%,
+    transparent 78%
+  );
+  filter: blur(48px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ambientGrid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 55% at 50% 15%, black 20%, transparent 80%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.glassCard {
+  background: linear-gradient(
+    145deg,
+    rgba(15, 23, 42, 0.72) 0%,
+    rgba(15, 23, 42, 0.45) 100%
+  );
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 20px 50px rgba(2, 6, 23, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.glassCard:hover {
+  transform: translateY(-4px);
+  border-color: rgba(96, 165, 250, 0.38);
+  box-shadow:
+    0 24px 60px rgba(29, 78, 216, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.gradientText {
+  background: linear-gradient(120deg, #ffffff 10%, #93c5fd 48%, #38bdf8 78%, #c4b5fd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.magneticBtn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.magneticBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(56, 189, 248, 0.22);
+}
+
+.fallbackMesh {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 70% 35%, rgba(56, 189, 248, 0.22), transparent 45%),
+    radial-gradient(circle at 25% 65%, rgba(139, 92, 246, 0.2), transparent 45%);
+  pointer-events: none;
+}
+
+.cursorGlow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  margin-top: -14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.22), transparent 70%);
+  pointer-events: none;
+  z-index: 60;
+  mix-blend-mode: screen;
+  will-change: transform;
+}

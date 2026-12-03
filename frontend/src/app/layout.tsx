@@ -11,6 +11,7 @@
  */
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { AuthProvider } from "@/features/auth/AuthContext";
 import { SessionProvider } from "@/lib/session-context";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { ThemeProvider } from "@/lib/theme-context";
@@ -44,7 +45,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full bg-app text-ink">
         <ThemeProvider>
-          <SessionProvider>{children}</SessionProvider>
+          <AuthProvider>
+            <SessionProvider>{children}</SessionProvider>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>
