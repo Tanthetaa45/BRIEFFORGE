@@ -4,6 +4,9 @@
  *
  * WHERE IT SITS IN THE WORKFLOW
  *   Shared across src/features/auth/*, src/features/landing/*, and AppShell.
+ *
+ * ON THE FRONTEND
+ *   Nothing visible; the shape of the signed-in user (name, email, picture) shown in the header.
  */
 export interface AuthUser {
   id: string;

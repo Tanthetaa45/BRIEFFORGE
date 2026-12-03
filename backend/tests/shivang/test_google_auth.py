@@ -1,4 +1,14 @@
-"""Tests for the decoupled Google Sign-In auth router and auth_db store."""
+"""
+WHAT THIS FILE IS FOR
+  Tests for the decoupled Google Sign-In auth router (routes/google_auth.py) and its user store
+  (auth_db.py): token verification, JWT issue / expiry, and GET /api/auth/me. Google is never called.
+
+WHERE IT SITS IN THE WORKFLOW
+  pytest (make test) -> TestClient(app) -> /api/auth/* routes -> a temporary auth.db per test.
+
+ON THE FRONTEND
+  Nothing; guards the landing page's Google Sign-In button and the dashboard's signed-in check.
+"""
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta

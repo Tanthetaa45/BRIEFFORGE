@@ -4,6 +4,15 @@
  *   sending the verified Google access token to FastAPI POST /api/auth/google, handling loading /
  *   popup-cancelled / token-error states, redirecting to /dashboard, and rendering Sign out + Open
  *   Dashboard actions when already authenticated.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Used by LandingPage (nav + hero); calls signInWithGoogleAccessToken (AuthContext) -> POST /api/auth/google
+ *   (backend/app/routes/google_auth.py) -> app JWT stored by AuthContext -> router.push('/dashboard').
+ *   Without NEXT_PUBLIC_GOOGLE_CLIENT_ID it shows a setup hint, or 'Enter Dashboard (Dev Bypass)' when
+ *   NEXT_PUBLIC_AUTH_BYPASS=true.
+ *
+ * ON THE FRONTEND
+ *   The 'Sign in with Google' button, its error messages, and Sign out / Open Dashboard once signed in.
  */
 "use client";
 

@@ -2,6 +2,12 @@
  * WHAT THIS FILE IS FOR
  *   Lightweight desktop cursor glow scoped strictly to the LandingPage wrapper.
  *   Automatically disabled on touch devices and when prefers-reduced-motion is enabled.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Rendered inside LandingPage only; styled by landing.module.css.
+ *
+ * ON THE FRONTEND
+ *   The soft glow that follows the mouse on the landing page (desktop only).
  */
 "use client";
 

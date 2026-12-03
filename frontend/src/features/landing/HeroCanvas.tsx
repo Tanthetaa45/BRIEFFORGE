@@ -4,6 +4,12 @@
  *   Reacts smoothly to pointer movement and scroll; caps pixel ratio, pauses when tab is hidden,
  *   respects prefers-reduced-motion, falls back gracefully if WebGL is unavailable, and disposes all
  *   GPU resources on unmount.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Lazy-loaded by LandingPage for the hero section; styled by landing.module.css.
+ *
+ * ON THE FRONTEND
+ *   The animated 3D carton and particles behind the landing-page headline.
  */
 "use client";
 

@@ -1,0 +1,65 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nHi team,\r\n\r\nA few updates to the Claritin Liquid Gels carton for the next print run:\r\n\r\n1. We're moving to a 45-count pack, so \"30 LIQUID-FILLED CAPSULES\" becomes \"45 LIQUID-FILLED CAPSULES\".\r\n2. Marketing wants the red banner on the front changed from \"Indoor & Outdoor Allergies\" to \"Fast Relief for Indoor & Outdoor Allergies\".\r\n3. The capsule shell is going dye-free: please replace \"FD&C blue no. 1\" with \"titanium dioxide\" in the Inactive ingredients.\r\n4. The consumer line is changing – \"1-800-CLARITIN (1-800-252-7484)\" becomes \"1-800-555-0199\".\r\n5. The new UPC for the 45-count isn't issued yet, so leave the barcode empty for now.\r\n\r\nPlease don't touch the Drug Facts warnings or the loratadine 10 mg statement.\r\n\r\nThanks,\n>>>\n\nNUMBERED SENTENCES:\nS1: Hi team,\r\n\r\nA few updates to the Claritin Liquid Gels carton for the next print run:\nS2: 1.\nS3: We're moving to a 45-count pack, so \"30 LIQUID-FILLED CAPSULES\" becomes \"45 LIQUID-FILLED CAPSULES\".\nS4: 2.\nS5: Marketing wants the red banner on the front changed from \"Indoor & Outdoor Allergies\" to \"Fast Relief for Indoor & Outdoor Allergies\".\nS6: 3.\nS7: The capsule shell is going dye-free:\nS8: please replace \"FD&C blue no. 1\" with \"titanium dioxide\" in the Inactive ingredients.\nS9: 4.\nS10: The consumer line is changing – \"1-800-CLARITIN (1-800-252-7484)\" becomes \"1-800-555-0199\".\nS11: 5.\nS12: The new UPC for the 45-count isn't issued yet, so leave the barcode empty for now.\nS13: Please don't touch the Drug Facts warnings or the loratadine 10 mg statement.\nS14: Thanks,",
+ "response": {
+  "changes": [
+   {
+    "theme": "weight",
+    "action": "replace",
+    "target_description": "pack count / capsules statement",
+    "old_value": "30 LIQUID-FILLED CAPSULES",
+    "new_value": "45 LIQUID-FILLED CAPSULES",
+    "source_sentence_ids": [
+     "S3"
+    ],
+    "source_quote": "\"30 LIQUID-FILLED CAPSULES\" becomes \"45 LIQUID-FILLED CAPSULES\""
+   },
+   {
+    "theme": "copy",
+    "action": "replace",
+    "target_description": "front red banner text",
+    "old_value": "Indoor & Outdoor Allergies",
+    "new_value": "Fast Relief for Indoor & Outdoor Allergies",
+    "source_sentence_ids": [
+     "S5"
+    ],
+    "source_quote": "changed from \"Indoor & Outdoor Allergies\" to \"Fast Relief for Indoor & Outdoor Allergies\""
+   },
+   {
+    "theme": "recipe",
+    "action": "replace",
+    "target_description": "Inactive ingredients",
+    "old_value": "FD&C blue no. 1",
+    "new_value": "titanium dioxide",
+    "source_sentence_ids": [
+     "S8"
+    ],
+    "source_quote": "replace \"FD&C blue no. 1\" with \"titanium dioxide\" in the Inactive ingredients."
+   },
+   {
+    "theme": "copy",
+    "action": "replace",
+    "target_description": "consumer line",
+    "old_value": "1-800-CLARITIN (1-800-252-7484)",
+    "new_value": "1-800-555-0199",
+    "source_sentence_ids": [
+     "S10"
+    ],
+    "source_quote": "\"1-800-CLARITIN (1-800-252-7484)\" becomes \"1-800-555-0199\""
+   },
+   {
+    "theme": "barcode",
+    "action": "leave_empty",
+    "target_description": "barcode",
+    "old_value": null,
+    "new_value": null,
+    "source_sentence_ids": [
+     "S12"
+    ],
+    "source_quote": "leave the barcode empty for now."
+   }
+  ]
+ }
+}

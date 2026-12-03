@@ -1,6 +1,14 @@
-/* Scoped styles for the decoupled BriefForge Home/Landing page.
-   Supports both Dark (Obsidian Black + Crimson + Baby Pink) and Light (Vivid Baby Pink + Crimson + Black)
-   without touching any Dashboard layout rules. */
+/*
+ * WHAT THIS FILE IS FOR
+ *   Scoped styles for the BriefForge landing page: Dark (Obsidian Black + Crimson + Baby Pink) and
+ *   Light (Vivid Baby Pink + Crimson + Black) palettes, without touching any Dashboard layout rules.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   CSS module imported by LandingPage, HeroCanvas and CustomCursor (features/landing) only.
+ *
+ * ON THE FRONTEND
+ *   The look of the landing page `/`: colours, sections, the hero canvas frame and the cursor glow.
+ */
 
 .landingRoot {
   --l-bg: #050203;

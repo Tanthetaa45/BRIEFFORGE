@@ -1,12 +1,15 @@
 /*
  * WHAT THIS FILE IS FOR
- *   Page frame shared by every screen: header, backend health indicator, workflow stepper, theme toggle.
+ *   Page frame shared by the dashboard screens: header with back-to-home link, signed-in user and Sign out,
+ *   backend health indicator, workflow stepper, theme toggle.
  *
  * WHERE IT SITS IN THE WORKFLOW
- *   Wraps app/page.tsx and the session page; calls GET /health (checkHealth in lib/api.ts) and reads lib/session-context.tsx.
+ *   Wraps app/dashboard/page.tsx and the session page (not the landing page); calls GET /health (checkHealth
+ *   in lib/api.ts), reads lib/session-context.tsx and features/auth/AuthContext.tsx (user, logout).
  *
  * ON THE FRONTEND
- *   The top bar, the step indicator (Upload -> Analyze & Check -> Review Brief -> Export) and the backend status pill.
+ *   The top bar, the step indicator (Upload -> Analyze & Check -> Review Brief -> Export), the backend status
+ *   pill and the account / Sign out controls.
  */
 "use client";
 

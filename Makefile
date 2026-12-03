@@ -2,7 +2,7 @@
 #   Short commands for the whole team so nobody has to remember long paths:
 #     make setup     create the Python 3.12 virtualenv and install backend dependencies
 #     make backend   run the FastAPI server on :8000 with auto-reload
-#     make frontend  run the Next.js dev server on :3000 (once frontend/ exists)
+#     make frontend  run the Next.js dev server on :3000
 #     make dev       run both together
 #     make test      run the whole backend test suite
 #     make typecheck run pyright (the checker behind VS Code red underlines); must report 0 errors
@@ -23,15 +23,22 @@
 #
 # ON THE FRONTEND
 #   `make dev` is how the app is started for the demo: open http://localhost:3000.
+#   Windows without make: README -> "Command reference" lists the PowerShell equivalent of every target.
 
+# The virtualenv's Python lives in bin/ on macOS and Linux, in Scripts/ on Windows. On Windows run `make`
+# from Git Bash (or use WSL2); the recipes need a POSIX shell for `cd … &&`, `VAR=1 cmd` and `rm -f`.
+ifeq ($(OS),Windows_NT)
+PY=.venv/Scripts/python.exe
+else
 PY=.venv/bin/python
+endif
 
 # These are commands, not files. Without .PHONY, `make backend` does nothing because a folder
 # called backend/ already exists, so make thinks the target is "up to date".
 .PHONY: setup backend frontend dev test typecheck demo demo-offline db-migrate db-revision db-reset eval eval-offline eval-artworks eval-artworks-offline eval-heldout eval-heldout-offline
 
 setup:
-	uv venv --python 3.12 .venv && uv pip install --python $(PY) -r backend/requirements.txt
+	uv venv --allow-existing --python 3.12 .venv && uv pip install --python $(PY) -r backend/requirements.txt
 
 backend:
 	cd backend && ../$(PY) -m uvicorn app.main:app --reload --port 8000

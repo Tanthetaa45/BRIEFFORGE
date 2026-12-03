@@ -8,17 +8,27 @@ BriefForge reads the email and the artwork PDF (plus an optional content sheet),
 
 > Built for the Esko AIForge Hackathon — Problem 1: *Artwork Change Request to Revision Brief*.
 
+**Quick start** (macOS / Linux / WSL2, no API key needed):
+
+```bash
+git clone https://github.com/Tanthetaa45/BRIEFFORGE.git && cd BRIEFFORGE
+make setup && make demo-offline     # prints the 15-row brief for the bundled sample
+```
+
+Windows PowerShell, web app, live model: see [Setup](#setup) and [Running the app](#running-the-app).
+
 ---
 
 ## Contents
 
 - [What it produces](#what-it-produces)
 - [How it works](#how-it-works)
-- [Quick start](#quick-start)
 - [Inputs](#inputs)
-- [Using the web app](#using-the-web-app)
+- [Setup](#setup) — macOS · Linux · Windows
+- [Running the app](#running-the-app)
+- [Reproducing the results](#reproducing-the-results)
 - [Configuration](#configuration)
-- [Usage](#usage)
+- [Command reference](#command-reference)
 - [HTTP API](#http-api)
 - [Database](#database)
 - [Evaluation](#evaluation)
@@ -97,68 +107,10 @@ The stages are orchestrated by a **LangGraph** state machine that checkpoints it
 | LLM | Google Gemini (default) or Groq, behind a single gateway with retries, model fallback and a disk cache |
 | Data models | Pydantic v2 |
 | Persistence | SQLite via SQLAlchemy, schema managed by Alembic migrations (no database server needed) |
-| Frontend | Next.js + React + Tailwind (`frontend/`) |
+| Frontend | Next.js + React + Tailwind (`frontend/`); three.js, GSAP and Framer Motion on the landing page |
+| Sign-in | Google OAuth (`@react-oauth/google` in the browser, `google-auth` + `PyJWT` on the server, users in `data/auth.db`) |
 | Exports | ReportLab (PDF), openpyxl (XLSX), csv |
 | Quality | pytest, pyright |
-
----
-
-## Quick start
-
-### 1. Prerequisites
-
-| Tool | Version | Install |
-|---|---|---|
-| Python | **3.12** (PyMuPDF has no wheels for 3.14+ yet) | managed for you by `uv` |
-| [uv](https://docs.astral.sh/uv/) | latest | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
-| make | any | preinstalled on macOS / Linux |
-| Node.js | 20+ | only for the frontend |
-
-### 2. Install
-
-```bash
-git clone https://github.com/Tanthetaa45/BRIEFFORGE.git
-cd BRIEFFORGE
-make setup                 # creates .venv (Python 3.12) and installs backend/requirements.txt
-```
-
-### 3. See it work — no API key needed
-
-```bash
-make demo-offline
-```
-
-Runs the full pipeline on the bundled sample using the LLM replies committed in `data/llm_cache/`, prints live progress, the 15-row brief and the Do-Not-Change list, then accepts every row and finalises. Takes well under a second.
-
-No `.env` or API key is needed for this step. Data is stored in SQLite files under `data/` (created automatically).
-
-### 4. Run it live with your own key
-
-1. Get a free Gemini API key: <https://aistudio.google.com> → **Get API key** → **Create API key**.
-2. Create your local config and add the key:
-   ```bash
-   cp .env.example .env
-   # edit .env:  GEMINI_API_KEY=your-key
-   ```
-3. Check the key and models (never prints the key):
-   ```bash
-   cd backend && ../.venv/bin/python -m app.llm.check && cd ..
-   ```
-4. Run the demo against the live model:
-   ```bash
-   make demo
-   ```
-
-`.env` is git-ignored — never commit it.
-
-### 5. Open the web app
-
-```bash
-make dev                   # backend on http://localhost:8000 + frontend on http://localhost:3000
-```
-
-The first time, install the frontend dependencies with `cd frontend && npm install`. Open <http://localhost:3000>
-and either click **Launch Sample Session** or upload your own files (see [Inputs](#inputs)).
 
 ---
 
@@ -178,17 +130,198 @@ default you can accept.
 
 ---
 
-## Using the web app
+## Setup
+
+BriefForge runs on **macOS, Linux and Windows**. The backend is Python 3.12 (installed for you by `uv`), the
+frontend is Node.js. No database server, no Docker and — for the offline demo and every test — **no API key**.
+
+### Requirements
+
+| Tool | Version | Why |
+|---|---|---|
+| Git | any recent | clone the repository |
+| [uv](https://docs.astral.sh/uv/) | 0.5+ | installs Python **3.12** and the backend packages into `.venv` (PyMuPDF has no wheels for 3.14 yet, so the system Python is not used) |
+| Node.js | **20.9+** (22 LTS recommended) | the Next.js 16 frontend |
+| make | any | short commands (`make setup`, `make dev`, …). Optional on Windows: every target has a PowerShell equivalent |
+
+Disk: about 1.2 GB (Python packages ~400 MB, `node_modules` ~600 MB, the committed test artworks). Any 64-bit machine —
+Intel or Apple Silicon Mac, x86-64 or ARM Linux, x86-64 Windows.
+
+### macOS
+
+```bash
+# 1. tools (Homebrew: https://brew.sh)
+brew install uv node git            # make ships with the Xcode Command Line Tools: xcode-select --install
+
+# 2. code + dependencies
+git clone https://github.com/Tanthetaa45/BRIEFFORGE.git
+cd BRIEFFORGE
+make setup                          # .venv with Python 3.12 + backend packages
+(cd frontend && npm ci)             # frontend packages, exact versions from package-lock.json
+```
+
+### Linux
+
+Ubuntu / Debian shown; other distributions use their own package manager (below).
+
+```bash
+# 1. tools
+sudo apt update && sudo apt install -y git make curl
+curl -LsSf https://astral.sh/uv/install.sh | sh          # then open a new terminal (adds ~/.local/bin to PATH)
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt install -y nodejs
+#   (or use nvm: https://github.com/nvm-sh/nvm  ->  nvm install 22)
+
+# 2. code + dependencies
+git clone https://github.com/Tanthetaa45/BRIEFFORGE.git
+cd BRIEFFORGE
+make setup
+(cd frontend && npm ci)
+```
+
+Fedora / RHEL: `sudo dnf install git make nodejs`; Arch: `sudo pacman -S git make nodejs npm`; then install `uv`
+with the same `curl` line.
+
+### Windows
+
+Pick **one** of the three ways.
+
+**A. WSL2 (recommended — identical to Linux).** In PowerShell as administrator: `wsl --install -d Ubuntu`,
+restart, open *Ubuntu* from the Start menu and follow the [Linux](#linux)
+steps inside it. Clone into the Linux home folder (`~/`), not `/mnt/c/…`, for fast file access. Browsers on
+Windows reach the app at <http://localhost:3000> as usual.
+
+**B. Native PowerShell (no make).**
+
+```powershell
+# 1. tools
+winget install --id Git.Git -e
+winget install --id OpenJS.NodeJS.LTS -e
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+#    close and reopen PowerShell so the new tools are on PATH
+
+# 2. code + dependencies
+git clone https://github.com/Tanthetaa45/BRIEFFORGE.git
+cd BRIEFFORGE
+uv venv --allow-existing --python 3.12 .venv
+uv pip install --python .venv\Scripts\python.exe -r backend\requirements.txt
+cd frontend; npm ci; cd ..
+```
+
+Then use the PowerShell column of the [command reference](#command-reference) instead of `make`.
+
+**C. Git Bash + make.** Install Git for Windows (it includes Git Bash), Node.js and uv as in **B**, plus make
+(`winget install --id ezwinports.make -e`, or `choco install make`). Open **Git Bash** in the repository and use the macOS/Linux commands
+(`make setup`, `make dev`, …) — the Makefile detects Windows and uses `.venv\Scripts\python.exe`.
+
+Line endings are pinned by `.gitattributes`, so a Windows checkout is byte-identical to macOS/Linux (this matters
+for the committed model-reply cache and the frozen evaluation fingerprints).
+
+### Configure (optional)
+
+Nothing needs configuring for the offline demo, the tests or the evaluation replays. For live runs and the web app:
+
+| File | Create it with | Holds |
+|---|---|---|
+| `.env` (repository root) | `cp .env.example .env` (PowerShell: `Copy-Item .env.example .env`) | backend settings: `GEMINI_API_KEY`, models, CORS, database, Google sign-in |
+| `frontend/.env.local` | a new text file | browser settings: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `NEXT_PUBLIC_AUTH_BYPASS` |
+
+- **Live model:** get a free key at <https://aistudio.google.com> → *Get API key*, put it in `.env` as
+  `GEMINI_API_KEY=…`, then check it (never prints the key):
+  `cd backend && ../.venv/bin/python -m app.llm.check` (Windows: `cd backend; ..\.venv\Scripts\python.exe -m app.llm.check`).
+- **Web app without Google:** put `NEXT_PUBLIC_AUTH_BYPASS=true` in `frontend/.env.local`.
+- **Real Google sign-in:** create an OAuth client (Web application, authorised origin `http://localhost:3000`) in
+  Google Cloud Console; set `GOOGLE_CLIENT_ID` and `AUTH_JWT_SECRET` (any long random string) in `.env`, and
+  `NEXT_PUBLIC_GOOGLE_CLIENT_ID` in `frontend/.env.local`.
+
+Both files are git-ignored — never commit them. All settings: [Configuration](#configuration).
+
+### Verify the install
+
+Run these in order; each prints a result you can compare. Offline means **no network and no key**.
+
+| # | macOS / Linux / Git Bash | Windows PowerShell | Expected |
+|---|---|---|---|
+| 1 | `make demo-offline` | see [command reference](#command-reference) | the stages scroll by, a 15-row brief and the Do-Not-Change list print, then `Finalised: {'final_version': 1}` |
+| 2 | `make test` | 〃 | `312 passed, 1 skipped` (about 3 minutes) |
+| 3 | `make typecheck` | 〃 | `0 errors, 0 warnings, 0 informations` |
+| 4 | `make eval-offline` | 〃 | `12/12 cases passed · 60/60 checks passed` |
+| 5 | `cd frontend && npx next typegen && npx tsc --noEmit && npm run lint` | same | no output from `tsc`, no lint errors |
+
+If all five match, the project is reproduced. [Reproducing the results](#reproducing-the-results) goes further.
+
+---
+
+## Running the app
+
+```bash
+make dev                  # backend http://localhost:8000 + frontend http://localhost:3000 (Ctrl+C stops both)
+```
+
+Windows PowerShell (two windows):
+
+```powershell
+cd backend; ..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000     # window 1
+cd frontend; npm run dev                                                                  # window 2
+```
+
+Open <http://localhost:3000>. The landing page leads to the app at `/dashboard`, which needs a Google sign-in —
+or set `NEXT_PUBLIC_AUTH_BYPASS=true` in `frontend/.env.local` (restart the frontend afterwards) to get an
+**Enter Dashboard (Dev Bypass)** button. Without a `GEMINI_API_KEY` the app still runs: the bundled sample and
+every evaluation artwork replay from the committed cache; new artwork or new emails need a key.
+
+### Walkthrough
 
 | Step | Screen | What you do |
 |---|---|---|
-| 1. Upload | Home page | Drop the artwork PDF, paste the email, optionally drop the content sheet — or click **Launch Sample Session**. |
+| 0. Sign in | Landing page `/` | **Sign in with Google** (or **Enter Dashboard (Dev Bypass)**). |
+| 1. Upload | Dashboard `/dashboard` | Drop the artwork PDF, paste the email, optionally drop the content sheet — or click **Launch Sample Session**. |
 | 2. Analyze & Check | Session page | Watch the stages stream in live (extract → parse email → locate → ripple → reconcile → assemble → verify). The artwork viewer shows every extracted element as a box; click one to inspect it. |
 | 2b. Questions | Session page | If the agent needs you, a panel lists the conflicts and questions with defaults pre-selected. Submit, and the analysis resumes from where it paused. |
 | 3. Review Brief | Session page | The six-column brief. Accept, edit or reject each row; add a row the agent missed; manage the Do-Not-Change list. Rejected rows move to a *Rejected changes* group. |
 | 4. Export | Session page | **Finalize** (refused while any row is still pending), then download the brief as **PDF**, **XLSX**, **CSV**, or the **annotated artwork PNG**. |
 
-Every answer and decision is written to the audit log, and the session survives a server restart.
+Every answer and decision is written to the audit log, and a session survives a server restart.
+
+---
+
+## Reproducing the results
+
+Everything the README claims can be re-run on any machine. **Offline** replays the model replies committed in
+`data/llm_cache/` — no key, no network, identical output everywhere. **Live** calls Gemini again: wording of a
+reply can differ slightly between runs and model versions, so a live score may move by a check or two.
+
+| What | Offline command | Expected (offline) | Live command |
+|---|---|---|---|
+| Sample brief end to end | `make demo-offline` | 15 rows, finalised as version 1 | `make demo` |
+| Unit and API tests | `make test` | 312 passed, 1 skipped | — (tests never call the network) |
+| Types | `make typecheck` | 0 errors | — |
+| Sample evaluation (12 emails) | `make eval-offline` | 12/12 cases · 60/60 checks | `make eval` |
+| Real-artwork suite (15 artworks, 16 emails) | `make eval-artworks-offline` | 16/16 cases · 43/43 checks | `make eval-artworks` |
+| **Held-out suite** (14 unseen artworks, 18 emails) | `make eval-heldout-offline` | 13/18 cases · 24/29 checks | `make eval-heldout` |
+
+The held-out target ends with `make: *** … Error 1` — expected: the evaluator exits non-zero whenever any check
+fails, and five held-out cases are known failures (see [Known limitations](#known-limitations)). Add `-v` to any
+evaluation (e.g. `cd backend && ../.venv/bin/python -m app.evaluate --suite ../data/eval/heldout/cases.yaml -v`)
+to print every parsed change and row.
+
+**Check the held-out set was not edited after its first run** — its fingerprints were frozen before scoring:
+
+```bash
+cd data/eval/heldout
+grep -v '^frozen' MANIFEST.sha256 | shasum -a 256 -c      # macOS   (Linux: sha256sum -c)
+```
+```powershell
+cd data\eval\heldout
+Get-Content MANIFEST.sha256 | Where-Object { $_ -notmatch '^frozen' } | ForEach-Object {
+  $h, $f = $_ -split '\s+', 2; $ok = (Get-FileHash $f -Algorithm SHA256).Hash -eq $h.ToUpper()
+  "{0}: {1}" -f $f, $(if ($ok) { 'OK' } else { 'CHANGED' }) }
+```
+
+Every line should say `OK`. The hand-reviewed verdicts behind the *10/18 fully correct* figure are in
+`data/eval/heldout/RESULTS.md`, and the raw first-run output in `data/eval/heldout/run1_output.txt`.
+
+**Re-recording the cache** (after changing a prompt or adding a case): run the live command once with a key; new
+replies are written to `data/llm_cache/` — commit them so offline runs keep working for everyone.
 
 ---
 
@@ -210,13 +343,20 @@ All settings are read from `.env` at the repository root (see `.env.example`). B
 | `FUZZY_THRESHOLD` | Minimum fuzzy-match score for the locator | `88` |
 | `ALLOWED_ORIGIN` | CORS origin of the frontend | `http://localhost:3000` |
 | `NEXT_PUBLIC_API_URL` | Backend URL used by the frontend | `http://localhost:8000` |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID the backend checks sign-in tokens against | — (sign-in disabled) |
+| `AUTH_JWT_SECRET` | Secret that signs the app's login token | blank → a random secret per server run (everyone is signed out on restart) |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Same client ID, for the browser (`frontend/.env.local`) | — |
+| `NEXT_PUBLIC_AUTH_BYPASS` | `true` = skip Google sign-in for local demos (`frontend/.env.local`) | `false` |
+
+Variables starting with `NEXT_PUBLIC_` are read by the frontend from `frontend/.env.local` (git-ignored); the rest
+by the backend from `.env`.
 | `DB_URL` | SQLAlchemy URL for sessions + audit log | blank → `sqlite:///data/briefforge.db` |
 
 ---
 
-## Usage
+## Command reference
 
-### Make targets
+### Make targets (macOS, Linux, WSL2, Git Bash)
 
 | Command | What it does |
 |---|---|
@@ -233,6 +373,32 @@ All settings are read from `.env` at the repository root (see `.env.example`). B
 | `make eval-artworks` / `make eval-artworks-offline` | Run the generalisation suite (15 real artworks from the web, 16 cases) |
 | `make eval-heldout` / `make eval-heldout-offline` | Run the held-out suite (14 artworks, 18 cases never tuned on) — the honest accuracy figure |
 | `make typecheck` | Run pyright (same checker as VS Code Pylance); must report 0 errors |
+
+### Windows PowerShell equivalents
+
+Run from the repository root. `$py` is the virtualenv's Python.
+
+```powershell
+$py = (Resolve-Path .venv\Scripts\python.exe).Path
+```
+
+| make target | PowerShell |
+|---|---|
+| `make setup` | `uv venv --allow-existing --python 3.12 .venv; uv pip install --python $py -r backend\requirements.txt` |
+| `make backend` | `cd backend; & $py -m uvicorn app.main:app --reload --port 8000` |
+| `make frontend` | `cd frontend; npm run dev` |
+| `make test` | `cd backend; & $py -m pytest -q` |
+| `make typecheck` | `& $py -m pyright` |
+| `make demo` | `cd backend; & $py -m app.demo --finalize` |
+| `make demo-offline` | `cd backend; $env:DEMO_OFFLINE='1'; & $py -m app.demo --finalize; Remove-Item Env:DEMO_OFFLINE` |
+| `make eval` / `make eval-offline` | `cd backend; & $py -m app.evaluate` (offline: set `$env:DEMO_OFFLINE='1'` first) |
+| `make eval-artworks` | `cd backend; & $py -m app.evaluate --suite ..\data\eval\artworks\cases.yaml` |
+| `make eval-heldout` | `cd backend; & $py -m app.evaluate --suite ..\data\eval\heldout\cases.yaml` |
+| `make db-migrate` | `cd backend; & $py -m alembic -c alembic.ini upgrade head` |
+| `make db-reset` | `Remove-Item data\briefforge.db, data\checkpoints.db -ErrorAction Ignore; cd backend; & $py -m alembic -c alembic.ini upgrade head` |
+
+Go back to the root (`cd ..`) between commands. In examples elsewhere in this README, replace
+`../.venv/bin/python` with `..\.venv\Scripts\python.exe` on Windows.
 
 ### Run on your own artwork
 
@@ -295,11 +461,14 @@ Every LLM reply is cached in `data/llm_cache/`, keyed by a hash of the model, pr
 
 ## HTTP API
 
-The FastAPI backend (`make backend`, interactive docs at <http://localhost:8000/docs>). All session routes are under `/sessions`.
+The FastAPI backend (`make backend`, interactive docs at <http://localhost:8000/docs>). All session routes are under `/sessions`; sign-in routes under `/api/auth`.
+Sign-in gates the **frontend** pages; the `/sessions` API itself does not check the login token.
 
 | Method & path | Purpose |
 |---|---|
 | `GET /health` | Backend status (the frontend's "Backend connected" pill) |
+| `POST /api/auth/google` | Exchange a Google sign-in token for the app's login token (JWT) |
+| `GET /api/auth/me` · `POST /api/auth/logout` | The signed-in user · sign out |
 | `POST /sessions` | Create a session from an uploaded artwork PDF, email text and optional content sheet |
 | `POST /sessions/sample` | Create a session from the bundled sample |
 | `GET /sessions/{id}/analyze` | **Server-Sent Events**: runs the agent and streams one frame per stage until it pauses (`needs_input`, `in_review`) or ends |
@@ -442,6 +611,7 @@ Add a case whenever a real email or artwork produces a wrong brief; fix it; keep
 .
 ├── Makefile                      setup · demo · db-* · backend · frontend · dev · test · typecheck
 ├── pyrightconfig.json            type-checker settings shared by VS Code and `make typecheck`
+├── .gitattributes                LF line endings on every OS; binary inputs untouched
 ├── .env.example                  configuration template (copy to .env)
 ├── ROADMAP.md                    scope decisions and findings from the sample files
 ├── ASSUMPTIONS.md                every assumption made where the brief was ambiguous
@@ -492,7 +662,10 @@ Add a case whenever a real email or artwork produces a wrong brief; fix it; keep
 │       └── <name>/               per-contributor test folders
 └── frontend/                     Next.js 16 + React 19 + Tailwind 4
     └── src/
-        ├── app/                  routes: `/` (upload) and `/sessions/[sessionId]` (analysis, questions, review, export)
+        ├── app/                  routes: `/` (landing), `/dashboard` (upload), `/sessions/[sessionId]` (analysis, questions, review, export)
+        ├── features/
+        │   ├── auth/             Google sign-in: AuthContext, sign-in button, ProtectedRoute
+        │   └── landing/          landing page: 3D carton hero (three.js), GSAP / Framer Motion sections
         ├── components/
         │   ├── upload/           upload form + file drop zones
         │   ├── analysis/         live stage timeline, summary, questions / conflicts panel
@@ -503,7 +676,7 @@ Add a case whenever a real email or artwork produces a wrong brief; fix it; keep
         └── lib/                  typed API client, SSE client, session hook, types mirroring backend models
 ```
 
-Generated at runtime and git-ignored: `.venv/`, `data/cache/` (extraction cache, page renders), `data/sessions/`, `data/briefforge.db`, `data/checkpoints.db`.
+Generated at runtime and git-ignored: `.venv/`, `data/cache/` (extraction cache, page renders), `data/sessions/`, `data/briefforge.db`, `data/checkpoints.db`, `data/auth.db` (signed-in users).
 
 Every source file starts with a header describing **what it is for**, **where it sits in the workflow** and **what it shows on the frontend** — start there when reading the code.
 
@@ -577,10 +750,18 @@ Write a function `(model, messages, temperature) -> str` in `backend/app/llm/gat
 
 | Symptom | Cause / fix |
 |---|---|
+| `uv: command not found` / `npm: command not found` | Open a **new** terminal after installing (PATH is updated only for new shells). On Linux check `~/.local/bin` is on PATH. |
+| Windows: `make: command not found` in PowerShell | Use the PowerShell column of the [command reference](#command-reference), or run `make` from Git Bash / WSL2. |
+| Windows: `running scripts is disabled on this system` | Allow local scripts once: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. |
+| Windows: held-out fingerprints say `CHANGED` | The checkout converted line endings (a clone made before `.gitattributes` existed). Clone the repository again into a fresh folder. |
+| Port 3000 or 8000 already in use | Stop the other process, or start on other ports: backend `--port 8010`, frontend `npm run dev -- -p 3010`; then set `NEXT_PUBLIC_API_URL` in `frontend/.env.local` and `ALLOWED_ORIGIN` in `.env` to match. |
+| Linux: `npm ci` fails with an old Node | `node -v` must be 20.9 or newer; install Node 22 from NodeSource or nvm. |
 | `make setup` fails building PyMuPDF | Wrong Python. The Makefile uses `uv venv --python 3.12`; make sure `uv` is installed. |
 | `make backend` prints "up to date" | Old Makefile without `.PHONY` — pull the latest `master`. |
 | Frontend type-check: `Cannot find name 'LayoutProps'` | Generated route types are missing on a fresh clone: `cd frontend && npx next typegen`. |
 | The UI shows *Backend offline* | Start `make backend`, and check `ALLOWED_ORIGIN` in `.env` equals the frontend URL. |
+| Stuck on the landing page / *Sign in with Google* only shows a setup hint | No Google client ID configured. For local use set `NEXT_PUBLIC_AUTH_BYPASS=true` in `frontend/.env.local` and restart `make frontend`. |
+| `make setup` after pulling new requirements | Safe to re-run: it reuses `.venv` and installs what is missing. |
 | A session stops at *needs input* | By design: answer the questions (or accept the defaults) and the next analysis call resumes. |
 | `app.llm.check` shows `HTTP 404 … no longer available` | The model was retired for your key. Set `REASONING_MODEL` / `FAST_MODEL` in `.env` to a model your key lists. |
 | Live runs are slow, logs show `failed after 25s` | Gemini models are overloaded. The gateway falls back automatically and skips a failed model for 5 minutes. For demos use `make demo-offline`, or pin `REASONING_MODEL=gemini-3.5-flash-lite`. |
@@ -626,6 +807,7 @@ Found by the held-out suite (see `data/eval/heldout/RESULTS.md`); always review 
 | HTTP routes + SSE streaming | ✅ Implemented |
 | Exports (PDF, XLSX, CSV, annotated PNG), finalisation with numbered versions | ✅ Implemented |
 | Frontend: upload, live analysis, questions, artwork viewer, review, Do-Not-Change, exports | ✅ Implemented |
+| Landing page and Google sign-in (frontend route guard) | ✅ Implemented |
 
 ---
 
@@ -634,3 +816,5 @@ Found by the held-out suite (see `data/eval/heldout/RESULTS.md`); always review 
 - [`docs/CONTRACTS.md`](docs/CONTRACTS.md) — module interfaces, session API, HTTP API and SSE events
 - [`ASSUMPTIONS.md`](ASSUMPTIONS.md) — decisions taken where the problem statement is ambiguous
 - [`ROADMAP.md`](ROADMAP.md) — scope decisions and what the real sample files contain
+- [`data/eval/artworks/SOURCES.md`](data/eval/artworks/SOURCES.md), [`data/eval/heldout/SOURCES.md`](data/eval/heldout/SOURCES.md) — where every test artwork comes from and its licence (U.S. government public data; Open Food / Beauty Facts photos under CC BY-SA 3.0)
+- [`data/eval/heldout/RESULTS.md`](data/eval/heldout/RESULTS.md) — the held-out first-run verdicts, case by case
