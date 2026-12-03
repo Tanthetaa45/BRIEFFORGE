@@ -14,7 +14,6 @@ import {
   FileCheck2,
   FileSpreadsheet,
   GitBranch,
-  Layers,
   Lock,
   ScanSearch,
   ShieldCheck,
@@ -22,6 +21,7 @@ import {
   Zap,
 } from "lucide-react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { GoogleSignInButton } from "@/features/auth/GoogleSignInButton";
 import { CustomCursor } from "./CustomCursor";
@@ -245,9 +245,14 @@ export function LandingPage() {
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#050814]/75 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
           <a href="#top" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-cyan-400 text-white shadow-md shadow-blue-500/30">
-              <Layers className="h-4.5 w-4.5" />
-            </span>
+            <Image
+              src="/briefforge-logo.png"
+              alt="BriefForge logo"
+              width={36}
+              height={36}
+              className="h-9 w-9 rounded-xl border border-white/15 object-cover shadow-md shadow-blue-500/30"
+              priority
+            />
             <div>
               <span className="block text-sm font-semibold tracking-tight text-white">
                 BriefForge
