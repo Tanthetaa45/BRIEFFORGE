@@ -20,7 +20,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import ALLOWED_ORIGIN
-from .routes import export, review, sessions
+from .routes import export, google_auth, review, sessions
 
 app = FastAPI(title="BriefForge", version="0.1.0")
 # Only the frontend's origin may call the API from a browser (curl/tests are unaffected by CORS).
@@ -35,6 +35,7 @@ app.add_middleware(
 app.include_router(sessions.router)   # Anirban
 app.include_router(review.router)     # Anirban
 app.include_router(export.router)     # Anirban
+app.include_router(google_auth.router)  # Decoupled Google OAuth (Shivang)
 
 
 @app.get("/health")

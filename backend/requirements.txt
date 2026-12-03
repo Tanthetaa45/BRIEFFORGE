@@ -41,3 +41,5 @@ python-dotenv
 pytest
 httpx
 pyright
+google-auth
+PyJWT
