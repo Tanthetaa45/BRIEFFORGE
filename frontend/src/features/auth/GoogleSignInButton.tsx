@@ -61,7 +61,7 @@ export function GoogleSignInButton({
       <button
         type="button"
         onClick={() => router.push(redirectTo)}
-        className={`inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 via-blue-500 to-cyan-400 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-500/25 transition-all hover:brightness-110 active:scale-[0.98] cursor-pointer ${className}`}
+        className={`inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 via-pink-500 to-rose-400 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-rose-500/30 transition-all hover:brightness-110 active:scale-[0.98] cursor-pointer ${className}`}
       >
         <span>Open BriefForge Dashboard</span>
         <ArrowRight className="h-4 w-4" />

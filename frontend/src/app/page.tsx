@@ -1,10 +1,33 @@
 /*
  * WHAT THIS FILE IS FOR
- *   Home route `/`: renders the decoupled 3D Landing Page and Google Sign-In entry point.
- *   The original Upload dashboard lives at `/dashboard`.
+ *   Home route `/`: loads editorial landing fonts (Space Grotesk, Plus Jakarta Sans, JetBrains Mono)
+ *   scoped strictly to the LandingPage wrapper, leaving the Dashboard's Geist fonts untouched.
  */
+import { JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 import { LandingPage } from "@/features/landing/LandingPage";
 
+const landingDisplay = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-landing-display",
+});
+
+const landingSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-landing-sans",
+});
+
+const landingMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-landing-mono",
+});
+
 export default function HomePage() {
-  return <LandingPage />;
+  return (
+    <LandingPage
+      fontClassName={`${landingDisplay.variable} ${landingSans.variable} ${landingMono.variable}`}
+    />
+  );
 }

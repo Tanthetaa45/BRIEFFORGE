@@ -76,18 +76,18 @@ export function HeroCanvas() {
     const outerGeo = new THREE.BoxGeometry(1.75, 2.35, 0.72);
     const outerEdges = new THREE.EdgesGeometry(outerGeo);
     const outerMat = new THREE.LineBasicMaterial({
-      color: 0x38bdf8,
+      color: 0xf9a8d4, // Baby pink wireframe
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.82,
     });
     const outerWire = new THREE.LineSegments(outerEdges, outerMat);
     packGroup.add(outerWire);
 
     const innerGeo = new THREE.BoxGeometry(1.45, 2.02, 0.48);
     const innerMat = new THREE.MeshBasicMaterial({
-      color: 0x2563eb,
+      color: 0xdc143c, // Crimson core
       transparent: true,
-      opacity: 0.11,
+      opacity: 0.14,
       wireframe: false,
     });
     const innerCore = new THREE.Mesh(innerGeo, innerMat);
@@ -95,18 +95,18 @@ export function HeroCanvas() {
 
     const innerEdges = new THREE.EdgesGeometry(innerGeo);
     const innerEdgeMat = new THREE.LineBasicMaterial({
-      color: 0xa78bfa,
+      color: 0xfb7185, // Rose-crimson inner edge
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.55,
     });
     packGroup.add(new THREE.LineSegments(innerEdges, innerEdgeMat));
 
     // Orbiting highlight ring (represents ripple effect propagation)
     const ringGeo = new THREE.TorusGeometry(1.85, 0.012, 12, 96);
     const ringMat = new THREE.MeshBasicMaterial({
-      color: 0x22d3ee,
+      color: 0xfbcfe8, // Soft baby pink halo ring
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.48,
     });
     const ring = new THREE.Mesh(ringGeo, ringMat);
     ring.rotation.x = Math.PI * 0.38;
@@ -118,9 +118,9 @@ export function HeroCanvas() {
     const count = isLowPower ? 140 : 320;
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
-    const c1 = new THREE.Color(0x60a5fa);
-    const c2 = new THREE.Color(0x22d3ee);
-    const c3 = new THREE.Color(0xa78bfa);
+    const c1 = new THREE.Color(0xe11d48); // Crimson
+    const c2 = new THREE.Color(0xf9a8d4); // Baby pink
+    const c3 = new THREE.Color(0xfbcfe8); // Soft blush pink
 
     for (let i = 0; i < count; i++) {
       positions[i * 3] = (Math.random() - 0.5) * 14;
