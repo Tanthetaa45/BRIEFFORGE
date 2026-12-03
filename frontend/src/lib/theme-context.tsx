@@ -43,17 +43,17 @@ function isValidThemePreference(value: string | null): value is ThemePreference 
 }
 
 function readStoredPreference(): ThemePreference {
-  if (typeof window === "undefined") return "system";
+  if (typeof window === "undefined") return "dark";
   try {
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-    return isValidThemePreference(stored) ? stored : "system";
+    return isValidThemePreference(stored) ? stored : "dark";
   } catch {
-    return "system";
+    return "dark";
   }
 }
 
 function getPreferenceServerSnapshot(): ThemePreference {
-  return "system";
+  return "dark";
 }
 
 function subscribePreference(listener: () => void): () => void {

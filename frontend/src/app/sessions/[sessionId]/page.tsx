@@ -21,7 +21,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Suspense, useRef } from "react";
 import { AnalysisSummary } from "@/components/analysis/AnalysisSummary";
 import { AnalysisTimeline } from "@/components/analysis/AnalysisTimeline";
@@ -34,6 +34,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { ProtectedRoute } from "@/features/auth/ProtectedRoute";
 import { useSession } from "@/lib/session-context";
 import { useAnalysisSession } from "@/lib/use-analysis-session";
 import type { AnalysisPhase, StreamConnectionState } from "@/lib/use-analysis-session";
@@ -140,6 +141,7 @@ function ConnectionStatusBadge({
 }
 
 function SessionAnalysisContent() {
+  const router = useRouter();
   const params = useParams<{ sessionId: string }>();
   const sessionId = params.sessionId;
   const { session: activeMeta } = useSession();
@@ -173,8 +175,22 @@ function SessionAnalysisContent() {
               Refresh
             </Button>
           ) : null}
-          <Link href="/">
-            <Button variant="secondary" size="sm" icon={<ArrowLeft className="h-3.5 w-3.5" />}>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<ArrowLeft className="h-3.5 w-3.5" />}
+            onClick={() => {
+              if (window.history.length > 1) {
+                router.back();
+              } else {
+                router.push("/dashboard");
+              }
+            }}
+          >
+            Back
+          </Button>
+          <Link href="/dashboard">
+            <Button variant="secondary" size="sm">
               New Request
             </Button>
           </Link>
@@ -370,14 +386,16 @@ function SessionAnalysisContent() {
 
 export default function SessionAnalysisPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-app text-sm text-ink-secondary">
-          Loading session workspace…
-        </div>
-      }
-    >
-      <SessionAnalysisContent />
-    </Suspense>
+    <ProtectedRoute>
+      <Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center bg-app text-sm text-ink-secondary">
+            Loading session workspace…
+          </div>
+        }
+      >
+        <SessionAnalysisContent />
+      </Suspense>
+    </ProtectedRoute>
   );
 }

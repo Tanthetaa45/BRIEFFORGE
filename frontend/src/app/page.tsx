@@ -1,24 +1,33 @@
 /*
  * WHAT THIS FILE IS FOR
- *   Home route `/`: the upload screen.
- *
- * WHERE IT SITS IN THE WORKFLOW
- *   Renders AppShell -> UploadWorkspace, which POSTs /sessions (lib/api.ts) and navigates to /sessions/{id}.
- *
- * ON THE FRONTEND
- *   The first screen: drop the artwork PDF, paste the email, optionally add the content sheet, or try the sample.
+ *   Home route `/`: loads editorial landing fonts (Space Grotesk, Plus Jakarta Sans, JetBrains Mono)
+ *   scoped strictly to the LandingPage wrapper, leaving the Dashboard's Geist fonts untouched.
  */
-import { AppShell } from "@/components/layout/AppShell";
-import { UploadWorkspace } from "@/components/upload/UploadWorkspace";
+import { JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
+import { LandingPage } from "@/features/landing/LandingPage";
 
-export default function UploadPage() {
+const landingDisplay = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-landing-display",
+});
+
+const landingSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-landing-sans",
+});
+
+const landingMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-landing-mono",
+});
+
+export default function HomePage() {
   return (
-    <AppShell
-      activeStep="upload"
-      title="New Artwork Change Request"
-      subtitle="Upload the current packaging PDF and product-team email to generate a verified revision brief."
-    >
-      <UploadWorkspace />
-    </AppShell>
+    <LandingPage
+      fontClassName={`${landingDisplay.variable} ${landingSans.variable} ${landingMono.variable}`}
+    />
   );
 }

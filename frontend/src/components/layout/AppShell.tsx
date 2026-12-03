@@ -11,16 +11,21 @@
 "use client";
 
 import {
+  ArrowLeft,
   CheckCircle2,
   FileUp,
+  Home,
   Layers,
   Loader2,
+  LogOut,
   RefreshCw,
   WifiOff,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { useAuth } from "@/features/auth/AuthContext";
 import { checkHealth } from "@/lib/api";
 import { API_BASE_URL } from "@/lib/config";
 import { useSession } from "@/lib/session-context";
@@ -45,6 +50,8 @@ export function AppShell({
   headerAction,
   children,
 }: AppShellProps) {
+  const router = useRouter();
+  const { user, logout } = useAuth();
   const { session } = useSession();
   const [health, setHealth] = useState<HealthStatus>("checking");
 
@@ -82,14 +89,42 @@ export function AppShell({
             </div>
           </Link>
 
-          {/* Compact theme switcher for mobile / tablet header */}
-          <div className="shrink-0 lg:hidden">
+          {/* Compact navigation, theme & sign out for mobile / tablet header */}
+          <div className="flex items-center gap-1.5 shrink-0 lg:hidden">
+            <Link
+              href="/"
+              title="Back to Home"
+              aria-label="Back to Home"
+              className="rounded-lg border border-line bg-surface-secondary p-1.5 text-ink-secondary hover:bg-surface-hover hover:text-ink"
+            >
+              <Home className="h-3.5 w-3.5" />
+            </Link>
             <ThemeToggle variant="compact" />
+            {user ? (
+              <button
+                type="button"
+                onClick={() => {
+                  void logout().then(() => router.push("/"));
+                }}
+                title="Sign out"
+                aria-label="Sign out"
+                className="rounded-lg border border-line bg-surface-secondary p-1.5 text-ink-secondary hover:bg-surface-hover hover:text-ink cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            ) : null}
           </div>
         </div>
 
         <div className="hidden flex-1 flex-col justify-between p-4 lg:flex">
           <div className="space-y-5">
+            <Link
+              href="/"
+              className="flex items-center gap-2 rounded-lg border border-line bg-surface-secondary px-2.5 py-2 text-xs font-medium text-ink-secondary transition hover:bg-surface-hover hover:text-ink"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 text-accent-text" />
+              <span>Back to Home</span>
+            </Link>
             <div>
               <p className="px-2 pb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
                 Workflow
@@ -100,7 +135,7 @@ export function AppShell({
                   const isCompleted = idx < activeIndex;
                   const href =
                     step.id === "upload"
-                      ? "/"
+                      ? "/dashboard"
                       : session && step.id === "analyze"
                         ? `/sessions/${encodeURIComponent(session.sessionId)}`
                         : null;
@@ -203,6 +238,27 @@ export function AppShell({
               </div>
               <p className="truncate font-mono text-[10px] text-ink-muted">{API_BASE_URL}</p>
             </div>
+
+            {user ? (
+              <div className="rounded-lg border border-line bg-surface-secondary p-3 space-y-2">
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-medium text-ink">{user.name}</p>
+                  <p className="truncate text-[10px] text-ink-muted">{user.email}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void logout().then(() => router.push("/"));
+                  }}
+                  title="Sign out"
+                  aria-label="Sign out"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-secondary transition hover:border-accent-border hover:bg-surface-hover hover:text-ink cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus"
+                >
+                  <LogOut className="h-3.5 w-3.5 text-accent-text" />
+                  <span>Sign out</span>
+                </button>
+              </div>
+            ) : null}
           </div>
         </div>
       </aside>
