@@ -1,4 +1,10 @@
-import type { BriefRow } from "./types";
+import type { BriefRow, DoNotChange, ManualRowRequest } from "./types";
+
+export const RESERVED_DNC_GROUP = "Rejected changes";
+
+export function isReservedDoNotChangeGroup(groupName: string): boolean {
+  return groupName.trim().toLowerCase() === RESERVED_DNC_GROUP.toLowerCase();
+}
 
 export interface ReviewProgress {
   total: number;
@@ -79,4 +85,73 @@ export function validateRowEditValue(value: string): RowEditValidation {
     trimmed,
     error: null,
   };
+}
+
+export interface ManualRowValidation {
+  valid: boolean;
+  payload: ManualRowRequest | null;
+  errors: Partial<Record<"element" | "current_value" | "new_value" | "location" | "reason", string>>;
+}
+
+export function validateManualRowInput(input: {
+  element: string;
+  current_value: string;
+  new_value: string;
+  location: string;
+  reason: string;
+  theme: string;
+  element_ids: string[];
+}): ManualRowValidation {
+  const errors: ManualRowValidation["errors"] = {};
+
+  const element = input.element.trim();
+  const current_value = input.current_value.trim();
+  const new_value = input.new_value.trim();
+  const location = input.location.trim();
+  const reason = input.reason.trim();
+
+  if (!element) errors.element = "Element description is required.";
+  if (!current_value) errors.current_value = "Current value is required.";
+  if (!new_value) errors.new_value = "Proposed new value is required.";
+  if (!location) errors.location = "Artwork location is required.";
+  if (!reason) errors.reason = "Reason is required.";
+
+  if (Object.keys(errors).length > 0) {
+    return { valid: false, payload: null, errors };
+  }
+
+  return {
+    valid: true,
+    payload: {
+      element,
+      current_value,
+      new_value,
+      location,
+      reason,
+      theme: input.theme.trim() || "other",
+      element_ids: Array.from(new Set(input.element_ids)),
+    },
+    errors: {},
+  };
+}
+
+export function validateDoNotChangeCreate(
+  groupName: string,
+  elementIds: string[],
+  existingGroups: DoNotChange[],
+): string | null {
+  const trimmed = groupName.trim();
+  if (!trimmed) {
+    return "Group name is required.";
+  }
+  if (isReservedDoNotChangeGroup(trimmed)) {
+    return `"${RESERVED_DNC_GROUP}" is reserved for rejected brief rows.`;
+  }
+  if (existingGroups.some((g) => g.group.toLowerCase() === trimmed.toLowerCase())) {
+    return `A Do-Not-Change group named "${trimmed}" already exists.`;
+  }
+  if (elementIds.length === 0) {
+    return "Select at least one extracted artwork element to protect.";
+  }
+  return null;
 }

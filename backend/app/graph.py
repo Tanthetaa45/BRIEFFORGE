@@ -47,7 +47,7 @@ from langgraph.types import Command, interrupt
 
 from . import config, db
 from .llm import gateway
-from .models import (ArtworkElement, BriefRow, Conflict, EmailChange, ImpliedChange, Locator, RowStatus)
+from .models import (ArtworkElement, BriefRow, Conflict, DoNotChange, EmailChange, ImpliedChange, Locator, RowStatus)
 from .pipeline import assemble as assemble_mod
 from .pipeline import conflicts as conflicts_mod
 from .pipeline import email_parser, locator, ripple, sheet, verify, vision
@@ -427,11 +427,74 @@ def submit_answers(session_id: str, answers: dict[str, str]) -> SessionStatus:
     return status
 
 
+SESSION_MUTATION_LOCKS_GUARD = threading.Lock()
+_session_mutation_locks: dict[str, threading.Lock] = {}
+RESERVED_DNC_GROUP = "Rejected changes"
+
+
+class ConflictError(ValueError):
+    """Raised when a mutation violates uniqueness or group-membership constraints (maps to HTTP 409)."""
+
+
+def _session_lock(session_id: str) -> threading.Lock:
+    with SESSION_MUTATION_LOCKS_GUARD:
+        lock = _session_mutation_locks.get(session_id)
+        if lock is None:
+            lock = threading.Lock()
+            _session_mutation_locks[session_id] = lock
+        return lock
+
+
+def _dnc_item_label(element: JSONDict) -> str:
+    """Derive a concise display label for a Do-Not-Change item strictly from extracted artwork data."""
+    text = str(element.get("text") or "").strip()
+    if text:
+        return text if len(text) <= 80 else text[:79] + "…"
+    kind = str(element.get("kind") or "element")
+    panel = str(element.get("panel") or "unknown")
+    page = element.get("page", 1)
+    return f"[{kind}] ({panel}, p.{page})"
+
+
+def _validate_element_ids(state: AgentState, element_ids: list[str], *, require_non_empty: bool) -> list[str]:
+    cleaned = list(dict.fromkeys(eid.strip() for eid in element_ids if eid.strip()))
+    if require_non_empty and not cleaned:
+        raise ValueError("At least one artwork element ID is required.")
+    known_ids = {str(el.get("id")) for el in state.get("elements", []) if el.get("id")}
+    unknown = [eid for eid in cleaned if eid not in known_ids]
+    if unknown:
+        raise ValueError(f"Unknown artwork element ID(s): {', '.join(unknown)}.")
+    return cleaned
+
+
+def _check_dnc_element_conflicts(
+    dnc: list[JSONDict],
+    element_ids: list[str],
+    *,
+    exclude_group: str | None = None,
+) -> None:
+    exclude_lower = exclude_group.lower() if exclude_group else None
+    requested = set(element_ids)
+    for existing in dnc:
+        existing_name = str(existing.get("group") or "")
+        if exclude_lower is not None and existing_name.lower() == exclude_lower:
+            continue
+        overlap = [eid for eid in existing.get("element_ids", []) if eid in requested]
+        if overlap:
+            raise ConflictError(
+                f"Artwork element(s) {', '.join(overlap)} already belong to protected group '{existing_name}'."
+            )
+
+
 def _update_rows(session_id: str, rows: list[JSONDict], dnc: list[JSONDict] | None = None) -> None:
     values: StateUpdate = {"rows": rows}
     if dnc is not None:
         values["do_not_change"] = dnc
     app().update_state(_cfg(session_id), values)
+
+
+def _update_do_not_change(session_id: str, dnc: list[JSONDict]) -> None:
+    app().update_state(_cfg(session_id), {"do_not_change": dnc})
 
 
 def decide_row(session_id: str, row_id: str, status: RowStatus, new_value: str | None = None) -> JSONDict:
@@ -441,57 +504,201 @@ def decide_row(session_id: str, row_id: str, status: RowStatus, new_value: str |
         raise ValueError(f"status must be one of accepted, edited, rejected, deferred (got {status!r})")
     if status == "edited" and not (new_value or "").strip():
         raise ValueError("an edited row needs a new_value")
-    state = get_state(session_id)
-    if state.get("status") == "final":
-        raise ValueError("the brief is final; it can no longer be changed")
-    rows = [dict(r) for r in state.get("rows", [])]
-    row = next((r for r in rows if r["id"] == row_id), None)
-    if row is None:
-        raise KeyError(row_id)
-    before = f"{row['status']}: {row['new_value']}"
-    row["status"] = status
-    if status == "edited":
-        row["new_value"] = cast(str, new_value).strip()
-    dnc = [dict(g) for g in state.get("do_not_change", [])]
-    if status == "rejected" and row["element_ids"]:
-        group = next((g for g in dnc if g["group"] == "Rejected changes"), None)
-        if group is None:
-            group = {"group": "Rejected changes", "element_ids": [], "items": [],
-                     "note": "Changes the reviewer rejected: leave these as they are."}
-            dnc.append(group)
-        group["element_ids"] = list(dict.fromkeys([*group["element_ids"], *row["element_ids"]]))
-        group["items"] = [*group["items"], row["element"]]
-    _update_rows(session_id, rows, dnc)
-    db.audit(session_id, status, row_id, before, f"{row['status']}: {row['new_value']}")
-    return row
+    with _session_lock(session_id):
+        state = get_state(session_id)
+        if state.get("status") == "final":
+            raise ValueError("the brief is final; it can no longer be changed")
+        rows = [dict(r) for r in state.get("rows", [])]
+        row = next((r for r in rows if r["id"] == row_id), None)
+        if row is None:
+            raise KeyError(row_id)
+        before = f"{row['status']}: {row['new_value']}"
+        row["status"] = status
+        if status == "edited":
+            row["new_value"] = cast(str, new_value).strip()
+        dnc = [dict(g) for g in state.get("do_not_change", [])]
+        if status == "rejected" and row["element_ids"]:
+            rejected_set = set(row["element_ids"])
+            el_by_id = {str(el["id"]): el for el in state.get("elements", []) if el.get("id")}
+            for existing in dnc:
+                if str(existing.get("group") or "").lower() == RESERVED_DNC_GROUP.lower():
+                    continue
+                existing_eids = list(existing.get("element_ids", []))
+                if any(eid in rejected_set for eid in existing_eids):
+                    remaining_eids = [eid for eid in existing_eids if eid not in rejected_set]
+                    existing["element_ids"] = remaining_eids
+                    existing["items"] = [
+                        _dnc_item_label(el_by_id[eid]) for eid in remaining_eids if eid in el_by_id
+                    ]
+            group = next((g for g in dnc if g["group"] == RESERVED_DNC_GROUP), None)
+            if group is None:
+                group = {"group": RESERVED_DNC_GROUP, "element_ids": [], "items": [],
+                         "note": "Changes the reviewer rejected: leave these as they are."}
+                dnc.append(group)
+            group["element_ids"] = list(dict.fromkeys([*group["element_ids"], *row["element_ids"]]))
+            group["items"] = [*group["items"], row["element"]]
+        _update_rows(session_id, rows, dnc)
+        db.audit(session_id, status, row_id, before, f"{row['status']}: {row['new_value']}")
+        return row
 
 
 def add_manual_row(session_id: str, row: JSONDict) -> JSONDict:
     """Add a user-written row (origin "manual"); returns it with its new id."""
-    state = get_state(session_id)
-    rows = [dict(r) for r in state.get("rows", [])]
-    next_id = 1 + max((int(r["id"][1:]) for r in rows if r["id"][1:].isdigit()), default=0)
-    new = BriefRow(**{"element_ids": [], "source": "Added by reviewer", "status": "accepted", **row,
-                      "id": f"R{next_id}", "origin": "manual"})
-    rows.append(new.model_dump())
-    _update_rows(session_id, rows)
-    db.audit(session_id, "manual_row", new.id, None, f"{new.element}: {new.new_value}")
-    return new.model_dump()
+    with _session_lock(session_id):
+        state = get_state(session_id)
+        if state.get("status") != "in_review":
+            raise ValueError("Manual rows can only be added while the session is in review.")
+        raw_eids = list(row.get("element_ids") or [])
+        validated_eids = _validate_element_ids(state, raw_eids, require_non_empty=False)
+        rows = [dict(r) for r in state.get("rows", [])]
+        next_id = 1 + max((int(r["id"][1:]) for r in rows if r["id"][1:].isdigit()), default=0)
+        new = BriefRow(**{"source": "Added by reviewer", "status": "accepted", **row,
+                          "element_ids": validated_eids, "id": f"R{next_id}", "origin": "manual"})
+        rows.append(new.model_dump())
+        _update_rows(session_id, rows)
+        db.audit(session_id, "manual_row", new.id, None, f"{new.element}: {new.new_value}")
+        return new.model_dump()
+
+
+def add_do_not_change_group(
+    session_id: str,
+    group_name: str,
+    element_ids: list[str],
+    note: str = "",
+) -> tuple[JSONDict, list[JSONDict]]:
+    """Create a custom Do-Not-Change group during in_review; returns (created_group, all_groups)."""
+    name = group_name.strip()
+    if not name:
+        raise ValueError("Group name must not be empty.")
+    if name.lower() == RESERVED_DNC_GROUP.lower():
+        raise ValueError(f"Group name '{RESERVED_DNC_GROUP}' is reserved for rejected brief rows.")
+
+    with _session_lock(session_id):
+        state = get_state(session_id)
+        if state.get("status") != "in_review":
+            raise ValueError("Do-Not-Change groups can only be modified while the session is in review.")
+
+        validated_eids = _validate_element_ids(state, element_ids, require_non_empty=True)
+        dnc = [dict(g) for g in state.get("do_not_change", [])]
+        if any(str(g.get("group") or "").lower() == name.lower() for g in dnc):
+            raise ConflictError(f"Do-Not-Change group '{name}' already exists.")
+        _check_dnc_element_conflicts(dnc, validated_eids)
+
+        el_by_id = {str(el["id"]): el for el in state.get("elements", []) if el.get("id")}
+        items = [_dnc_item_label(el_by_id[eid]) for eid in validated_eids]
+        created = DoNotChange(
+            group=name,
+            element_ids=validated_eids,
+            items=items,
+            note=note.strip(),
+        ).model_dump()
+        dnc.append(created)
+        _update_do_not_change(session_id, dnc)
+        db.audit(session_id, "dnc_add", name, None, f"{len(validated_eids)} element(s)")
+        return created, dnc
+
+
+def update_do_not_change_group(
+    session_id: str,
+    group_name: str,
+    *,
+    element_ids: list[str] | None = None,
+    note: str | None = None,
+) -> tuple[JSONDict, list[JSONDict]]:
+    """Update a custom Do-Not-Change group's note and/or element_ids during in_review."""
+    target = group_name.strip()
+    if not target:
+        raise ValueError("Group name must not be empty.")
+    if target.lower() == RESERVED_DNC_GROUP.lower():
+        raise ValueError(f"Group '{RESERVED_DNC_GROUP}' is managed automatically and cannot be modified.")
+    if element_ids is None and note is None:
+        raise ValueError("Provide at least one of 'element_ids' or 'note' to update.")
+
+    with _session_lock(session_id):
+        state = get_state(session_id)
+        if state.get("status") != "in_review":
+            raise ValueError("Do-Not-Change groups can only be modified while the session is in review.")
+
+        dnc = [dict(g) for g in state.get("do_not_change", [])]
+        idx = next(
+            (i for i, g in enumerate(dnc) if str(g.get("group") or "").lower() == target.lower()),
+            None,
+        )
+        if idx is None:
+            raise KeyError(target)
+
+        existing = dnc[idx]
+        canonical_name = str(existing["group"])
+        if canonical_name.lower() == RESERVED_DNC_GROUP.lower():
+            raise ValueError(f"Group '{RESERVED_DNC_GROUP}' is managed automatically and cannot be modified.")
+
+        el_by_id = {str(el["id"]): el for el in state.get("elements", []) if el.get("id")}
+        if element_ids is not None:
+            validated_eids = _validate_element_ids(state, element_ids, require_non_empty=True)
+            _check_dnc_element_conflicts(dnc, validated_eids, exclude_group=canonical_name)
+            next_items = [_dnc_item_label(el_by_id[eid]) for eid in validated_eids]
+        else:
+            validated_eids = list(existing.get("element_ids", []))
+            next_items = list(existing.get("items", []))
+
+        next_note = note.strip() if note is not None else str(existing.get("note") or "")
+        updated = DoNotChange(
+            group=canonical_name,
+            element_ids=validated_eids,
+            items=next_items,
+            note=next_note,
+        ).model_dump()
+        dnc[idx] = updated
+        _update_do_not_change(session_id, dnc)
+        db.audit(session_id, "dnc_update", canonical_name, str(existing.get("element_ids", [])), str(validated_eids))
+        return updated, dnc
+
+
+def delete_do_not_change_group(session_id: str, group_name: str) -> tuple[str, list[JSONDict]]:
+    """Remove a non-reserved Do-Not-Change group during in_review; returns (deleted_name, remaining_groups)."""
+    target = group_name.strip()
+    if not target:
+        raise ValueError("Group name must not be empty.")
+    if target.lower() == RESERVED_DNC_GROUP.lower():
+        raise ValueError(f"Group '{RESERVED_DNC_GROUP}' is managed automatically and cannot be deleted.")
+
+    with _session_lock(session_id):
+        state = get_state(session_id)
+        if state.get("status") != "in_review":
+            raise ValueError("Do-Not-Change groups can only be modified while the session is in review.")
+
+        dnc = [dict(g) for g in state.get("do_not_change", [])]
+        idx = next(
+            (i for i, g in enumerate(dnc) if str(g.get("group") or "").lower() == target.lower()),
+            None,
+        )
+        if idx is None:
+            raise KeyError(target)
+
+        canonical_name = str(dnc[idx]["group"])
+        if canonical_name.lower() == RESERVED_DNC_GROUP.lower():
+            raise ValueError(f"Group '{RESERVED_DNC_GROUP}' is managed automatically and cannot be deleted.")
+
+        removed = dnc.pop(idx)
+        _update_do_not_change(session_id, dnc)
+        db.audit(session_id, "dnc_delete", canonical_name, str(removed.get("element_ids", [])), None)
+        return canonical_name, dnc
 
 
 def finalize(session_id: str) -> dict[str, int]:
     """Lock the brief. Raises ValueError(pending_row_ids) while any row is still pending."""
-    state = get_state(session_id)
-    if state.get("status") == "final":
-        return {"final_version": int(state.get("final_version", 1))}
-    pending = [r["id"] for r in state.get("rows", []) if r["status"] == "pending"]
-    if pending or not state.get("rows"):
-        raise ValueError(pending)
-    db.set_pending_resume(session_id, {"finalize": True})
-    for _ in stream_events(session_id):
-        pass
-    db.audit(session_id, "finalize", session_id, None, None)
-    return {"final_version": int(get_state(session_id).get("final_version", 1))}
+    with _session_lock(session_id):
+        state = get_state(session_id)
+        if state.get("status") == "final":
+            return {"final_version": int(state.get("final_version", 1))}
+        pending = [r["id"] for r in state.get("rows", []) if r["status"] == "pending"]
+        if pending or not state.get("rows"):
+            raise ValueError(pending)
+        db.set_pending_resume(session_id, {"finalize": True})
+        for _ in stream_events(session_id):
+            pass
+        db.audit(session_id, "finalize", session_id, None, None)
+        return {"final_version": int(get_state(session_id).get("final_version", 1))}
 
 
 def get_state(session_id: str) -> AgentState:

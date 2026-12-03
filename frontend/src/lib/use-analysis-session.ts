@@ -3,12 +3,16 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import {
   ApiError,
+  addSessionDoNotChange,
+  addSessionManualRow,
   decideSessionRow,
+  deleteSessionDoNotChange,
   getSessionBrief,
   getSessionElements,
   getSessionIssues,
   getSessionState,
   submitSessionAnswers,
+  updateSessionDoNotChange,
 } from "./api";
 import { SseError, subscribeAnalyzeStream } from "./sse";
 import type { AnalyzeStreamSubscription } from "./sse";
@@ -19,12 +23,15 @@ import type {
   BriefRow,
   Conflict,
   DoNotChange,
+  DoNotChangeCreateRequest,
+  DoNotChangeUpdateRequest,
   EmailChange,
   ElementsResponse,
   ErrorEventPayload,
   ImpliedChange,
   IssuesResponse,
   Locator,
+  ManualRowRequest,
   PageSize,
   Question,
   RowDecisionRequest,
@@ -109,6 +116,12 @@ export interface AnalysisSessionState {
   // Per-row review decision lifecycle (keyed by row ID)
   rowDecisionPending: Record<string, boolean>;
   rowDecisionErrors: Record<string, ApiError>;
+
+  // Manual row creation & Do-Not-Change mutation lifecycle
+  manualRowSubmitting: boolean;
+  manualRowError: ApiError | null;
+  dncMutating: boolean;
+  dncError: ApiError | null;
 }
 
 export interface UseAnalysisSessionResult extends AnalysisSessionState {
@@ -116,6 +129,17 @@ export interface UseAnalysisSessionResult extends AnalysisSessionState {
   submitAnswers: (answers: Record<string, string>) => Promise<boolean>;
   /** Persist a row review decision (PATCH /rows/{id}); returns updated BriefRow or null on failure. */
   decideRow: (rowId: string, decision: RowDecisionRequest) => Promise<BriefRow | null>;
+  /** Create a reviewer-written manual row (POST /rows); returns created BriefRow or null on failure. */
+  addManualRow: (input: ManualRowRequest) => Promise<BriefRow | null>;
+  /** Create a custom Do-Not-Change group (POST /do-not-change). */
+  addDoNotChangeGroup: (input: DoNotChangeCreateRequest) => Promise<DoNotChange | null>;
+  /** Update a custom Do-Not-Change group (PATCH /do-not-change/{group}). */
+  updateDoNotChangeGroup: (
+    groupName: string,
+    input: DoNotChangeUpdateRequest,
+  ) => Promise<DoNotChange | null>;
+  /** Delete a custom Do-Not-Change group (DELETE /do-not-change/{group}). */
+  deleteDoNotChangeGroup: (groupName: string) => Promise<boolean>;
   /** Re-fetch GET /state and re-enter the appropriate phase (safe for load-error recovery). */
   reload: () => void;
   /**
@@ -164,6 +188,10 @@ export function createInitialAnalysisState(sessionId: string): AnalysisSessionSt
     answerSubmission: { status: "idle" },
     rowDecisionPending: {},
     rowDecisionErrors: {},
+    manualRowSubmitting: false,
+    manualRowError: null,
+    dncMutating: false,
+    dncError: null,
   };
 }
 
@@ -497,7 +525,13 @@ export type AnalysisSessionAction =
   | { type: "ROW_DECISION_PENDING"; rowId: string }
   | { type: "ROW_DECISION_SAVED"; row: BriefRow }
   | { type: "ROW_DECISION_ERROR"; rowId: string; error: ApiError }
-  | { type: "DO_NOT_CHANGE_SYNCED"; doNotChange: DoNotChange[] };
+  | { type: "DO_NOT_CHANGE_SYNCED"; doNotChange: DoNotChange[] }
+  | { type: "MANUAL_ROW_SUBMITTING" }
+  | { type: "MANUAL_ROW_ADDED"; row: BriefRow }
+  | { type: "MANUAL_ROW_ERROR"; error: ApiError }
+  | { type: "DNC_MUTATING" }
+  | { type: "DNC_MUTATION_SAVED"; doNotChange: DoNotChange[] }
+  | { type: "DNC_MUTATION_ERROR"; error: ApiError };
 
 export function analysisSessionReducer(
   state: AnalysisSessionState,
@@ -685,6 +719,50 @@ export function analysisSessionReducer(
         ...state,
         doNotChange: action.doNotChange,
       };
+
+    case "MANUAL_ROW_SUBMITTING":
+      return {
+        ...state,
+        manualRowSubmitting: true,
+        manualRowError: null,
+      };
+
+    case "MANUAL_ROW_ADDED":
+      return {
+        ...state,
+        manualRowSubmitting: false,
+        manualRowError: null,
+        rows: [...state.rows, action.row],
+      };
+
+    case "MANUAL_ROW_ERROR":
+      return {
+        ...state,
+        manualRowSubmitting: false,
+        manualRowError: action.error,
+      };
+
+    case "DNC_MUTATING":
+      return {
+        ...state,
+        dncMutating: true,
+        dncError: null,
+      };
+
+    case "DNC_MUTATION_SAVED":
+      return {
+        ...state,
+        dncMutating: false,
+        dncError: null,
+        doNotChange: action.doNotChange,
+      };
+
+    case "DNC_MUTATION_ERROR":
+      return {
+        ...state,
+        dncMutating: false,
+        dncError: action.error,
+      };
   }
 }
 
@@ -711,6 +789,8 @@ export function useAnalysisSession(sessionId: string): UseAnalysisSessionResult 
   const runIdRef = useRef(0);
   const subscriptionRef = useRef<AnalyzeStreamSubscription | null>(null);
   const submittingRef = useRef(false);
+  const manualRowSubmittingRef = useRef(false);
+  const dncMutatingRef = useRef(false);
   const pendingRowIdsRef = useRef<Set<string>>(new Set());
   const dncSyncSeqRef = useRef(0);
   const stateRef = useRef(state);
@@ -837,6 +917,8 @@ export function useAnalysisSession(sessionId: string): UseAnalysisSessionResult 
     const runId = ++runIdRef.current;
     closeActiveStream();
     submittingRef.current = false;
+    manualRowSubmittingRef.current = false;
+    dncMutatingRef.current = false;
     pendingRowIdsRef.current.clear();
     dncSyncSeqRef.current += 1;
 
@@ -1031,10 +1113,138 @@ export function useAnalysisSession(sessionId: string): UseAnalysisSessionResult 
     [sessionId],
   );
 
+  const addManualRow = useCallback(
+    async (input: ManualRowRequest): Promise<BriefRow | null> => {
+      if (manualRowSubmittingRef.current) return null;
+      if (stateRef.current.phase !== "in_review") return null;
+
+      manualRowSubmittingRef.current = true;
+      const expectedRunId = runIdRef.current;
+      dispatch({ type: "MANUAL_ROW_SUBMITTING" });
+
+      try {
+        const created = await addSessionManualRow(sessionId, input);
+        if (runIdRef.current !== expectedRunId) return null;
+        dispatch({ type: "MANUAL_ROW_ADDED", row: created });
+        return created;
+      } catch (err) {
+        if (runIdRef.current !== expectedRunId) return null;
+        dispatch({
+          type: "MANUAL_ROW_ERROR",
+          error: toApiError(err, "Unable to add manual brief row."),
+        });
+        return null;
+      } finally {
+        manualRowSubmittingRef.current = false;
+      }
+    },
+    [sessionId],
+  );
+
+  const addDoNotChangeGroup = useCallback(
+    async (input: DoNotChangeCreateRequest): Promise<DoNotChange | null> => {
+      if (dncMutatingRef.current) return null;
+      if (stateRef.current.phase !== "in_review") return null;
+
+      dncMutatingRef.current = true;
+      const expectedRunId = runIdRef.current;
+      const syncSeq = ++dncSyncSeqRef.current;
+      dispatch({ type: "DNC_MUTATING" });
+
+      try {
+        const res = await addSessionDoNotChange(sessionId, input);
+        if (runIdRef.current !== expectedRunId || dncSyncSeqRef.current !== syncSeq) {
+          return null;
+        }
+        dispatch({ type: "DNC_MUTATION_SAVED", doNotChange: res.do_not_change });
+        return res.group;
+      } catch (err) {
+        if (runIdRef.current !== expectedRunId) return null;
+        dispatch({
+          type: "DNC_MUTATION_ERROR",
+          error: toApiError(err, "Unable to create Do-Not-Change group."),
+        });
+        return null;
+      } finally {
+        dncMutatingRef.current = false;
+      }
+    },
+    [sessionId],
+  );
+
+  const updateDoNotChangeGroup = useCallback(
+    async (
+      groupName: string,
+      input: DoNotChangeUpdateRequest,
+    ): Promise<DoNotChange | null> => {
+      if (dncMutatingRef.current) return null;
+      if (stateRef.current.phase !== "in_review") return null;
+
+      dncMutatingRef.current = true;
+      const expectedRunId = runIdRef.current;
+      const syncSeq = ++dncSyncSeqRef.current;
+      dispatch({ type: "DNC_MUTATING" });
+
+      try {
+        const res = await updateSessionDoNotChange(sessionId, groupName, input);
+        if (runIdRef.current !== expectedRunId || dncSyncSeqRef.current !== syncSeq) {
+          return null;
+        }
+        dispatch({ type: "DNC_MUTATION_SAVED", doNotChange: res.do_not_change });
+        return res.group;
+      } catch (err) {
+        if (runIdRef.current !== expectedRunId) return null;
+        dispatch({
+          type: "DNC_MUTATION_ERROR",
+          error: toApiError(err, `Unable to update Do-Not-Change group "${groupName}".`),
+        });
+        return null;
+      } finally {
+        dncMutatingRef.current = false;
+      }
+    },
+    [sessionId],
+  );
+
+  const deleteDoNotChangeGroup = useCallback(
+    async (groupName: string): Promise<boolean> => {
+      if (dncMutatingRef.current) return false;
+      if (stateRef.current.phase !== "in_review") return false;
+
+      dncMutatingRef.current = true;
+      const expectedRunId = runIdRef.current;
+      const syncSeq = ++dncSyncSeqRef.current;
+      dispatch({ type: "DNC_MUTATING" });
+
+      try {
+        const res = await deleteSessionDoNotChange(sessionId, groupName);
+        if (runIdRef.current !== expectedRunId || dncSyncSeqRef.current !== syncSeq) {
+          return false;
+        }
+        dispatch({ type: "DNC_MUTATION_SAVED", doNotChange: res.do_not_change });
+        return true;
+      } catch (err) {
+        if (runIdRef.current !== expectedRunId) return false;
+        dispatch({
+          type: "DNC_MUTATION_ERROR",
+          error: toApiError(err, `Unable to delete Do-Not-Change group "${groupName}".`),
+        });
+        return false;
+      } finally {
+        dncMutatingRef.current = false;
+      }
+    },
+    [sessionId],
+  );
+
   return {
     ...state,
     submitAnswers,
     decideRow,
+    addManualRow,
+    addDoNotChangeGroup,
+    updateDoNotChangeGroup,
+    deleteDoNotChangeGroup,
     reload,
     reconnectStream,
     refreshElements,

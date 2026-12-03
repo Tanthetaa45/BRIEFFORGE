@@ -5,9 +5,14 @@ import type {
   BriefResponse,
   BriefRow,
   CreateSessionInput,
+  DoNotChangeCreateRequest,
+  DoNotChangeDeleteResponse,
+  DoNotChangeMutationResponse,
+  DoNotChangeUpdateRequest,
   ElementsResponse,
   HealthResponse,
   IssuesResponse,
+  ManualRowRequest,
   RowDecisionRequest,
   SessionCreateResponse,
   SessionState,
@@ -175,6 +180,65 @@ export async function decideSessionRow(
         "Content-Type": "application/json",
       },
       body: JSON.stringify(body),
+    },
+  );
+}
+
+/** Add a reviewer-written manual brief row during review. */
+export async function addSessionManualRow(
+  sessionId: string,
+  input: ManualRowRequest,
+): Promise<BriefRow> {
+  return requestJson<BriefRow>(sessionPath(sessionId, "/rows"), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(input),
+  });
+}
+
+/** Create a custom Do-Not-Change group during review. */
+export async function addSessionDoNotChange(
+  sessionId: string,
+  input: DoNotChangeCreateRequest,
+): Promise<DoNotChangeMutationResponse> {
+  return requestJson<DoNotChangeMutationResponse>(sessionPath(sessionId, "/do-not-change"), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(input),
+  });
+}
+
+/** Update a custom Do-Not-Change group's note and/or linked element IDs during review. */
+export async function updateSessionDoNotChange(
+  sessionId: string,
+  groupName: string,
+  input: DoNotChangeUpdateRequest,
+): Promise<DoNotChangeMutationResponse> {
+  return requestJson<DoNotChangeMutationResponse>(
+    sessionPath(sessionId, `/do-not-change/${encodeURIComponent(groupName)}`),
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(input),
+    },
+  );
+}
+
+/** Delete a custom Do-Not-Change group during review (reserved groups cannot be deleted). */
+export async function deleteSessionDoNotChange(
+  sessionId: string,
+  groupName: string,
+): Promise<DoNotChangeDeleteResponse> {
+  return requestJson<DoNotChangeDeleteResponse>(
+    sessionPath(sessionId, `/do-not-change/${encodeURIComponent(groupName)}`),
+    {
+      method: "DELETE",
     },
   );
 }

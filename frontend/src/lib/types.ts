@@ -241,6 +241,37 @@ export interface RowDecisionRequest {
   new_value?: string | null;
 }
 
+export interface ManualRowRequest {
+  element: string;
+  current_value: string;
+  new_value: string;
+  location: string;
+  reason: string;
+  theme?: string;
+  element_ids?: string[];
+}
+
+export interface DoNotChangeCreateRequest {
+  group: string;
+  element_ids: string[];
+  note?: string;
+}
+
+export interface DoNotChangeUpdateRequest {
+  element_ids?: string[];
+  note?: string;
+}
+
+export interface DoNotChangeMutationResponse {
+  group: DoNotChange;
+  do_not_change: DoNotChange[];
+}
+
+export interface DoNotChangeDeleteResponse {
+  deleted: string;
+  do_not_change: DoNotChange[];
+}
+
 // ---------------------------------------------------------------------------
 // SSE analysis stream types (backend/app/graph.py, backend/app/routes/sessions.py)
 // ---------------------------------------------------------------------------

@@ -320,6 +320,10 @@ function SessionAnalysisContent() {
                 key={`${analysis.sessionId}:review`}
                 session={analysis}
                 onDecideRow={analysis.decideRow}
+                onAddManualRow={analysis.addManualRow}
+                onAddDoNotChangeGroup={analysis.addDoNotChangeGroup}
+                onUpdateDoNotChangeGroup={analysis.updateDoNotChangeGroup}
+                onDeleteDoNotChangeGroup={analysis.deleteDoNotChangeGroup}
                 onInspectElement={(elementId) => artworkRef.current?.focusElement(elementId)}
               />
             ) : null}

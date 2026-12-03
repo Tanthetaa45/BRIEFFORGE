@@ -7,8 +7,8 @@ import {
   Crosshair,
   Lock,
   Pencil,
+  Plus,
   Save,
-  ShieldCheck,
   X,
   XCircle,
 } from "lucide-react";
@@ -24,14 +24,27 @@ import {
 import type { AnalysisSessionState } from "@/lib/use-analysis-session";
 import type {
   BriefRow,
+  DoNotChange,
+  DoNotChangeCreateRequest,
+  DoNotChangeUpdateRequest,
+  ManualRowRequest,
   RowDecisionRequest,
   RowOrigin,
   RowStatus,
 } from "@/lib/types";
+import { DoNotChangeManager } from "./DoNotChangeManager";
+import { ManualRowForm } from "./ManualRowForm";
 
 interface BriefReviewWorkspaceProps {
   session: AnalysisSessionState;
   onDecideRow: (rowId: string, decision: RowDecisionRequest) => Promise<BriefRow | null>;
+  onAddManualRow: (input: ManualRowRequest) => Promise<BriefRow | null>;
+  onAddDoNotChangeGroup: (input: DoNotChangeCreateRequest) => Promise<DoNotChange | null>;
+  onUpdateDoNotChangeGroup: (
+    groupName: string,
+    input: DoNotChangeUpdateRequest,
+  ) => Promise<DoNotChange | null>;
+  onDeleteDoNotChangeGroup: (groupName: string) => Promise<boolean>;
   onInspectElement: (elementId: string) => void;
 }
 
@@ -117,13 +130,18 @@ function rowBorderClass(status: RowStatus): string {
 export function BriefReviewWorkspace({
   session,
   onDecideRow,
+  onAddManualRow,
+  onAddDoNotChangeGroup,
+  onUpdateDoNotChangeGroup,
+  onDeleteDoNotChangeGroup,
   onInspectElement,
 }: BriefReviewWorkspaceProps) {
   const isFinal = session.phase === "final";
   const isInteractive = session.phase === "in_review";
   const finalVersion = session.sessionState?.final_version ?? 0;
 
-  // Transient local UI state only (unsaved edits + inline reject confirmation).
+  // Transient local UI state only (unsaved edits + inline reject confirmation + manual form toggle).
+  const [showManualForm, setShowManualForm] = useState(false);
   const [editingRowId, setEditingRowId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState("");
   const [editValidationError, setEditValidationError] = useState<string | null>(null);
@@ -224,6 +242,18 @@ export function BriefReviewWorkspace({
               <Badge tone="warning">{progress.pending} pending</Badge>
             )
           }
+          action={
+            isInteractive && !showManualForm ? (
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<Plus className="h-3.5 w-3.5" />}
+                onClick={() => setShowManualForm(true)}
+              >
+                Add Manual Row
+              </Button>
+            ) : null
+          }
         />
 
         {/* Progress Summary Strip */}
@@ -300,6 +330,19 @@ export function BriefReviewWorkspace({
             </div>
           </dl>
         </div>
+
+        {/* Manual Row Creation Form */}
+        {isInteractive && showManualForm ? (
+          <div className="border-b border-line-muted p-6">
+            <ManualRowForm
+              elements={session.elements}
+              submitting={session.manualRowSubmitting}
+              apiError={session.manualRowError}
+              onSubmit={onAddManualRow}
+              onCancel={() => setShowManualForm(false)}
+            />
+          </div>
+        ) : null}
 
         {/* Row List */}
         {session.rows.length === 0 ? (
@@ -545,57 +588,18 @@ export function BriefReviewWorkspace({
         )}
       </Card>
 
-      {/* Do-Not-Change Protected Groups */}
-      <Card>
-        <CardHeader
-          title="Do-Not-Change Elements"
-          description="Protected artwork groups that the designer must leave untouched (including rejected rows)."
-          badge={
-            <Badge tone="neutral">
-              <ShieldCheck className="h-3 w-3" />
-              {session.doNotChange.length} groups
-            </Badge>
-          }
-        />
-
-        {session.doNotChange.length === 0 ? (
-          <div className="p-6 text-xs text-ink-muted">No Do-Not-Change groups recorded.</div>
-        ) : (
-          <div className="grid grid-cols-1 gap-3 p-6 md:grid-cols-2">
-            {session.doNotChange.map((group) => (
-              <div
-                key={group.group}
-                className="space-y-2 rounded-lg border border-line bg-surface-secondary p-4"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-ink">{group.group}</p>
-                  <span className="font-mono text-[11px] text-ink-muted">
-                    {group.element_ids.length} element{group.element_ids.length === 1 ? "" : "s"}
-                  </span>
-                </div>
-                {group.note ? <p className="text-[11px] text-ink-muted">{group.note}</p> : null}
-                {group.items.length > 0 ? (
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {group.items.slice(0, 8).map((item, idx) => (
-                      <span
-                        key={`${group.group}-${idx}`}
-                        className="max-w-full truncate rounded border border-line bg-surface px-2 py-0.5 text-[11px] text-ink-secondary"
-                      >
-                        {item}
-                      </span>
-                    ))}
-                    {group.items.length > 8 ? (
-                      <span className="rounded px-1.5 py-0.5 text-[11px] text-ink-subtle">
-                        +{group.items.length - 8} more
-                      </span>
-                    ) : null}
-                  </div>
-                ) : null}
-              </div>
-            ))}
-          </div>
-        )}
-      </Card>
+      {/* Do-Not-Change Protected Groups Manager */}
+      <DoNotChangeManager
+        groups={session.doNotChange}
+        elements={session.elements}
+        isInteractive={isInteractive}
+        mutating={session.dncMutating}
+        apiError={session.dncError}
+        onAddGroup={onAddDoNotChangeGroup}
+        onUpdateGroup={onUpdateDoNotChangeGroup}
+        onDeleteGroup={onDeleteDoNotChangeGroup}
+        onInspectElement={onInspectElement}
+      />
     </div>
   );
 }
