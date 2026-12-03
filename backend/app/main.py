@@ -24,7 +24,13 @@ from .routes import export, review, sessions
 
 app = FastAPI(title="BriefForge", version="0.1.0")
 # Only the frontend's origin may call the API from a browser (curl/tests are unaffected by CORS).
-app.add_middleware(CORSMiddleware, allow_origins=[ALLOWED_ORIGIN], allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[ALLOWED_ORIGIN],
+    allow_methods=["*"],
+    allow_headers=["*"],
+    expose_headers=["Content-Disposition", "X-BriefForge-Final-Version"],
+)
 
 app.include_router(sessions.router)   # Anirban
 app.include_router(review.router)     # Anirban

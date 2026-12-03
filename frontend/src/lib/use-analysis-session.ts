@@ -3,10 +3,17 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import {
   ApiError,
+  addSessionDoNotChange,
+  addSessionManualRow,
+  decideSessionRow,
+  deleteSessionDoNotChange,
+  finalizeSession,
+  getSessionBrief,
   getSessionElements,
   getSessionIssues,
   getSessionState,
   submitSessionAnswers,
+  updateSessionDoNotChange,
 } from "./api";
 import { SseError, subscribeAnalyzeStream } from "./sse";
 import type { AnalyzeStreamSubscription } from "./sse";
@@ -17,14 +24,20 @@ import type {
   BriefRow,
   Conflict,
   DoNotChange,
+  DoNotChangeCreateRequest,
+  DoNotChangeUpdateRequest,
   EmailChange,
   ElementsResponse,
   ErrorEventPayload,
+  FinalSnapshot,
+  FinalizeResponse,
   ImpliedChange,
   IssuesResponse,
   Locator,
+  ManualRowRequest,
   PageSize,
   Question,
+  RowDecisionRequest,
   Sentence,
   SessionState,
   SessionStatus,
@@ -102,11 +115,39 @@ export interface AnalysisSessionState {
 
   // Answer submission lifecycle
   answerSubmission: AnswerSubmissionState;
+
+  // Per-row review decision lifecycle (keyed by row ID)
+  rowDecisionPending: Record<string, boolean>;
+  rowDecisionErrors: Record<string, ApiError>;
+
+  // Manual row creation, Do-Not-Change, and finalization lifecycle
+  manualRowSubmitting: boolean;
+  manualRowError: ApiError | null;
+  dncMutating: boolean;
+  dncError: ApiError | null;
+  finalizing: boolean;
+  finalizeError: ApiError | null;
+  finalSnapshot: FinalSnapshot | null;
 }
 
 export interface UseAnalysisSessionResult extends AnalysisSessionState {
   /** Submit answers / conflict resolutions via POST /answers and resume /analyze over SSE. */
   submitAnswers: (answers: Record<string, string>) => Promise<boolean>;
+  /** Persist a row review decision (PATCH /rows/{id}); returns updated BriefRow or null on failure. */
+  decideRow: (rowId: string, decision: RowDecisionRequest) => Promise<BriefRow | null>;
+  /** Create a reviewer-written manual row (POST /rows); returns created BriefRow or null on failure. */
+  addManualRow: (input: ManualRowRequest) => Promise<BriefRow | null>;
+  /** Create a custom Do-Not-Change group (POST /do-not-change). */
+  addDoNotChangeGroup: (input: DoNotChangeCreateRequest) => Promise<DoNotChange | null>;
+  /** Update a custom Do-Not-Change group (PATCH /do-not-change/{group}). */
+  updateDoNotChangeGroup: (
+    groupName: string,
+    input: DoNotChangeUpdateRequest,
+  ) => Promise<DoNotChange | null>;
+  /** Delete a custom Do-Not-Change group (DELETE /do-not-change/{group}). */
+  deleteDoNotChangeGroup: (groupName: string) => Promise<boolean>;
+  /** Finalize and lock the brief (POST /finalize); hydrates immutable snapshot on success. */
+  finalizeBrief: () => Promise<FinalizeResponse | null>;
   /** Re-fetch GET /state and re-enter the appropriate phase (safe for load-error recovery). */
   reload: () => void;
   /**
@@ -153,6 +194,15 @@ export function createInitialAnalysisState(sessionId: string): AnalysisSessionSt
     parseErrors: [],
     unknownStages: [],
     answerSubmission: { status: "idle" },
+    rowDecisionPending: {},
+    rowDecisionErrors: {},
+    manualRowSubmitting: false,
+    manualRowError: null,
+    dncMutating: false,
+    dncError: null,
+    finalizing: false,
+    finalizeError: null,
+    finalSnapshot: null,
   };
 }
 
@@ -290,6 +340,10 @@ export function hydrateFromSessionState(
     answers: sessionState.answers ?? prev.answers,
     rows: sessionState.rows ?? prev.rows,
     doNotChange: sessionState.do_not_change ?? prev.doNotChange,
+    finalSnapshot:
+      sessionState.final_snapshot !== undefined
+        ? sessionState.final_snapshot
+        : prev.finalSnapshot,
     apiError: null,
     apiErrorSource: null,
     pipelineError: null,
@@ -482,7 +536,20 @@ export type AnalysisSessionAction =
   | { type: "STREAM_TRANSPORT_ERROR"; error: SseError; reconnecting: boolean }
   | { type: "ANSWERS_SUBMITTING" }
   | { type: "ANSWERS_SUBMITTED"; status: SessionStatus; answers: Record<string, string> }
-  | { type: "ANSWERS_ERROR"; error: ApiError };
+  | { type: "ANSWERS_ERROR"; error: ApiError }
+  | { type: "ROW_DECISION_PENDING"; rowId: string }
+  | { type: "ROW_DECISION_SAVED"; row: BriefRow }
+  | { type: "ROW_DECISION_ERROR"; rowId: string; error: ApiError }
+  | { type: "DO_NOT_CHANGE_SYNCED"; doNotChange: DoNotChange[] }
+  | { type: "MANUAL_ROW_SUBMITTING" }
+  | { type: "MANUAL_ROW_ADDED"; row: BriefRow }
+  | { type: "MANUAL_ROW_ERROR"; error: ApiError }
+  | { type: "DNC_MUTATING" }
+  | { type: "DNC_MUTATION_SAVED"; doNotChange: DoNotChange[] }
+  | { type: "DNC_MUTATION_ERROR"; error: ApiError }
+  | { type: "FINALIZING" }
+  | { type: "FINALIZED"; finalVersion: number; sessionState: SessionState | null }
+  | { type: "FINALIZE_ERROR"; error: ApiError };
 
 export function analysisSessionReducer(
   state: AnalysisSessionState,
@@ -631,6 +698,129 @@ export function analysisSessionReducer(
         ...state,
         answerSubmission: { status: "error", error: action.error },
       };
+
+    case "ROW_DECISION_PENDING": {
+      const nextErrors = { ...state.rowDecisionErrors };
+      delete nextErrors[action.rowId];
+      return {
+        ...state,
+        rowDecisionPending: { ...state.rowDecisionPending, [action.rowId]: true },
+        rowDecisionErrors: nextErrors,
+      };
+    }
+
+    case "ROW_DECISION_SAVED": {
+      const nextPending = { ...state.rowDecisionPending };
+      delete nextPending[action.row.id];
+      const nextErrors = { ...state.rowDecisionErrors };
+      delete nextErrors[action.row.id];
+      return {
+        ...state,
+        rows: state.rows.map((r) => (r.id === action.row.id ? action.row : r)),
+        rowDecisionPending: nextPending,
+        rowDecisionErrors: nextErrors,
+      };
+    }
+
+    case "ROW_DECISION_ERROR": {
+      const nextPending = { ...state.rowDecisionPending };
+      delete nextPending[action.rowId];
+      return {
+        ...state,
+        rowDecisionPending: nextPending,
+        rowDecisionErrors: { ...state.rowDecisionErrors, [action.rowId]: action.error },
+      };
+    }
+
+    case "DO_NOT_CHANGE_SYNCED":
+      return {
+        ...state,
+        doNotChange: action.doNotChange,
+      };
+
+    case "MANUAL_ROW_SUBMITTING":
+      return {
+        ...state,
+        manualRowSubmitting: true,
+        manualRowError: null,
+      };
+
+    case "MANUAL_ROW_ADDED":
+      return {
+        ...state,
+        manualRowSubmitting: false,
+        manualRowError: null,
+        rows: [...state.rows, action.row],
+      };
+
+    case "MANUAL_ROW_ERROR":
+      return {
+        ...state,
+        manualRowSubmitting: false,
+        manualRowError: action.error,
+      };
+
+    case "DNC_MUTATING":
+      return {
+        ...state,
+        dncMutating: true,
+        dncError: null,
+      };
+
+    case "DNC_MUTATION_SAVED":
+      return {
+        ...state,
+        dncMutating: false,
+        dncError: null,
+        doNotChange: action.doNotChange,
+      };
+
+    case "DNC_MUTATION_ERROR":
+      return {
+        ...state,
+        dncMutating: false,
+        dncError: action.error,
+      };
+
+    case "FINALIZING":
+      return {
+        ...state,
+        finalizing: true,
+        finalizeError: null,
+      };
+
+    case "FINALIZED": {
+      if (action.sessionState) {
+        const hydrated = hydrateFromSessionState(state, action.sessionState);
+        return {
+          ...hydrated,
+          phase: "final",
+          finalizing: false,
+          finalizeError: null,
+        };
+      }
+      return {
+        ...state,
+        phase: "final",
+        finalizing: false,
+        finalizeError: null,
+        currentStage: "done",
+        completedStages: appendStage(
+          appendStage(appendStage(state.completedStages, "review"), "finalize"),
+          "done",
+        ),
+        sessionState: state.sessionState
+          ? { ...state.sessionState, status: "final", final_version: action.finalVersion }
+          : null,
+      };
+    }
+
+    case "FINALIZE_ERROR":
+      return {
+        ...state,
+        finalizing: false,
+        finalizeError: action.error,
+      };
   }
 }
 
@@ -657,6 +847,11 @@ export function useAnalysisSession(sessionId: string): UseAnalysisSessionResult 
   const runIdRef = useRef(0);
   const subscriptionRef = useRef<AnalyzeStreamSubscription | null>(null);
   const submittingRef = useRef(false);
+  const manualRowSubmittingRef = useRef(false);
+  const dncMutatingRef = useRef(false);
+  const finalizingRef = useRef(false);
+  const pendingRowIdsRef = useRef<Set<string>>(new Set());
+  const dncSyncSeqRef = useRef(0);
   const stateRef = useRef(state);
   useEffect(() => {
     stateRef.current = state;
@@ -781,6 +976,11 @@ export function useAnalysisSession(sessionId: string): UseAnalysisSessionResult 
     const runId = ++runIdRef.current;
     closeActiveStream();
     submittingRef.current = false;
+    manualRowSubmittingRef.current = false;
+    dncMutatingRef.current = false;
+    finalizingRef.current = false;
+    pendingRowIdsRef.current.clear();
+    dncSyncSeqRef.current += 1;
 
     let active = true;
 
@@ -916,9 +1116,235 @@ export function useAnalysisSession(sessionId: string): UseAnalysisSessionResult 
     await fetchElementsForRun(sessionId, runIdRef.current);
   }, [sessionId, fetchElementsForRun]);
 
+  const decideRow = useCallback(
+    async (rowId: string, decision: RowDecisionRequest): Promise<BriefRow | null> => {
+      // Prevent concurrent PATCH requests on the same row.
+      if (pendingRowIdsRef.current.has(rowId)) {
+        return null;
+      }
+      if (stateRef.current.phase !== "in_review") {
+        return null;
+      }
+
+      pendingRowIdsRef.current.add(rowId);
+      const expectedRunId = runIdRef.current;
+      dispatch({ type: "ROW_DECISION_PENDING", rowId });
+
+      try {
+        const updatedRow = await decideSessionRow(sessionId, rowId, decision);
+        if (runIdRef.current !== expectedRunId) {
+          return null;
+        }
+
+        dispatch({ type: "ROW_DECISION_SAVED", row: updatedRow });
+
+        // Rejecting a row with linked artwork elements moves them into the backend's
+        // "Rejected changes" Do-Not-Change group. Refresh only `do_not_change` (never
+        // overwriting `rows`) and guard with a monotonic sequence against stale responses.
+        if (decision.status === "rejected" && updatedRow.element_ids.length > 0) {
+          const syncSeq = ++dncSyncSeqRef.current;
+          void getSessionBrief(sessionId)
+            .then((brief) => {
+              if (runIdRef.current !== expectedRunId || dncSyncSeqRef.current !== syncSeq) {
+                return;
+              }
+              dispatch({ type: "DO_NOT_CHANGE_SYNCED", doNotChange: brief.do_not_change });
+            })
+            .catch(() => {
+              // Non-fatal: row rejection succeeded and persisted; DNC will sync on next reload.
+            });
+        }
+
+        return updatedRow;
+      } catch (err) {
+        if (runIdRef.current !== expectedRunId) {
+          return null;
+        }
+        dispatch({
+          type: "ROW_DECISION_ERROR",
+          rowId,
+          error: toApiError(err, `Unable to update row ${rowId}.`),
+        });
+        return null;
+      } finally {
+        pendingRowIdsRef.current.delete(rowId);
+      }
+    },
+    [sessionId],
+  );
+
+  const addManualRow = useCallback(
+    async (input: ManualRowRequest): Promise<BriefRow | null> => {
+      if (manualRowSubmittingRef.current) return null;
+      if (stateRef.current.phase !== "in_review") return null;
+
+      manualRowSubmittingRef.current = true;
+      const expectedRunId = runIdRef.current;
+      dispatch({ type: "MANUAL_ROW_SUBMITTING" });
+
+      try {
+        const created = await addSessionManualRow(sessionId, input);
+        if (runIdRef.current !== expectedRunId) return null;
+        dispatch({ type: "MANUAL_ROW_ADDED", row: created });
+        return created;
+      } catch (err) {
+        if (runIdRef.current !== expectedRunId) return null;
+        dispatch({
+          type: "MANUAL_ROW_ERROR",
+          error: toApiError(err, "Unable to add manual brief row."),
+        });
+        return null;
+      } finally {
+        manualRowSubmittingRef.current = false;
+      }
+    },
+    [sessionId],
+  );
+
+  const addDoNotChangeGroup = useCallback(
+    async (input: DoNotChangeCreateRequest): Promise<DoNotChange | null> => {
+      if (dncMutatingRef.current) return null;
+      if (stateRef.current.phase !== "in_review") return null;
+
+      dncMutatingRef.current = true;
+      const expectedRunId = runIdRef.current;
+      const syncSeq = ++dncSyncSeqRef.current;
+      dispatch({ type: "DNC_MUTATING" });
+
+      try {
+        const res = await addSessionDoNotChange(sessionId, input);
+        if (runIdRef.current !== expectedRunId || dncSyncSeqRef.current !== syncSeq) {
+          return null;
+        }
+        dispatch({ type: "DNC_MUTATION_SAVED", doNotChange: res.do_not_change });
+        return res.group;
+      } catch (err) {
+        if (runIdRef.current !== expectedRunId) return null;
+        dispatch({
+          type: "DNC_MUTATION_ERROR",
+          error: toApiError(err, "Unable to create Do-Not-Change group."),
+        });
+        return null;
+      } finally {
+        dncMutatingRef.current = false;
+      }
+    },
+    [sessionId],
+  );
+
+  const updateDoNotChangeGroup = useCallback(
+    async (
+      groupName: string,
+      input: DoNotChangeUpdateRequest,
+    ): Promise<DoNotChange | null> => {
+      if (dncMutatingRef.current) return null;
+      if (stateRef.current.phase !== "in_review") return null;
+
+      dncMutatingRef.current = true;
+      const expectedRunId = runIdRef.current;
+      const syncSeq = ++dncSyncSeqRef.current;
+      dispatch({ type: "DNC_MUTATING" });
+
+      try {
+        const res = await updateSessionDoNotChange(sessionId, groupName, input);
+        if (runIdRef.current !== expectedRunId || dncSyncSeqRef.current !== syncSeq) {
+          return null;
+        }
+        dispatch({ type: "DNC_MUTATION_SAVED", doNotChange: res.do_not_change });
+        return res.group;
+      } catch (err) {
+        if (runIdRef.current !== expectedRunId) return null;
+        dispatch({
+          type: "DNC_MUTATION_ERROR",
+          error: toApiError(err, `Unable to update Do-Not-Change group "${groupName}".`),
+        });
+        return null;
+      } finally {
+        dncMutatingRef.current = false;
+      }
+    },
+    [sessionId],
+  );
+
+  const deleteDoNotChangeGroup = useCallback(
+    async (groupName: string): Promise<boolean> => {
+      if (dncMutatingRef.current) return false;
+      if (stateRef.current.phase !== "in_review") return false;
+
+      dncMutatingRef.current = true;
+      const expectedRunId = runIdRef.current;
+      const syncSeq = ++dncSyncSeqRef.current;
+      dispatch({ type: "DNC_MUTATING" });
+
+      try {
+        const res = await deleteSessionDoNotChange(sessionId, groupName);
+        if (runIdRef.current !== expectedRunId || dncSyncSeqRef.current !== syncSeq) {
+          return false;
+        }
+        dispatch({ type: "DNC_MUTATION_SAVED", doNotChange: res.do_not_change });
+        return true;
+      } catch (err) {
+        if (runIdRef.current !== expectedRunId) return false;
+        dispatch({
+          type: "DNC_MUTATION_ERROR",
+          error: toApiError(err, `Unable to delete Do-Not-Change group "${groupName}".`),
+        });
+        return false;
+      } finally {
+        dncMutatingRef.current = false;
+      }
+    },
+    [sessionId],
+  );
+
+  const finalizeBrief = useCallback(async (): Promise<FinalizeResponse | null> => {
+    if (finalizingRef.current) return null;
+    if (stateRef.current.phase !== "in_review") return null;
+
+    finalizingRef.current = true;
+    const expectedRunId = runIdRef.current;
+    dispatch({ type: "FINALIZING" });
+
+    try {
+      const res = await finalizeSession(sessionId);
+      if (runIdRef.current !== expectedRunId) return null;
+
+      // Hydrate authoritative finalized state (including immutable final_snapshot) from backend.
+      let freshState: SessionState | null = null;
+      try {
+        freshState = await getSessionState(sessionId);
+      } catch {
+        // Fallback to local status/version update if follow-up GET /state fails transiently.
+      }
+      if (runIdRef.current !== expectedRunId) return null;
+
+      dispatch({
+        type: "FINALIZED",
+        finalVersion: res.final_version,
+        sessionState: freshState,
+      });
+      return res;
+    } catch (err) {
+      if (runIdRef.current !== expectedRunId) return null;
+      dispatch({
+        type: "FINALIZE_ERROR",
+        error: toApiError(err, "Unable to finalize revision brief."),
+      });
+      return null;
+    } finally {
+      finalizingRef.current = false;
+    }
+  }, [sessionId]);
+
   return {
     ...state,
     submitAnswers,
+    decideRow,
+    addManualRow,
+    addDoNotChangeGroup,
+    updateDoNotChangeGroup,
+    deleteDoNotChangeGroup,
+    finalizeBrief,
     reload,
     reconnectStream,
     refreshElements,

@@ -10,12 +10,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useRef } from "react";
 import { AnalysisSummary } from "@/components/analysis/AnalysisSummary";
 import { AnalysisTimeline } from "@/components/analysis/AnalysisTimeline";
 import { ResolutionPanel } from "@/components/analysis/ResolutionPanel";
-import { ReviewHandoffPreview } from "@/components/analysis/ReviewHandoffPreview";
 import { ArtworkInspectionSection } from "@/components/artwork/ArtworkInspectionSection";
+import type { ArtworkInspectionHandle } from "@/components/artwork/ArtworkInspectionSection";
+import { BriefReviewWorkspace } from "@/components/review/BriefReviewWorkspace";
 import { AppShell } from "@/components/layout/AppShell";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
@@ -131,6 +132,7 @@ function SessionAnalysisContent() {
   const sessionId = params.sessionId;
   const { session: activeMeta } = useSession();
   const analysis = useAnalysisSession(sessionId);
+  const artworkRef = useRef<ArtworkInspectionHandle>(null);
 
   const matchedMeta = activeMeta?.sessionId === sessionId ? activeMeta : null;
   const { title, subtitle } = shellCopyForPhase(analysis.phase);
@@ -312,13 +314,24 @@ function SessionAnalysisContent() {
               />
             ) : null}
 
-            {/* Review Handoff Preview when in_review or final */}
+            {/* Interactive Brief Review Workspace when in_review or final */}
             {analysis.phase === "in_review" || analysis.phase === "final" ? (
-              <ReviewHandoffPreview session={analysis} />
+              <BriefReviewWorkspace
+                key={`${analysis.sessionId}:review`}
+                session={analysis}
+                onDecideRow={analysis.decideRow}
+                onAddManualRow={analysis.addManualRow}
+                onAddDoNotChangeGroup={analysis.addDoNotChangeGroup}
+                onUpdateDoNotChangeGroup={analysis.updateDoNotChangeGroup}
+                onDeleteDoNotChangeGroup={analysis.deleteDoNotChangeGroup}
+                onFinalize={analysis.finalizeBrief}
+                onInspectElement={(elementId) => artworkRef.current?.focusElement(elementId)}
+              />
             ) : null}
 
             {/* Interactive Artwork Viewer & Element Inspector */}
             <ArtworkInspectionSection
+              ref={artworkRef}
               key={analysis.sessionId}
               session={analysis}
               onRefreshElements={() => void analysis.refreshElements()}

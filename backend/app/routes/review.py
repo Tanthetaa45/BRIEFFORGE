@@ -52,6 +52,19 @@ class ManualRowRequest(BaseModel):
     element_ids: list[str] = Field(default_factory=list)
 
 
+class DoNotChangeCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    group: str
+    element_ids: list[str]
+    note: str = ""
+
+
+class DoNotChangeUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    element_ids: list[str] | None = None
+    note: str | None = None
+
+
 def _load_state(session_id: str, action: str) -> graph.AgentState:
     """Load session state via graph.py, mapping unknown sessions to 404 and failures to 500."""
     try:
@@ -176,6 +189,111 @@ def add_session_manual_row(session_id: str, body: ManualRowRequest) -> dict[str,
     except Exception as exc:  # noqa: BLE001 — never expose internal stack traces to the UI
         log.exception("Failed to add manual row for session %s", session_id)
         raise HTTPException(status_code=500, detail="Could not add manual row.") from exc
+
+
+@router.post("/{session_id}/do-not-change")
+def add_session_do_not_change(
+    session_id: str, body: DoNotChangeCreateRequest
+) -> dict[str, Any]:
+    """Create a custom Do-Not-Change group during review."""
+    state = _load_state(session_id, "create Do-Not-Change group")
+    session_status = state.get("status")
+    if session_status == "final":
+        raise HTTPException(
+            status_code=400,
+            detail="The brief is finalized and locked; Do-Not-Change groups can no longer be modified.",
+        )
+    if session_status != "in_review":
+        raise HTTPException(
+            status_code=400,
+            detail="Do-Not-Change groups can only be modified while the session is in review.",
+        )
+
+    try:
+        created, all_groups = graph.add_do_not_change_group(
+            session_id,
+            body.group,
+            body.element_ids,
+            note=body.note,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=f"Session '{session_id}' not found.") from exc
+    except graph.ConflictError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001 — never expose internal stack traces to the UI
+        log.exception("Failed to create Do-Not-Change group for session %s", session_id)
+        raise HTTPException(status_code=500, detail="Could not create Do-Not-Change group.") from exc
+
+    return {"group": created, "do_not_change": all_groups}
+
+
+@router.patch("/{session_id}/do-not-change/{group}")
+def update_session_do_not_change(
+    session_id: str, group: str, body: DoNotChangeUpdateRequest
+) -> dict[str, Any]:
+    """Update a custom Do-Not-Change group's note and/or element IDs during review."""
+    state = _load_state(session_id, "update Do-Not-Change group")
+    session_status = state.get("status")
+    if session_status == "final":
+        raise HTTPException(
+            status_code=400,
+            detail="The brief is finalized and locked; Do-Not-Change groups can no longer be modified.",
+        )
+    if session_status != "in_review":
+        raise HTTPException(
+            status_code=400,
+            detail="Do-Not-Change groups can only be modified while the session is in review.",
+        )
+
+    try:
+        updated, all_groups = graph.update_do_not_change_group(
+            session_id,
+            group,
+            element_ids=body.element_ids,
+            note=body.note,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=f"Do-Not-Change group '{group}' not found.") from exc
+    except graph.ConflictError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001 — never expose internal stack traces to the UI
+        log.exception("Failed to update Do-Not-Change group %s for session %s", group, session_id)
+        raise HTTPException(status_code=500, detail="Could not update Do-Not-Change group.") from exc
+
+    return {"group": updated, "do_not_change": all_groups}
+
+
+@router.delete("/{session_id}/do-not-change/{group}")
+def delete_session_do_not_change(session_id: str, group: str) -> dict[str, Any]:
+    """Delete a custom Do-Not-Change group during review (reserved groups cannot be deleted)."""
+    state = _load_state(session_id, "delete Do-Not-Change group")
+    session_status = state.get("status")
+    if session_status == "final":
+        raise HTTPException(
+            status_code=400,
+            detail="The brief is finalized and locked; Do-Not-Change groups can no longer be modified.",
+        )
+    if session_status != "in_review":
+        raise HTTPException(
+            status_code=400,
+            detail="Do-Not-Change groups can only be modified while the session is in review.",
+        )
+
+    try:
+        deleted, remaining = graph.delete_do_not_change_group(session_id, group)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=f"Do-Not-Change group '{group}' not found.") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001 — never expose internal stack traces to the UI
+        log.exception("Failed to delete Do-Not-Change group %s for session %s", group, session_id)
+        raise HTTPException(status_code=500, detail="Could not delete Do-Not-Change group.") from exc
+
+    return {"deleted": deleted, "do_not_change": remaining}
 
 
 @router.post("/{session_id}/finalize", response_model=None)

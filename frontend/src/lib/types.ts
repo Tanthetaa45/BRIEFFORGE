@@ -148,6 +148,8 @@ export interface Question {
 
 export type RowStatus = "pending" | "accepted" | "edited" | "rejected" | "deferred";
 
+export type RowDecisionStatus = Exclude<RowStatus, "pending">;
+
 export type RowOrigin = "requested" | "implied" | "ai_suggested" | "from_answer" | "manual";
 
 export interface BriefRow {
@@ -175,10 +177,18 @@ export interface DoNotChange {
   note: string;
 }
 
+export interface FinalSnapshot {
+  final_version: number;
+  finalized_at: string;
+  rows: BriefRow[];
+  do_not_change: DoNotChange[];
+}
+
 export interface SessionState {
   session_id: string;
   status: SessionStatus;
   final_version: number;
+  final_snapshot?: FinalSnapshot | null;
   email_text?: string;
   pdf_hash?: string;
   is_sample?: boolean;
@@ -233,6 +243,48 @@ export interface AnswersRequest {
 export interface AnswersResponse {
   status: SessionStatus;
 }
+
+export interface RowDecisionRequest {
+  status: RowDecisionStatus;
+  new_value?: string | null;
+}
+
+export interface ManualRowRequest {
+  element: string;
+  current_value: string;
+  new_value: string;
+  location: string;
+  reason: string;
+  theme?: string;
+  element_ids?: string[];
+}
+
+export interface DoNotChangeCreateRequest {
+  group: string;
+  element_ids: string[];
+  note?: string;
+}
+
+export interface DoNotChangeUpdateRequest {
+  element_ids?: string[];
+  note?: string;
+}
+
+export interface DoNotChangeMutationResponse {
+  group: DoNotChange;
+  do_not_change: DoNotChange[];
+}
+
+export interface DoNotChangeDeleteResponse {
+  deleted: string;
+  do_not_change: DoNotChange[];
+}
+
+export interface FinalizeResponse {
+  final_version: number;
+}
+
+export type ExportFormat = "pdf" | "xlsx" | "csv" | "png";
 
 // ---------------------------------------------------------------------------
 // SSE analysis stream types (backend/app/graph.py, backend/app/routes/sessions.py)
