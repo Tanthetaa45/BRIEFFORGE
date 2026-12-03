@@ -15,14 +15,14 @@
 :root {
   color-scheme: light;
 
-  /* Application & surface hierarchy (Baby Pink / Rose Light) */
-  --bg-app: #fff6f9;
-  --surface-primary: #ffffff;
-  --surface-secondary: #fff0f5;
-  --surface-elevated: #ffffff;
-  --surface-hover: #fce7f3;
-  --surface-input: #ffffff;
-  --surface-disabled: #fdf2f8;
+  /* Application & surface hierarchy (Vivid Baby Pink + Crimson + Black Light Theme) */
+  --bg-app: #ffd4e7;
+  --surface-primary: #fff0f7;
+  --surface-secondary: #ffe0ee;
+  --surface-elevated: #fff7fb;
+  --surface-hover: #ffc7df;
+  --surface-input: #fff7fb;
+  --surface-disabled: #ffdce9;
 
   /* Brand mark */
   --brand-mark-bg: #14070c;
@@ -30,49 +30,49 @@
 
   /* Text hierarchy */
   --text-primary: #14070c;
-  --text-secondary: #4a2030;
-  --text-muted: #7c3f58;
-  --text-subtle: #a86c84;
+  --text-secondary: #4a1529;
+  --text-muted: #7a2948;
+  --text-subtle: #9e4365;
 
   /* Borders */
-  --border-subtle: #f5d0de;
-  --border-muted: #fce7f3;
-  --border-strong: #f0abc6;
+  --border-subtle: #f49ec3;
+  --border-muted: #f9bfd8;
+  --border-strong: #eb73a9;
 
   /* Accent & focus (Crimson) */
   --accent: #dc143c;
   --accent-hover: #be123c;
   --accent-fg: #ffffff;
-  --accent-soft: #fff0f5;
-  --accent-border: #f9a8d4;
+  --accent-soft: #ffdae9;
+  --accent-border: #f06aa4;
   --accent-text: #be123c;
-  --ring-focus: rgba(220, 20, 60, 0.28);
+  --ring-focus: rgba(220, 20, 60, 0.34);
 
   /* Semantic statuses */
   --status-success-bg: #ecfdf5;
-  --status-success-border: #a7f3d0;
+  --status-success-border: #6ee7b7;
   --status-success-text: #065f46;
   --status-success-icon: #059669;
   --status-success-solid: #059669;
 
   --status-warning-bg: #fffbeb;
-  --status-warning-border: #fde68a;
+  --status-warning-border: #fcd34d;
   --status-warning-text: #92400e;
   --status-warning-icon: #d97706;
 
-  --status-error-bg: #fff1f2;
-  --status-error-border: #fda4af;
+  --status-error-bg: #ffe4eb;
+  --status-error-border: #fb7185;
   --status-error-text: #9f1239;
   --status-error-icon: #dc143c;
-  --status-error-hover: #ffe4e6;
+  --status-error-hover: #fecdd8;
 
-  --status-info-bg: #fdf2f8;
-  --status-info-border: #f9a8d4;
+  --status-info-bg: #ffd9ea;
+  --status-info-border: #f472b6;
   --status-info-text: #9d174d;
   --status-info-icon: #db2777;
 
   /* Elevation */
-  --shadow-card: 0 1px 2px rgba(20, 7, 12, 0.05);
+  --shadow-card: 0 2px 8px rgba(136, 19, 55, 0.09);
 }
 
 .dark {

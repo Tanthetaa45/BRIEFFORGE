@@ -202,6 +202,29 @@ export function HeroCanvas() {
     let pointerY = 0;
     let scrollFactor = 0;
 
+    const applyPalette = () => {
+      const dark = document.documentElement.classList.contains("dark");
+      outerMat.color.setHex(dark ? 0xfbcfe8 : 0x14070c);
+      outerMat.opacity = dark ? 0.94 : 0.88;
+      bodyMat.color.setHex(dark ? 0x16040a : 0xffb3d6);
+      bodyMat.opacity = dark ? 0.62 : 0.42;
+      innerMat.color.setHex(dark ? 0xdc143c : 0xe11d48);
+      innerMat.opacity = dark ? 0.24 : 0.22;
+      innerEdgeMat.color.setHex(dark ? 0xfb7185 : 0x9f1239);
+      frontFrameMat.color.setHex(dark ? 0xf43f5e : 0xbe123c);
+      sealMat.color.setHex(dark ? 0xf9a8d4 : 0xdc143c);
+      weightStripMat.color.setHex(dark ? 0xfbcfe8 : 0x14070c);
+      ringMat.color.setHex(dark ? 0xfbcfe8 : 0x9f1239);
+      ringMat.opacity = dark ? 0.55 : 0.45;
+    };
+
+    applyPalette();
+    const themeObserver = new MutationObserver(applyPalette);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
     const onPointerMove = (e: PointerEvent) => {
       pointerX = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
       pointerY = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
@@ -228,6 +251,7 @@ export function HeroCanvas() {
     window.addEventListener("resize", onResize);
 
     const disposeAll = (forceLoss: boolean) => {
+      themeObserver.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);

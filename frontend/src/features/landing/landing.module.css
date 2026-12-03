@@ -1,14 +1,54 @@
-/* Scoped styles for the decoupled BriefForge Home/Landing page (Black, Crimson & Baby Pink palette).
-   Never leaks into Dashboard CSS tokens or Geist typography. */
+/* Scoped styles for the decoupled BriefForge Home/Landing page.
+   Supports both Dark (Obsidian Black + Crimson + Baby Pink) and Light (Vivid Baby Pink + Crimson + Black)
+   without touching any Dashboard layout rules. */
 
 .landingRoot {
+  --l-bg: #050203;
+  --l-fg: #fdf2f8;
+  --l-heading: #fff1f2;
+  --l-body: rgba(252, 231, 243, 0.78);
+  --l-muted: rgba(249, 168, 212, 0.72);
+  --l-nav-bg: rgba(5, 2, 3, 0.84);
+  --l-nav-border: rgba(249, 168, 212, 0.14);
+  --l-pill-bg: rgba(20, 5, 10, 0.86);
+  --l-pill-border: rgba(249, 168, 212, 0.28);
+  --l-pill-text: #fbcfe8;
+  --l-band-bg: linear-gradient(180deg, rgba(14, 5, 9, 0.92) 0%, rgba(7, 2, 4, 0.97) 100%);
+  --l-card-bg: linear-gradient(145deg, rgba(18, 6, 11, 0.86) 0%, rgba(7, 2, 4, 0.78) 100%);
+  --l-card-border: rgba(251, 207, 232, 0.2);
+  --l-card-hover-shadow: rgba(220, 20, 60, 0.24);
+  --l-footer-bg: #050203;
+  --l-gradient-title: linear-gradient(118deg, #fff1f2 8%, #fbcfe8 40%, #f472b6 70%, #e11d48 98%);
+  --l-grid-line: rgba(249, 168, 212, 0.06);
+
   position: relative;
   min-height: 100vh;
-  background-color: #050203;
-  color: #fdf2f8;
+  background-color: var(--l-bg);
+  color: var(--l-fg);
   overflow-x: clip;
   isolation: isolate;
   font-family: var(--font-landing-sans), system-ui, -apple-system, sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+:global(html:not(.dark)) .landingRoot {
+  --l-bg: #ffd2e6;
+  --l-fg: #14070c;
+  --l-heading: #14070c;
+  --l-body: #4a1529;
+  --l-muted: #7a2948;
+  --l-nav-bg: rgba(255, 218, 235, 0.88);
+  --l-nav-border: rgba(190, 18, 60, 0.22);
+  --l-pill-bg: rgba(255, 240, 247, 0.92);
+  --l-pill-border: rgba(220, 20, 60, 0.28);
+  --l-pill-text: #9f1239;
+  --l-band-bg: linear-gradient(180deg, rgba(255, 198, 224, 0.9) 0%, rgba(255, 214, 232, 0.95) 100%);
+  --l-card-bg: linear-gradient(145deg, rgba(255, 242, 248, 0.94) 0%, rgba(255, 224, 238, 0.9) 100%);
+  --l-card-border: rgba(220, 20, 60, 0.24);
+  --l-card-hover-shadow: rgba(190, 18, 60, 0.2);
+  --l-footer-bg: #ffc7df;
+  --l-gradient-title: linear-gradient(118deg, #14070c 6%, #881337 45%, #dc143c 82%, #be123c 98%);
+  --l-grid-line: rgba(190, 18, 60, 0.08);
 }
 
 .displayHeading {
@@ -20,6 +60,34 @@
   font-family: var(--font-landing-mono), ui-monospace, monospace;
 }
 
+.navHeader {
+  background-color: var(--l-nav-bg);
+  border-bottom: 1px solid var(--l-nav-border);
+}
+
+.footerBar {
+  background-color: var(--l-footer-bg);
+  border-top: 1px solid var(--l-nav-border);
+}
+
+.landingHeadingText {
+  color: var(--l-heading);
+}
+
+.landingBodyText {
+  color: var(--l-body);
+}
+
+.landingMutedText {
+  color: var(--l-muted);
+}
+
+.landingPill {
+  background-color: var(--l-pill-bg);
+  border: 1px solid var(--l-pill-border);
+  color: var(--l-pill-text);
+}
+
 .ambientGlowTop {
   position: absolute;
   inset: -140px auto auto 50%;
@@ -29,7 +97,7 @@
   background: radial-gradient(
     ellipse at center,
     rgba(220, 20, 60, 0.28) 0%,
-    rgba(244, 114, 182, 0.16) 40%,
+    rgba(244, 114, 182, 0.2) 42%,
     rgba(190, 18, 60, 0.06) 68%,
     transparent 78%
   );
@@ -42,8 +110,8 @@
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(to right, rgba(249, 168, 212, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(249, 168, 212, 0.055) 1px, transparent 1px);
+    linear-gradient(to right, var(--l-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--l-grid-line) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse 80% 55% at 50% 15%, black 20%, transparent 80%);
   pointer-events: none;
@@ -56,33 +124,25 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(225, 29, 72, 0.35) 22%,
-    rgba(249, 168, 212, 0.45) 50%,
-    rgba(225, 29, 72, 0.35) 78%,
+    rgba(225, 29, 72, 0.4) 22%,
+    rgba(244, 114, 182, 0.55) 50%,
+    rgba(225, 29, 72, 0.4) 78%,
     transparent 100%
   );
 }
 
 .bandSurface {
-  background: linear-gradient(
-    180deg,
-    rgba(14, 5, 9, 0.92) 0%,
-    rgba(7, 2, 4, 0.97) 100%
-  );
+  background: var(--l-band-bg);
 }
 
 .glassCard {
-  background: linear-gradient(
-    145deg,
-    rgba(18, 6, 11, 0.86) 0%,
-    rgba(7, 2, 4, 0.78) 100%
-  );
-  border: 1px solid rgba(251, 207, 232, 0.2);
+  background: var(--l-card-bg);
+  border: 1px solid var(--l-card-border);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   box-shadow:
-    0 20px 50px rgba(0, 0, 0, 0.7),
-    inset 0 1px 0 rgba(251, 207, 232, 0.12);
+    0 18px 44px rgba(20, 4, 10, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.28s ease,
     box-shadow 0.28s ease;
@@ -90,14 +150,14 @@
 
 .glassCard:hover {
   transform: translateY(-4px);
-  border-color: rgba(244, 114, 182, 0.48);
+  border-color: rgba(220, 20, 60, 0.55);
   box-shadow:
-    0 24px 60px rgba(220, 20, 60, 0.22),
-    inset 0 1px 0 rgba(252, 231, 243, 0.16);
+    0 24px 60px var(--l-card-hover-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .gradientText {
-  background: linear-gradient(118deg, #fff1f2 8%, #fbcfe8 38%, #f472b6 68%, #e11d48 98%);
+  background: var(--l-gradient-title);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -113,15 +173,15 @@
 
 .magneticBtn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(244, 114, 182, 0.25);
+  box-shadow: 0 10px 28px rgba(220, 20, 60, 0.25);
 }
 
 .fallbackMesh {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 70% 35%, rgba(244, 114, 182, 0.22), transparent 45%),
-    radial-gradient(circle at 25% 65%, rgba(220, 20, 60, 0.22), transparent 45%);
+    radial-gradient(circle at 70% 35%, rgba(244, 114, 182, 0.28), transparent 45%),
+    radial-gradient(circle at 25% 65%, rgba(220, 20, 60, 0.24), transparent 45%);
   pointer-events: none;
 }
 
@@ -134,7 +194,7 @@
   margin-left: -14px;
   margin-top: -14px;
   border-radius: 9999px;
-  border: 1px solid rgba(249, 168, 212, 0.6);
+  border: 1px solid rgba(249, 168, 212, 0.65);
   background: radial-gradient(circle, rgba(225, 29, 72, 0.28), transparent 70%);
   pointer-events: none;
   z-index: 60;
