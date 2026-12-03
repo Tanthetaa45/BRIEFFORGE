@@ -68,26 +68,34 @@ export function HeroCanvas() {
     );
     camera.position.set(0, 0.2, 6.4);
 
-    // 3D Packaging Carton Group (represents flat dieline folded into 3D pack)
+    // 3D Packaging Carton Group (represents folded retail carton + panel dielines)
     const packGroup = new THREE.Group();
-    packGroup.position.set(1.75, 0.1, 0);
+    packGroup.position.set(1.78, 0.05, 0);
     scene.add(packGroup);
 
-    const outerGeo = new THREE.BoxGeometry(1.75, 2.35, 0.72);
+    const outerGeo = new THREE.BoxGeometry(1.92, 2.58, 0.84);
     const outerEdges = new THREE.EdgesGeometry(outerGeo);
     const outerMat = new THREE.LineBasicMaterial({
-      color: 0xf9a8d4, // Baby pink wireframe
+      color: 0xfbcfe8, // Crisp baby pink carton dieline
       transparent: true,
-      opacity: 0.82,
+      opacity: 0.94,
     });
     const outerWire = new THREE.LineSegments(outerEdges, outerMat);
     packGroup.add(outerWire);
 
-    const innerGeo = new THREE.BoxGeometry(1.45, 2.02, 0.48);
-    const innerMat = new THREE.MeshBasicMaterial({
-      color: 0xdc143c, // Crimson core
+    const bodyMat = new THREE.MeshBasicMaterial({
+      color: 0x16040a, // Deep obsidian-crimson translucent shell
       transparent: true,
-      opacity: 0.14,
+      opacity: 0.62,
+    });
+    const bodyMesh = new THREE.Mesh(outerGeo, bodyMat);
+    packGroup.add(bodyMesh);
+
+    const innerGeo = new THREE.BoxGeometry(1.6, 2.22, 0.56);
+    const innerMat = new THREE.MeshBasicMaterial({
+      color: 0xdc143c, // Glowing crimson core
+      transparent: true,
+      opacity: 0.24,
       wireframe: false,
     });
     const innerCore = new THREE.Mesh(innerGeo, innerMat);
@@ -97,16 +105,61 @@ export function HeroCanvas() {
     const innerEdgeMat = new THREE.LineBasicMaterial({
       color: 0xfb7185, // Rose-crimson inner edge
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.65,
     });
     packGroup.add(new THREE.LineSegments(innerEdges, innerEdgeMat));
 
-    // Orbiting highlight ring (represents ripple effect propagation)
-    const ringGeo = new THREE.TorusGeometry(1.85, 0.012, 12, 96);
+    // Front artwork panel inset trim, brand seal & net-weight strip (mirrors pack typography layout)
+    const frontFrameGeo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(1.56, 2.18));
+    const frontFrameMat = new THREE.LineBasicMaterial({
+      color: 0xf43f5e,
+      transparent: true,
+      opacity: 0.85,
+    });
+    const frontFrame = new THREE.LineSegments(frontFrameGeo, frontFrameMat);
+    frontFrame.position.set(0, 0, 0.425);
+    packGroup.add(frontFrame);
+
+    const sealGeo = new THREE.RingGeometry(0.32, 0.37, 48);
+    const sealMat = new THREE.MeshBasicMaterial({
+      color: 0xf9a8d4,
+      transparent: true,
+      opacity: 0.85,
+      side: THREE.DoubleSide,
+    });
+    const sealRing = new THREE.Mesh(sealGeo, sealMat);
+    sealRing.position.set(0, 0.28, 0.43);
+    packGroup.add(sealRing);
+
+    const weightStripGeo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(1.18, 0.26));
+    const weightStripMat = new THREE.LineBasicMaterial({
+      color: 0xfbcfe8,
+      transparent: true,
+      opacity: 0.9,
+    });
+    const weightStrip = new THREE.LineSegments(weightStripGeo, weightStripMat);
+    weightStrip.position.set(0, -0.72, 0.43);
+    packGroup.add(weightStrip);
+
+    // Side Nutrition Facts & barcode wireframe trim
+    const sidePanelGeo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(0.58, 1.85));
+    const sidePanel = new THREE.LineSegments(sidePanelGeo, frontFrameMat);
+    sidePanel.rotation.y = Math.PI / 2;
+    sidePanel.position.set(0.965, 0.08, 0);
+    packGroup.add(sidePanel);
+
+    const barcodeGeo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(0.46, 0.24));
+    const barcodeBox = new THREE.LineSegments(barcodeGeo, weightStripMat);
+    barcodeBox.rotation.y = Math.PI / 2;
+    barcodeBox.position.set(-0.965, -0.72, 0);
+    packGroup.add(barcodeBox);
+
+    // Orbiting highlight ring (represents ripple effect propagation around pack)
+    const ringGeo = new THREE.TorusGeometry(1.98, 0.014, 12, 96);
     const ringMat = new THREE.MeshBasicMaterial({
       color: 0xfbcfe8, // Soft baby pink halo ring
       transparent: true,
-      opacity: 0.48,
+      opacity: 0.55,
     });
     const ring = new THREE.Mesh(ringGeo, ringMat);
     ring.rotation.x = Math.PI * 0.38;
@@ -174,27 +227,43 @@ export function HeroCanvas() {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
 
+    const disposeAll = (forceLoss: boolean) => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+      outerGeo.dispose();
+      outerEdges.dispose();
+      outerMat.dispose();
+      bodyMat.dispose();
+      innerGeo.dispose();
+      innerMat.dispose();
+      innerEdges.dispose();
+      innerEdgeMat.dispose();
+      frontFrameGeo.dispose();
+      frontFrameMat.dispose();
+      sealGeo.dispose();
+      sealMat.dispose();
+      weightStripGeo.dispose();
+      weightStripMat.dispose();
+      sidePanelGeo.dispose();
+      barcodeGeo.dispose();
+      ringGeo.dispose();
+      ringMat.dispose();
+      particlesGeo.dispose();
+      particlesMat.dispose();
+      renderer.dispose();
+      if (forceLoss) {
+        renderer.forceContextLoss();
+      }
+      renderer.domElement.remove();
+    };
+
     // Render one clean static frame for reduced-motion users
     if (reducedMotion) {
       packGroup.rotation.set(0.25, -0.45, 0.08);
       renderer.render(scene, camera);
       return () => {
-        window.removeEventListener("pointermove", onPointerMove);
-        window.removeEventListener("scroll", onScroll);
-        window.removeEventListener("resize", onResize);
-        outerGeo.dispose();
-        outerEdges.dispose();
-        outerMat.dispose();
-        innerGeo.dispose();
-        innerMat.dispose();
-        innerEdges.dispose();
-        innerEdgeMat.dispose();
-        ringGeo.dispose();
-        ringMat.dispose();
-        particlesGeo.dispose();
-        particlesMat.dispose();
-        renderer.dispose();
-        renderer.domElement.remove();
+        disposeAll(false);
       };
     }
 
@@ -243,23 +312,7 @@ export function HeroCanvas() {
       paused = true;
       window.cancelAnimationFrame(rafId);
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
-      outerGeo.dispose();
-      outerEdges.dispose();
-      outerMat.dispose();
-      innerGeo.dispose();
-      innerMat.dispose();
-      innerEdges.dispose();
-      innerEdgeMat.dispose();
-      ringGeo.dispose();
-      ringMat.dispose();
-      particlesGeo.dispose();
-      particlesMat.dispose();
-      renderer.dispose();
-      renderer.forceContextLoss();
-      renderer.domElement.remove();
+      disposeAll(true);
     };
     }, [webglAvailable]);
 

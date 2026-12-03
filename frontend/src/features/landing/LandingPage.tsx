@@ -370,64 +370,13 @@ export function LandingPage({ fontClassName = "" }: { fontClassName?: string }) 
               </div>
             </motion.div>
 
-            {/* Right Column: Hero Showcase Cards over 3D Scene */}
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.12, ease: "easeOut" }}
-              className="space-y-4 lg:col-span-5"
-            >
-              <div className={`${styles.glassCard} rounded-2xl p-5`}>
-                <div className="flex items-center justify-between gap-2">
-                  <span className={`${styles.monoText} text-[11px] font-semibold uppercase tracking-wider text-pink-300`}>
-                    STEP 01 · EMAIL → ARTWORK DIFF
-                  </span>
-                  <span className="rounded-full border border-rose-400/40 bg-rose-600/20 px-2.5 py-0.5 text-[10px] font-semibold text-pink-200">
-                    Verbatim S1
-                  </span>
-                </div>
-                <p className={`${styles.displayHeading} mt-2.5 text-base font-semibold text-rose-50`}>
-                  Net Weight: 480g → 600g
-                </p>
-                <p className="mt-1 text-xs text-pink-100/70">
-                  Located exact Back Panel text block (<code className={styles.monoText}>elem_042</code>) with zero guessed coordinates.
-                </p>
+            {/* Right Column: Unobstructed 3D Packaging Carton Showcase */}
+            <div className="flex min-h-[280px] flex-col items-end justify-end lg:col-span-5 lg:min-h-[420px]">
+              <div className="inline-flex items-center gap-2 rounded-full border border-pink-300/25 bg-[#0e0408]/80 px-3.5 py-1.5 text-[11px] font-medium text-pink-200/85 backdrop-blur-md">
+                <span className="h-2 w-2 rounded-full bg-rose-500" />
+                <span className={styles.monoText}>3D Packaging Carton · Interactive Dieline</span>
               </div>
-
-              <div className={`${styles.glassCard} rounded-2xl p-5`}>
-                <div className="flex items-center justify-between gap-2">
-                  <span className={`${styles.monoText} text-[11px] font-semibold uppercase tracking-wider text-rose-300`}>
-                    STEP 02 · 15-RULE RIPPLE ENGINE
-                  </span>
-                  <span className="rounded-full border border-pink-300/35 bg-pink-400/15 px-2.5 py-0.5 text-[10px] font-semibold text-pink-200">
-                    R-WEIGHT-02 / 03
-                  </span>
-                </div>
-                <p className={`${styles.displayHeading} mt-2.5 text-base font-semibold text-rose-50`}>
-                  NET WT 21.16 OZ (1 LB 5.2 OZ) · ~7 servings
-                </p>
-                <p className="mt-1 text-xs text-pink-100/70">
-                  Automatic imperial conversion & serving count recomputed deterministically in Python code.
-                </p>
-              </div>
-
-              <div className={`${styles.glassCard} rounded-2xl p-5`}>
-                <div className="flex items-center justify-between gap-2">
-                  <span className={`${styles.monoText} text-[11px] font-semibold uppercase tracking-wider text-pink-300`}>
-                    STEP 03 · HUMAN SIGN-OFF GATE
-                  </span>
-                  <span className="rounded-full border border-rose-500/45 bg-rose-600/25 px-2.5 py-0.5 text-[10px] font-semibold text-rose-100">
-                    4 Exports Ready
-                  </span>
-                </div>
-                <p className={`${styles.displayHeading} mt-2.5 text-base font-semibold text-rose-50`}>
-                  + 7 Do-Not-Change Guardrails Locked
-                </p>
-                <p className="mt-1 text-xs text-pink-100/70">
-                  Barcodes, allergens & untouched panels stay protected across PDF, XLSX, CSV, and annotated PNG.
-                </p>
-              </div>
-            </motion.div>
+            </div>
           </div>
         </div>
       </section>
