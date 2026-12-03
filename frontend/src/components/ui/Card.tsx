@@ -1,3 +1,13 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Card container and card header (title, description, badge, action).
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Shared UI primitive used across the components.
+ *
+ * ON THE FRONTEND
+ *   The panels the app is laid out in.
+ */
 import type { ReactNode } from "react";
 
 interface CardProps {

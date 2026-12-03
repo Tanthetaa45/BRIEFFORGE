@@ -1,3 +1,13 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Validation of the answers draft and building the POST /answers payload.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Used by components/analysis/ResolutionPanel.tsx.
+ *
+ * ON THE FRONTEND
+ *   The 'please answer this question' hints and what is sent when the user submits.
+ */
 import type { Conflict, Question } from "./types";
 
 export type DraftAnswers = Record<string, string>;

@@ -1,0 +1,46 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "Ingredients: Aqua, Aluminum\nChlorohydrate, PPG-15 Stearyl\nEther, Steareth-2, Steareth-21, Parfum,\nHydrolyzed Pearl, Persea Gratissima Oil,\nTrisodium EDTA, BHT, Geraniol, Benzyl Alcohol.",
+    "box_2d": [
+     400.0,
+     318.0,
+     521.0,
+     729.0
+    ]
+   },
+   {
+    "text": "",
+    "box_2d": [
+     550.0,
+     276.0,
+     650.0,
+     764.0
+    ]
+   },
+   {
+    "text": "",
+    "box_2d": [
+     683.0,
+     396.0,
+     700.0,
+     653.0
+    ]
+   },
+   {
+    "text": "",
+    "box_2d": [
+     731.0,
+     292.0,
+     866.0,
+     747.0
+    ]
+   }
+  ]
+ }
+}

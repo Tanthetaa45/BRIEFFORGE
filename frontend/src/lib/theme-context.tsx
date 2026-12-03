@@ -1,3 +1,13 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Theme state (light / dark / system), persisted in localStorage and applied to <html>.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   ThemeProvider in app/layout.tsx; useTheme() in ThemeToggle.
+ *
+ * ON THE FRONTEND
+ *   The colour theme the user picked.
+ */
 "use client";
 
 import {

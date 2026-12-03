@@ -1,3 +1,13 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Read-only preview of the brief rows and Do-Not-Change list handed over for review.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Takes AnalysisSessionState; currently not imported by any page (superseded by review/BriefReviewWorkspace.tsx).
+ *
+ * ON THE FRONTEND
+ *   Nothing at the moment; kept for a compact preview view.
+ */
 import { CheckCircle2, Lock, ShieldCheck } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";

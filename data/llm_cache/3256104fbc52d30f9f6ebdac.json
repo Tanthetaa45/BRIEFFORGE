@@ -1,0 +1,802 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3-flash-preview",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "0 41100 80798 7",
+    "box_2d": [
+     24.0,
+     229.0,
+     123.0,
+     443.0
+    ]
+   },
+   {
+    "text": "Non-Drowsy*",
+    "box_2d": [
+     35.0,
+     621.0,
+     44.0,
+     695.0
+    ]
+   },
+   {
+    "text": "Claritin®",
+    "box_2d": [
+     42.0,
+     553.0,
+     71.0,
+     697.0
+    ]
+   },
+   {
+    "text": "Liquid Gels",
+    "box_2d": [
+     71.0,
+     558.0,
+     91.0,
+     681.0
+    ]
+   },
+   {
+    "text": "30 CAPSULES FOR 30 DAYS OF RELIEF",
+    "box_2d": [
+     104.0,
+     534.0,
+     115.0,
+     725.0
+    ]
+   },
+   {
+    "text": "Bayer",
+    "box_2d": [
+     148.0,
+     219.0,
+     158.0,
+     263.0
+    ]
+   },
+   {
+    "text": "Pat.: patents.livewell.bayer.com",
+    "box_2d": [
+     184.0,
+     638.0,
+     194.0,
+     791.0
+    ]
+   },
+   {
+    "text": "Bayer, the Bayer Cross, Claritin and the Claritin Vista are registered trademarks of Bayer.",
+    "box_2d": [
+     171.0,
+     366.0,
+     182.0,
+     791.0
+    ]
+   },
+   {
+    "text": "© 2024 Bayer. Dist. by: Bayer HealthCare LLC",
+    "box_2d": [
+     160.0,
+     571.0,
+     170.0,
+     791.0
+    ]
+   },
+   {
+    "text": "Whippany, NJ 07981 92031297",
+    "box_2d": [
+     149.0,
+     628.0,
+     158.0,
+     791.0
+    ]
+   },
+   {
+    "text": "Drug Facts",
+    "box_2d": [
+     441.0,
+     709.0,
+     454.0,
+     786.0
+    ]
+   },
+   {
+    "text": "Active ingredient (in each capsule) Purpose",
+    "box_2d": [
+     424.0,
+     512.0,
+     437.0,
+     787.0
+    ]
+   },
+   {
+    "text": "Loratadine 10 mg..................................................................Antihistamine",
+    "box_2d": [
+     414.0,
+     512.0,
+     424.0,
+     787.0
+    ]
+   },
+   {
+    "text": "Uses temporarily relieves these symptoms due to hay",
+    "box_2d": [
+     397.0,
+     525.0,
+     408.0,
+     787.0
+    ]
+   },
+   {
+    "text": "fever or other upper respiratory allergies:",
+    "box_2d": [
+     388.0,
+     607.0,
+     397.0,
+     787.0
+    ]
+   },
+   {
+    "text": "■ runny nose ■ itchy, watery eyes",
+    "box_2d": [
+     377.0,
+     604.0,
+     387.0,
+     787.0
+    ]
+   },
+   {
+    "text": "■ sneezing ■ itching of the nose or throat",
+    "box_2d": [
+     367.0,
+     560.0,
+     376.0,
+     787.0
+    ]
+   },
+   {
+    "text": "Warnings",
+    "box_2d": [
+     351.0,
+     725.0,
+     361.0,
+     787.0
+    ]
+   },
+   {
+    "text": "Do not use if you have ever had an allergic reaction to this",
+    "box_2d": [
+     340.0,
+     525.0,
+     350.0,
+     787.0
+    ]
+   },
+   {
+    "text": "product or any of its ingredients.",
+    "box_2d": [
+     330.0,
+     639.0,
+     339.0,
+     787.0
+    ]
+   },
+   {
+    "text": "Ask a doctor before use if you have liver or kidney disease.",
+    "box_2d": [
+     316.0,
+     525.0,
+     326.0,
+     787.0
+    ]
+   },
+   {
+    "text": "Your doctor should determine if you need a different dose.",
+    "box_2d": [
+     306.0,
+     525.0,
+     316.0,
+     787.0
+    ]
+   },
+   {
+    "text": "When using this product do not take more than directed.",
+    "box_2d": [
+     292.0,
+     531.0,
+     302.0,
+     787.0
+    ]
+   },
+   {
+    "text": "Taking more than directed may cause drowsiness.",
+    "box_2d": [
+     283.0,
+     562.0,
+     292.0,
+     787.0
+    ]
+   },
+   {
+    "text": "Stop use and ask a doctor if an allergic reaction to this",
+    "box_2d": [
+     269.0,
+     540.0,
+     279.0,
+     787.0
+    ]
+   },
+   {
+    "text": "product occurs. Seek medical help right away.",
+    "box_2d": [
+     258.0,
+     579.0,
+     268.0,
+     787.0
+    ]
+   },
+   {
+    "text": "If pregnant or breast-feeding, ask a health professional",
+    "box_2d": [
+     245.0,
+     535.0,
+     255.0,
+     787.0
+    ]
+   },
+   {
+    "text": "before use.",
+    "box_2d": [
+     236.0,
+     740.0,
+     245.0,
+     787.0
+    ]
+   },
+   {
+    "text": "Keep out of reach of children. In case of overdose, get",
+    "box_2d": [
+     225.0,
+     539.0,
+     234.0,
+     787.0
+    ]
+   },
+   {
+    "text": "medical help or contact a Poison Control Center right",
+    "box_2d": [
+     214.0,
+     549.0,
+     224.0,
+     787.0
+    ]
+   },
+   {
+    "text": "away.",
+    "box_2d": [
+     204.0,
+     761.0,
+     213.0,
+     787.0
+    ]
+   },
+   {
+    "text": "Drug Facts (continued)",
+    "box_2d": [
+     441.0,
+     357.0,
+     454.0,
+     495.0
+    ]
+   },
+   {
+    "text": "Directions",
+    "box_2d": [
+     426.0,
+     432.0,
+     437.0,
+     495.0
+    ]
+   },
+   {
+    "text": "adults and children 6 years\nand over",
+    "box_2d": [
+     406.0,
+     374.0,
+     425.0,
+     495.0
+    ]
+   },
+   {
+    "text": "1 capsule daily; not more\nthan 1 capsule in 24 hours",
+    "box_2d": [
+     406.0,
+     227.0,
+     425.0,
+     346.0
+    ]
+   },
+   {
+    "text": "children under 6 years of age",
+    "box_2d": [
+     392.0,
+     364.0,
+     402.0,
+     495.0
+    ]
+   },
+   {
+    "text": "ask a doctor",
+    "box_2d": [
+     392.0,
+     289.0,
+     402.0,
+     346.0
+    ]
+   },
+   {
+    "text": "consumers with liver\nor kidney disease",
+    "box_2d": [
+     368.0,
+     404.0,
+     388.0,
+     495.0
+    ]
+   },
+   {
+    "text": "ask a doctor",
+    "box_2d": [
+     378.0,
+     289.0,
+     388.0,
+     346.0
+    ]
+   },
+   {
+    "text": "Other information",
+    "box_2d": [
+     352.0,
+     399.0,
+     363.0,
+     495.0
+    ]
+   },
+   {
+    "text": "■ safety sealed: do not use if the individual blister unit\nimprinted with Claritin® Liquid Gels is open or torn",
+    "box_2d": [
+     331.0,
+     253.0,
+     351.0,
+     496.0
+    ]
+   },
+   {
+    "text": "■ store between 20° to 25°C (68° to 77°F)",
+    "box_2d": [
+     321.0,
+     299.0,
+     331.0,
+     496.0
+    ]
+   },
+   {
+    "text": "■ protect from freezing",
+    "box_2d": [
+     311.0,
+     389.0,
+     321.0,
+     496.0
+    ]
+   },
+   {
+    "text": "Inactive ingredients",
+    "box_2d": [
+     295.0,
+     372.0,
+     306.0,
+     495.0
+    ]
+   },
+   {
+    "text": "FD&C blue no. 1, gelatin, glycerin, glyceryl mono and\ndicaprylocaprate, lecithin, medium chain triglycerides,\npharmaceutical ink, polysorbate 80, povidone, purified\nwater, sorbitol sorbitan solution",
+    "box_2d": [
+     253.0,
+     253.0,
+     294.0,
+     495.0
+    ]
+   },
+   {
+    "text": "Questions or comments?",
+    "box_2d": [
+     237.0,
+     340.0,
+     249.0,
+     495.0
+    ]
+   },
+   {
+    "text": "1-800-CLARITIN (1-800-252-7484)",
+    "box_2d": [
+     227.0,
+     338.0,
+     237.0,
+     495.0
+    ]
+   },
+   {
+    "text": "Non-Drowsy*",
+    "box_2d": [
+     259.0,
+     68.0,
+     310.0,
+     81.0
+    ]
+   },
+   {
+    "text": "Claritin®",
+    "box_2d": [
+     259.0,
+     78.0,
+     354.0,
+     115.0
+    ]
+   },
+   {
+    "text": "Liquid Gels",
+    "box_2d": [
+     278.0,
+     119.0,
+     349.0,
+     141.0
+    ]
+   },
+   {
+    "text": "30 CAPSULES FOR 30 DAYS OF RELIEF",
+    "box_2d": [
+     240.0,
+     159.0,
+     367.0,
+     177.0
+    ]
+   },
+   {
+    "text": "LOT/EXP AREA",
+    "box_2d": [
+     251.0,
+     864.0,
+     354.0,
+     886.0
+    ]
+   },
+   {
+    "text": "COUNTRY OF ORIGIN AREA",
+    "box_2d": [
+     214.0,
+     893.0,
+     390.0,
+     914.0
+    ]
+   },
+   {
+    "text": "NO VARNISH",
+    "box_2d": [
+     254.0,
+     922.0,
+     344.0,
+     943.0
+    ]
+   },
+   {
+    "text": "NO INK",
+    "box_2d": [
+     276.0,
+     946.0,
+     325.0,
+     967.0
+    ]
+   },
+   {
+    "text": "Non-Drowsy*",
+    "box_2d": [
+     493.0,
+     368.0,
+     506.0,
+     468.0
+    ]
+   },
+   {
+    "text": "Claritin®",
+    "box_2d": [
+     501.0,
+     276.0,
+     544.0,
+     469.0
+    ]
+   },
+   {
+    "text": "Liquid Gels",
+    "box_2d": [
+     546.0,
+     282.0,
+     571.0,
+     429.0
+    ]
+   },
+   {
+    "text": "24 HOUR",
+    "box_2d": [
+     506.0,
+     491.0,
+     530.0,
+     531.0
+    ]
+   },
+   {
+    "text": "Relief of:",
+    "box_2d": [
+     508.0,
+     538.0,
+     518.0,
+     599.0
+    ]
+   },
+   {
+    "text": "• Sneezing",
+    "box_2d": [
+     521.0,
+     538.0,
+     530.0,
+     597.0
+    ]
+   },
+   {
+    "text": "• Runny Nose",
+    "box_2d": [
+     532.0,
+     535.0,
+     541.0,
+     609.0
+    ]
+   },
+   {
+    "text": "• Itchy, Watery Eyes",
+    "box_2d": [
+     543.0,
+     532.0,
+     552.0,
+     639.0
+    ]
+   },
+   {
+    "text": "• Itchy Throat or Nose",
+    "box_2d": [
+     554.0,
+     528.0,
+     563.0,
+     645.0
+    ]
+   },
+   {
+    "text": "30 LIQUID-FILLED CAPSULES",
+    "box_2d": [
+     554.0,
+     657.0,
+     575.0,
+     793.0
+    ]
+   },
+   {
+    "text": "Non-Drowsy*",
+    "box_2d": [
+     661.0,
+     422.0,
+     684.0,
+     607.0
+    ]
+   },
+   {
+    "text": "Claritin®",
+    "box_2d": [
+     676.0,
+     253.0,
+     755.0,
+     605.0
+    ]
+   },
+   {
+    "text": "Liquid Gels",
+    "box_2d": [
+     759.0,
+     272.0,
+     801.0,
+     534.0
+    ]
+   },
+   {
+    "text": "24 HOUR",
+    "box_2d": [
+     691.0,
+     618.0,
+     716.0,
+     663.0
+    ]
+   },
+   {
+    "text": "Relief of:",
+    "box_2d": [
+     694.0,
+     666.0,
+     709.0,
+     747.0
+    ]
+   },
+   {
+    "text": "• Sneezing",
+    "box_2d": [
+     714.0,
+     662.0,
+     725.0,
+     734.0
+    ]
+   },
+   {
+    "text": "• Runny Nose",
+    "box_2d": [
+     730.0,
+     657.0,
+     741.0,
+     748.0
+    ]
+   },
+   {
+    "text": "• Itchy, Watery Eyes",
+    "box_2d": [
+     745.0,
+     652.0,
+     757.0,
+     784.0
+    ]
+   },
+   {
+    "text": "• Itchy Throat or Nose",
+    "box_2d": [
+     761.0,
+     646.0,
+     773.0,
+     792.0
+    ]
+   },
+   {
+    "text": "loratadine capsules, 10 mg/antihistamine",
+    "box_2d": [
+     821.0,
+     258.0,
+     844.0,
+     680.0
+    ]
+   },
+   {
+    "text": "Indoor & Outdoor Allergies",
+    "box_2d": [
+     850.0,
+     267.0,
+     864.0,
+     517.0
+    ]
+   },
+   {
+    "text": "Bayer",
+    "box_2d": [
+     889.0,
+     222.0,
+     918.0,
+     267.0
+    ]
+   },
+   {
+    "text": "*When taken as directed.\nSee Drug Facts Panel.",
+    "box_2d": [
+     896.0,
+     277.0,
+     920.0,
+     465.0
+    ]
+   },
+   {
+    "text": "30 LIQUID-FILLED CAPSULES",
+    "box_2d": [
+     887.0,
+     625.0,
+     922.0,
+     792.0
+    ]
+   },
+   {
+    "text": "1297",
+    "box_2d": [
+     749.0,
+     22.0,
+     783.0,
+     41.0
+    ]
+   },
+   {
+    "text": "QUIET ZONE",
+    "box_2d": [
+     703.0,
+     59.0,
+     728.0,
+     105.0
+    ]
+   },
+   {
+    "text": "NO VARNISH GLUE AREA",
+    "box_2d": [
+     724.0,
+     126.0,
+     808.0,
+     174.0
+    ]
+   },
+   {
+    "text": "QUIET ZONE",
+    "box_2d": [
+     804.0,
+     59.0,
+     829.0,
+     105.0
+    ]
+   },
+   {
+    "text": "1297",
+    "box_2d": [
+     749.0,
+     977.0,
+     783.0,
+     996.0
+    ]
+   },
+   {
+    "text": "QUIET ZONE",
+    "box_2d": [
+     703.0,
+     916.0,
+     728.0,
+     962.0
+    ]
+   },
+   {
+    "text": "NO VARNISH GLUE AREA",
+    "box_2d": [
+     724.0,
+     847.0,
+     808.0,
+     895.0
+    ]
+   },
+   {
+    "text": "QUIET ZONE",
+    "box_2d": [
+     804.0,
+     916.0,
+     829.0,
+     962.0
+    ]
+   },
+   {
+    "text": "NO VARNISH GLUE AREA",
+    "box_2d": [
+     974.0,
+     383.0,
+     992.0,
+     660.0
+    ]
+   }
+  ]
+ }
+}

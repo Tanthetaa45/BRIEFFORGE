@@ -1,3 +1,13 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Shows one artwork page as an image with every extracted element drawn as a box on top.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Page image from GET /sessions/{id}/pages/{n}.png (getPageImageUrl in lib/api.ts); boxes projected with lib/artwork-coords.ts.
+ *
+ * ON THE FRONTEND
+ *   The artwork picture with clickable, colour-coded element boxes and page navigation.
+ */
 "use client";
 
 import {

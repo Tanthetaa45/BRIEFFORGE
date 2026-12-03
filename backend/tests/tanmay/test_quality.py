@@ -234,3 +234,36 @@ def test_translated_ingredient_list_gets_the_same_edit() -> None:
     gateway.set_client(lambda m, msgs, t: json.dumps({"old_span": "ACEITE DE SOL", "certain": True}))
     row = next(r for r in ripple([ch], locs, els, use_llm=True) if r.rule_id == "R-ING-09")
     assert row.current_value == "INGREDIENTES" and "same change" in row.new_value
+
+
+# ---------------------------------------------------------------- found by a live session (Prince, EN email / FR pack)
+def test_decimal_comma_figure_is_found_and_rewritten_in_place() -> None:
+    els = [el("E1", "Ingrédients: Céréale 50% (Farine de BLÉ 34,8%), sucre, cacao maigre en poudre 4,5%, sel.")]
+    loc = locate([chg("C1", "recipe", "replace", "Cocoa powder percentage", "4.5%", "6.5%")], els)[0]
+    assert list(loc.matched_text.values()) == ["cacao maigre en poudre 4,5%"]
+    rows = brief([chg("C1", "recipe", "replace", "Cocoa powder percentage", "4.5%", "6.5%")], els)
+    req = next(r for r in rows if r.origin == "requested")
+    assert req.new_value == "cacao maigre en poudre 6,5%"               # the pack's decimal comma is kept
+    assert req.element == "Ingredients — cocoa powder percentage"
+    # a squashed "45%" never matches "4.5%"
+    assert locate([chg("C1", "recipe", "replace", "x", "4.5%", "5%")], [el("E1", "Oats 45%, salt")])[0].not_found
+
+
+def test_french_nutrition_panel_and_claim_words() -> None:
+    els = [el("E1", "Ingrédients: sucre, huiles végétales (palme, colza), sel."),
+           el("E2", "Information nutritionnelle", panel="left", y=300)]
+    chs = [chg("C1", "recipe", "replace", "oil", "huiles végétales (palme, colza)", "huile de colza"),
+           chg("C2", "copy", "add", "Front flash", None, "Sans huile de palme", quote='add a "Sans huile de palme" flash')]
+    rows = ripple(chs, locate(chs, els), els, use_llm=False)
+    assert any(r.rule_id == "R-ING-08" and r.current_value == "Information nutritionnelle" for r in rows)
+    assert any(r.rule_id == "R-COPY-03" for r in rows)
+
+
+def test_straight_quotes_in_the_email_raise_no_fidelity_question() -> None:
+    from app.pipeline.conflicts import reconcile
+    ch = chg("C1", "copy", "add", "Front flash", None, "Sans huile de palme", quote='add a "Sans huile de palme" flash')
+    ks, _ = reconcile([ch], locate([ch], [el("E1", "x")]), [], [el("E1", "x")], {}, {})
+    assert not any(k.kind == "text_fidelity" for k in ks)
+    curly = chg("C1", "copy", "replace", "Tagline", "Old line", "New line", quote="new copy “New line”")
+    ks, _ = reconcile([curly], locate([curly], [el("E1", "Old line")]), [], [el("E1", "Old line")], {}, {})
+    assert next(k for k in ks if k.kind == "text_fidelity").evidence["email"] == "“New line”"

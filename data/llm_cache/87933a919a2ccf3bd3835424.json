@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nRegulatory asked us to tighten storage: 'Store between 15-30°C (59-86°F)' becomes 'Store between 20-25°C (68-77°F)'.\n>>>\n\nNUMBERED SENTENCES:\nS1: Regulatory asked us to tighten storage:\nS2: 'Store between 15-30°C (59-86°F)' becomes 'Store between 20-25°C (68-77°F)'.",
+ "response": {
+  "changes": [
+   {
+    "theme": "copy",
+    "action": "replace",
+    "target_description": "storage instruction",
+    "old_value": "Store between 15-30°C (59-86°F)",
+    "new_value": "Store between 20-25°C (68-77°F)",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "'Store between 15-30°C (59-86°F)' becomes 'Store between 20-25°C (68-77°F)'."
+   }
+  ]
+ }
+}

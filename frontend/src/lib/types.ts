@@ -1,3 +1,14 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   TypeScript mirror of the backend data models and API responses (elements, changes, locators, implied
+ *   changes, conflicts, questions, brief rows, Do-Not-Change, session state, stream frames).
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Source of truth is backend/app/models.py and docs/CONTRACTS.md; imported by lib/* and the components.
+ *
+ * ON THE FRONTEND
+ *   Nothing visible; keeps the UI's data shapes in step with the backend.
+ */
 // ---------------------------------------------------------------------------
 // Artwork extraction types (backend/app/models.py, backend/app/pipeline/extract.py)
 // ---------------------------------------------------------------------------

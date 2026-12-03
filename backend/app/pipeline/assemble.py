@@ -90,7 +90,10 @@ def _element_name(change: EmailChange, located_in_ingredients: bool) -> str:
     if change.theme == "recipe" or located_in_ingredients:
         # Name the row after the ingredient itself: old value ("honey"), else the target minus
         # trailing context ("Oil in ingredient list" / "honey in Berry Crunch" -> "oil" / "honey").
-        short = (change.old_value or re.split(r"\s+in\s+", target, maxsplit=1, flags=re.I)[0]).strip() or target
+        old = change.old_value or ""
+        if re.fullmatch(r"[\d\s.,%()]+", old):              # a bare figure ("4.5%") names nothing: use the target
+            old = ""
+        short = (old or re.split(r"\s+in\s+", target, maxsplit=1, flags=re.I)[0]).strip() or target
         return f"Ingredients — {short[:1].lower() + short[1:]}"
     return target[:1].upper() + target[1:]
 
@@ -116,9 +119,10 @@ def _new_value(change: EmailChange, current: str) -> str:
         new_clean = re.sub(r"\s+only$", "", new, flags=re.I)
         old = (change.old_value or "").strip()
         if old:
-            m = re.search(re.escape(old), current, re.I)
-            if m:   # replace just the ingredient name, keep e.g. "(1%)"
-                return current[:m.start()] + _title_like(m.group(0), new_clean) + current[m.end():]
+            m = next((m for v in units.decimal_variants(old) if (m := re.search(re.escape(v), current, re.I))), None)
+            if m:   # replace just the ingredient name / figure, keep e.g. "(1%)" and the artwork's decimal mark
+                rep = units.same_decimal_mark(_title_like(m.group(0), new_clean), current)
+                return current[:m.start()] + rep + current[m.end():]
         return _title_like(current, new_clean)
     return new
 

@@ -6,7 +6,8 @@ WHAT THIS FILE IS FOR
 
     make eval            # live model (fills data/llm_cache for offline runs)
     make eval-offline    # cached replies only, no network
-    make eval-artworks   # the 15 real-world artworks suite (data/eval/artworks/cases.yaml)
+    make eval-artworks   # 15 real-world artworks, 16 cases, tuned against (data/eval/artworks/cases.yaml)
+    make eval-heldout    # 18 held-out cases, never tuned on: the honest accuracy figure
     cd backend && ../.venv/bin/python -m app.evaluate --case informal -v
   A suite file names a default `artwork` (+ optional `sheet`); any case may override both.
 
@@ -95,7 +96,7 @@ def run_case(case: dict[str, Any], elements: list[ArtworkElement], sheet_data: d
         _, changes = email_parser.parse_email(case["email"])
         locs = locator.locate(changes, elements)
         implied = ripple.ripple(changes, locs, elements)
-        ks, qs = conflicts_mod.reconcile(changes, locs, implied, elements, sheet_data, {})
+        ks, qs = conflicts_mod.reconcile(changes, locs, implied, elements, sheet_data, {}, case["email"])
         defaults = {q.id: q.default for q in qs}
         answers = {**defaults, **{k.id: k.default_option for k in ks}}
         implied = ripple.ripple(changes, locs, elements, answers=answers)          # as the agent does after answers

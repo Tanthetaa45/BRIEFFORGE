@@ -1,3 +1,13 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   The list of workflow steps and the stepper that highlights the current one.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Used by AppShell with the active step chosen by each page.
+ *
+ * ON THE FRONTEND
+ *   The step indicator across the top of the app.
+ */
 import { Check } from "lucide-react";
 import type { WorkflowStepId } from "@/lib/types";
 

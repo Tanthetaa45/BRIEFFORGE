@@ -1,0 +1,22 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nFlavour change for Motrin Infants' Drops: Original Berry Flavor becomes Grape Flavor.\n>>>\n\nNUMBERED SENTENCES:\nS1: Flavour change for Motrin Infants' Drops:\nS2: Original Berry Flavor becomes Grape Flavor.",
+ "response": {
+  "changes": [
+   {
+    "theme": "copy",
+    "action": "replace",
+    "target_description": "Flavour",
+    "old_value": "Original Berry Flavor",
+    "new_value": "Grape Flavor",
+    "source_sentence_ids": [
+     "S1",
+     "S2"
+    ],
+    "source_quote": "Original Berry Flavor becomes Grape Flavor."
+   }
+  ]
+ }
+}

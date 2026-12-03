@@ -1,3 +1,14 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   The hook that drives a session page: loads state and elements, subscribes to the analyze SSE stream,
+ *   tracks phase (analyzing / needs_input / in_review / final / error), submits answers and refreshes data.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Used by app/sessions/[sessionId]/page.tsx; calls lib/api.ts and lib/sse.ts.
+ *
+ * ON THE FRONTEND
+ *   Everything that changes on the session page while the agent works.
+ */
 "use client";
 
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";

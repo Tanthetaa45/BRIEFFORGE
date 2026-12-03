@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3-flash-preview",
+ "system_sha": "ab9249ad9ac3",
+ "user": "REQUESTED CHANGES:\nC1 [recipe/replace] noisettes percentage: 4% -> 5%\n\nCARTON TEXT (id (panel): text):\nE004 (region_top_centre): QUAKER\nE005 (region_top_centre): - ESTP 1877-\nE006 (region_top_centre): Cruesli\nE007 (region_middle_centre): MÉLANGE DE NOIX\nE008 (region_bottom_left): 450g\nE009 (region_top_centre): Pépites de céréales croustillantes avec mélange de noix\nE010 (region_middle_centre): Ingrédients : flocons d'avoine complets (32%), flocons de blé complets (18%), sirop de glucose, huile de tournesol, sucre, amandes grillées (4,2%), noisettes (4%), oligofructose (extrait de racines de chicorée), noix de Pécan (1,5%), farine de blé, farine de riz, noix du Brésil (1%), miel, arômes naturels, antioxydant (extrait riche en tocophérols).\nE011 (region_bottom_centre): Peut contenir du lait, soja et différents types de noix\nE012 (region_bottom_centre): A conserver dans un endroit frais et sec.\nE013 (region_bottom_centre): VALEURS NUTRITIONNELLES MOYENNES\nE014 (region_top_centre): VALEURS NUTRITIONNELLES MOYENNES\nE015 (region_top_centre): Pour 100 g\nE016 (region_top_right): Pour 45 g (%*)\nE017 (region_top_left): Énergie\nE018 (region_top_centre): 1913 kJ\nE019 (region_top_centre): 462 kcal\nE020 (region_top_left): Matières grasses\n\nALREADY COVERED IDS: E010, E013",
+ "response": {
+  "proposals": []
+ }
+}

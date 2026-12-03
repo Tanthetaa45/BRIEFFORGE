@@ -1,3 +1,15 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   The review screen: the six-column brief table with accept/edit/reject per row, progress, manual rows,
+ *   Do-Not-Change management, finalisation and exports.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Rows from GET /sessions/{id}/brief; decisions via PATCH rows (decideSessionRow), finalise via POST finalize
+ *   (lib/api.ts); validation from lib/review-summary.ts; hosts ManualRowForm, DoNotChangeManager, ExportDeliverables.
+ *
+ * ON THE FRONTEND
+ *   The main deliverable: Element | Current | New | Location | Reason | Source, with review controls.
+ */
 "use client";
 
 import {

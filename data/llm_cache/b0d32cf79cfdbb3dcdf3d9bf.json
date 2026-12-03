@@ -1,0 +1,91 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "PESTO",
+    "box_2d": [
+     27.0,
+     245.0,
+     39.0,
+     750.0
+    ]
+   },
+   {
+    "text": "Barilla",
+    "box_2d": [
+     38.0,
+     439.0,
+     45.0,
+     559.0
+    ]
+   },
+   {
+    "text": "DELICATE METHOD",
+    "box_2d": [
+     44.0,
+     237.0,
+     58.0,
+     755.0
+    ]
+   },
+   {
+    "text": "PESTO",
+    "box_2d": [
+     373.0,
+     196.0,
+     495.0,
+     772.0
+    ]
+   },
+   {
+    "text": "DAL 1877",
+    "box_2d": [
+     499.0,
+     414.0,
+     510.0,
+     563.0
+    ]
+   },
+   {
+    "text": "Barilla",
+    "box_2d": [
+     521.0,
+     318.0,
+     567.0,
+     680.0
+    ]
+   },
+   {
+    "text": "alla GENOVESE",
+    "box_2d": [
+     611.0,
+     203.0,
+     655.0,
+     772.0
+    ]
+   },
+   {
+    "text": "PARMIGIANO\nREGGIANO",
+    "box_2d": [
+     689.0,
+     818.0,
+     759.0,
+     982.0
+    ]
+   },
+   {
+    "text": "con BASILICO FRESCO e",
+    "box_2d": [
+     804.0,
+     206.0,
+     876.0,
+     773.0
+    ]
+   }
+  ]
+ }
+}

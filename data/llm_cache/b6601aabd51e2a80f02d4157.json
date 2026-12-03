@@ -1,0 +1,46 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "barcode",
+    "kind": "barcode",
+    "text": "3 10539 02491 1",
+    "depicts": "barcode",
+    "box_2d": [
+     324.0,
+     20.0,
+     818.0,
+     77.0
+    ]
+   },
+   {
+    "label": "logo",
+    "kind": "logo",
+    "text": "DOUGLAS LABORATORIES",
+    "depicts": "company logo with grid icon",
+    "box_2d": [
+     664.0,
+     448.0,
+     804.0,
+     638.0
+    ]
+   },
+   {
+    "label": "logo",
+    "kind": "logo",
+    "text": "SEDITOL",
+    "depicts": "ingredient brand logo",
+    "box_2d": [
+     811.0,
+     85.0,
+     874.0,
+     156.0
+    ]
+   }
+  ]
+ }
+}

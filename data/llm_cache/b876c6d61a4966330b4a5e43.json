@@ -1,0 +1,136 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "sehr gut",
+    "box_2d": [
+     107.0,
+     172.0,
+     126.0,
+     335.0
+    ]
+   },
+   {
+    "text": "Nr.1",
+    "box_2d": [
+     94.0,
+     731.0,
+     114.0,
+     822.0
+    ]
+   },
+   {
+    "text": "Blütenzarte",
+    "box_2d": [
+     173.0,
+     273.0,
+     219.0,
+     761.0
+    ]
+   },
+   {
+    "text": "Kölln",
+    "box_2d": [
+     251.0,
+     169.0,
+     396.0,
+     888.0
+    ]
+   },
+   {
+    "text": "flocken",
+    "box_2d": [
+     414.0,
+     169.0,
+     517.0,
+     888.0
+    ]
+   },
+   {
+    "text": "100% Vollkorn-Hafer",
+    "box_2d": [
+     566.0,
+     292.0,
+     591.0,
+     768.0
+    ]
+   },
+   {
+    "text": "✓ Hochwertiger Hafer",
+    "box_2d": [
+     667.0,
+     540.0,
+     693.0,
+     866.0
+    ]
+   },
+   {
+    "text": "✓ Reich an Ballaststoffen",
+    "box_2d": [
+     697.0,
+     542.0,
+     722.0,
+     908.0
+    ]
+   },
+   {
+    "text": "✓ Natürliche Proteinquelle",
+    "box_2d": [
+     727.0,
+     542.0,
+     750.0,
+     936.0
+    ]
+   },
+   {
+    "text": "VEGAN",
+    "box_2d": [
+     893.0,
+     783.0,
+     911.0,
+     917.0
+    ]
+   },
+   {
+    "text": "MÜHLEN",
+    "box_2d": [
+     726.0,
+     119.0,
+     819.0,
+     187.0
+    ]
+   },
+   {
+    "text": "ORIGINAL",
+    "box_2d": [
+     705.0,
+     246.0,
+     781.0,
+     462.0
+    ]
+   },
+   {
+    "text": "QUALITÄT",
+    "box_2d": [
+     861.0,
+     93.0,
+     934.0,
+     320.0
+    ]
+   },
+   {
+    "text": "SEIT 1820",
+    "box_2d": [
+     820.0,
+     328.0,
+     929.0,
+     477.0
+    ]
+   }
+  ]
+ }
+}

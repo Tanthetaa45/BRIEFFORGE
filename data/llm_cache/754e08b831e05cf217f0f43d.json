@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "ab9249ad9ac3",
+ "user": "REQUESTED CHANGES:\nC1 [recipe/replace] Vegetable oil ingredient text: huiles végétales (palme, colza) -> huile de colza\nC2 [recipe/replace] Cocoa powder percentage: 4.5% -> 6%\nC3 [copy/add] Front flash claim: - -> Sans huile de palme\n\nCARTON TEXT (id (panel): text):\nE004 (region_top_left): LU\nE005 (region_top_centre): CHARTE HARMONY\nE006 (region_top_left): PRINCE\nE007 (region_top_left): GOÛT\nE008 (region_top_left): CHOCOLAT\nE009 (region_middle_left): au BLÉ COMPLET\nE010 (region_bottom_left): S'OUVRE ET SE REFERME\nE015 (region_top_centre): FR BISCUITS FOURRÉS (35%) PARFUM CHOCOLAT.\nE016 (region_middle_centre): Ingrédients: Céréale 50% (Farine de BLE 34,8%, farine de BLE complète 15,2%), sucre, huiles végétales (palme, colza), cacao maigre en poudre 4,5%, sirop de glucose, amidon de BLE, poudres à lever (carbonates d'ammonium, carbonates de sodium), émulsifiant (lécithines de SOJA), sel, LAIT écrémé en poudre, perméat de lactosérum (de LAIT), arômes.\nE017 (region_bottom_left): PEUT CONTENIR OEUF.\nE019 (region_top_left): Information nutritionnelle\nE020 (region_top_centre): 100 g\nE021 (region_top_right): 1 (20 g)\nE022 (region_top_right): %*/ (20 g)\nE023 (region_top_left): Energie\nE024 (region_top_centre): 1962 kJ 467 kcal\nE025 (region_top_right): 392 kJ 93 kcal\nE026 (region_top_right): 5%\nE027 (region_middle_left): Matières grasses\nE028 (region_middle_centre): 17 g\nE029 (region_middle_right): 5%\nE030 (region_middle_left): dont acides gras saturés\nE031 (region_middle_right): 6%\nE032 (region_middle_right): 5%\nE033 (region_middle_right): 7%\nE034 (region_bottom_right): -\nE035 (region_bottom_centre): ppourt de référence pour un adulte-type (8400 kJ/ 2000 k\n\nALREADY COVERED IDS: E016, E019",
+ "response": {
+  "proposals": []
+ }
+}

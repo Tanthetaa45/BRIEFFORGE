@@ -1,3 +1,13 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Drag-and-drop / click-to-pick file input with type and size checks.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Used by UploadWorkspace for the artwork PDF and the optional content-sheet XLSX.
+ *
+ * ON THE FRONTEND
+ *   The two drop areas on the upload screen.
+ */
 "use client";
 
 import { FileSpreadsheet, FileText, RefreshCw, Trash2, UploadCloud } from "lucide-react";

@@ -1,3 +1,15 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Session route `/sessions/{id}`: the whole revision workflow for one job, on one page.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   useAnalysisSession (lib/use-analysis-session.ts) streams GET /sessions/{id}/analyze (SSE) and loads state/elements;
+ *   the page then shows AnalysisTimeline + AnalysisSummary, ResolutionPanel (questions), ArtworkInspectionSection
+ *   (artwork + elements), and BriefReviewWorkspace (rows, Do-Not-Change, finalise, exports).
+ *
+ * ON THE FRONTEND
+ *   Live analysis progress, the clarifying questions, the artwork viewer, and the editable six-column brief.
+ */
 "use client";
 
 import {

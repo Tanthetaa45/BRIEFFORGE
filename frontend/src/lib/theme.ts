@@ -1,3 +1,13 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Theme types, the storage key, and the inline script that sets the theme before first paint.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Imported by app/layout.tsx (the script) and lib/theme-context.tsx.
+ *
+ * ON THE FRONTEND
+ *   No flash of the wrong theme on load.
+ */
 export type ThemePreference = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
 

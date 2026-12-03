@@ -1,0 +1,32 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nRevif SPF 50 reformulation: Octinoxate goes from 6% to 7.5%, and Oxybenzone is removed from the active ingredients.\n>>>\n\nNUMBERED SENTENCES:\nS1: Revif SPF 50 reformulation:\nS2: Octinoxate goes from 6% to 7.5%, and Oxybenzone is removed from the active ingredients.",
+ "response": {
+  "changes": [
+   {
+    "theme": "recipe",
+    "action": "replace",
+    "target_description": "Octinoxate percentage",
+    "old_value": "6%",
+    "new_value": "7.5%",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "Octinoxate goes from 6% to 7.5%"
+   },
+   {
+    "theme": "recipe",
+    "action": "remove",
+    "target_description": "Oxybenzone in active ingredients",
+    "old_value": "Oxybenzone",
+    "new_value": null,
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "Oxybenzone is removed from the active ingredients"
+   }
+  ]
+ }
+}

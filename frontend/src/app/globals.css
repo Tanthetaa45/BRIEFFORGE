@@ -1,3 +1,13 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Global styles: Tailwind import plus the colour tokens (ink, line, surface, tones) for light and dark themes.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Imported once by src/app/layout.tsx -> applies to every page and component.
+ *
+ * ON THE FRONTEND
+ *   The whole look of the app: colours, backgrounds, the light/dark theme.
+ */
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));

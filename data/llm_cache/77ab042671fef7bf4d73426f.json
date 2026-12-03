@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "ab9249ad9ac3",
+ "user": "REQUESTED CHANGES:\nC1 [recipe/remove] BHT in ingredient list: BHT -> -\n\nCARTON TEXT (id (panel): text):\nE003 (region_middle_centre): NIVEA\nE004 (region_middle_centre): ANTI-TRANSPIRANT\nE005 (region_middle_centre): pearl & beauty\nE006 (region_bottom_centre): 48h. PROTECTION\nE007 (region_bottom_centre): Une peau lisse et belle Mooie en gladde oksels\nE009 (region_middle_centre): Ingredients: Aqua, Aluminum Chlorohydrate, PPG-15 Stearyl Ether, Steareth-2, Steareth-21, Parfum, Hydrolyzed Pearl, Persea Gratissima Oil, Trisodium EDTA, BHT, Geraniol, Benzyl Alcohol.\n\nALREADY COVERED IDS: E009",
+ "response": {
+  "proposals": []
+ }
+}

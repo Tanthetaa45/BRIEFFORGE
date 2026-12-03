@@ -1,0 +1,22 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nNivea Pearl & Beauty: we're dropping BHT. Remove it from the ingredients.\n>>>\n\nNUMBERED SENTENCES:\nS1: Nivea Pearl & Beauty:\nS2: we're dropping BHT.\nS3: Remove it from the ingredients.",
+ "response": {
+  "changes": [
+   {
+    "theme": "recipe",
+    "action": "remove",
+    "target_description": "BHT in ingredient list",
+    "old_value": "BHT",
+    "new_value": null,
+    "source_sentence_ids": [
+     "S2",
+     "S3"
+    ],
+    "source_quote": "we're dropping BHT. Remove it from the ingredients."
+   }
+  ]
+ }
+}

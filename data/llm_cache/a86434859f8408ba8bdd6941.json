@@ -1,0 +1,106 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "Kinder logo",
+    "kind": "logo",
+    "text": "Kinder",
+    "depicts": "Kinder brand logo",
+    "box_2d": [
+     208.0,
+     319.0,
+     321.0,
+     508.0
+    ]
+   },
+   {
+    "label": "bueno logo",
+    "kind": "logo",
+    "text": "bueno",
+    "depicts": "bueno product logo",
+    "box_2d": [
+     287.0,
+     239.0,
+     600.0,
+     608.0
+    ]
+   },
+   {
+    "label": "Lait et noisettes badge",
+    "kind": "claim_badge",
+    "text": "LAIT ET NOISETTES",
+    "depicts": "Blue rectangular claim badge",
+    "box_2d": [
+     182.0,
+     511.0,
+     298.0,
+     594.0
+    ]
+   },
+   {
+    "label": "Plus icon",
+    "kind": "icon",
+    "text": "+2",
+    "depicts": "Red circular icon with plus two",
+    "box_2d": [
+     334.0,
+     149.0,
+     521.0,
+     239.0
+    ]
+   },
+   {
+    "label": "Broken chocolate bar photo",
+    "kind": "photo",
+    "text": "",
+    "depicts": "Broken Kinder Bueno bar showing cream filling",
+    "box_2d": [
+     27.0,
+     527.0,
+     800.0,
+     885.0
+    ]
+   },
+   {
+    "label": "Hazelnut and milk photo",
+    "kind": "photo",
+    "text": "",
+    "depicts": "Hazelnuts and a glass of milk",
+    "box_2d": [
+     399.0,
+     752.0,
+     706.0,
+     903.0
+    ]
+   },
+   {
+    "label": "Barcode",
+    "kind": "barcode",
+    "text": "",
+    "depicts": "Standard barcode",
+    "box_2d": [
+     753.0,
+     339.0,
+     843.0,
+     546.0
+    ]
+   },
+   {
+    "label": "Chocolate bar packaging left photo",
+    "kind": "photo",
+    "text": "",
+    "depicts": "Left portion of the chocolate bar",
+    "box_2d": [
+     217.0,
+     59.0,
+     674.0,
+     314.0
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nHi team, for Prince chocolate: we're removing palm oil, so \"huiles végétales (palme, colza)\" becomes \"huile de colza\". Cocoa powder goes from 4.5% to 6%, and please add a \"Sans huile de palme\" flash on the front.\n>>>\n\nNUMBERED SENTENCES:\nS1: Hi team, for Prince chocolate:\nS2: we're removing palm oil, so \"huiles végétales (palme, colza)\" becomes \"huile de colza\".\nS3: Cocoa powder goes from 4.5% to 6%, and please add a \"Sans huile de palme\" flash on the front.",
+ "response": {
+  "changes": [
+   {
+    "theme": "recipe",
+    "action": "replace",
+    "target_description": "Vegetable oil ingredient text",
+    "old_value": "huiles végétales (palme, colza)",
+    "new_value": "huile de colza",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "\"huiles végétales (palme, colza)\" becomes \"huile de colza\""
+   },
+   {
+    "theme": "recipe",
+    "action": "replace",
+    "target_description": "Cocoa powder percentage",
+    "old_value": "4.5%",
+    "new_value": "6%",
+    "source_sentence_ids": [
+     "S3"
+    ],
+    "source_quote": "Cocoa powder goes from 4.5% to 6%"
+   },
+   {
+    "theme": "copy",
+    "action": "add",
+    "target_description": "Front flash claim",
+    "old_value": null,
+    "new_value": "Sans huile de palme",
+    "source_sentence_ids": [
+     "S3"
+    ],
+    "source_quote": "add a \"Sans huile de palme\" flash on the front"
+   }
+  ]
+ }
+}

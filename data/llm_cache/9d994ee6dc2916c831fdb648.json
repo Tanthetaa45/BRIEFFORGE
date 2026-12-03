@@ -1,0 +1,34 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3-flash-preview",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "Ritter Sport Logo",
+    "kind": "logo",
+    "text": "Ritter SPORT",
+    "depicts": "brand logo",
+    "box_2d": [
+     248.0,
+     0.0,
+     293.0,
+     91.0
+    ]
+   },
+   {
+    "label": "Barcode",
+    "kind": "barcode",
+    "text": "4 000417 025005",
+    "depicts": "barcode",
+    "box_2d": [
+     603.0,
+     0.0,
+     692.0,
+     431.0
+    ]
+   }
+  ]
+ }
+}

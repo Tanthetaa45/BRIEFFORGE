@@ -170,7 +170,7 @@ def n_reconcile(state: AgentState) -> StateUpdate:
         conflicts, questions = conflicts_mod.reconcile(
             _models(state.get("changes", []), EmailChange), _models(state.get("locators", []), Locator),
             _models(state.get("implied", []), ImpliedChange), _models(state.get("elements", []), ArtworkElement),
-            state.get("sheet"), state.get("answers", {}))
+            state.get("sheet"), state.get("answers", {}), state.get("email_text", ""))
         return {"conflicts": _dump(conflicts), "questions": _dump(questions)}
     except NotImplementedError:
         try:

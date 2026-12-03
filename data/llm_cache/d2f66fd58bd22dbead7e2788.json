@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nRitter Sport Marzipan: almonds go from 16% to 18%. Update every language on the pack.\n>>>\n\nNUMBERED SENTENCES:\nS1: Ritter Sport Marzipan:\nS2: almonds go from 16% to 18%.\nS3: Update every language on the pack.",
+ "response": {
+  "changes": [
+   {
+    "theme": "recipe",
+    "action": "replace",
+    "target_description": "almonds percentage",
+    "old_value": "16%",
+    "new_value": "18%",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "almonds go from 16% to 18%."
+   }
+  ]
+ }
+}

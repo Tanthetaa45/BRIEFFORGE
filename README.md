@@ -15,13 +15,17 @@ BriefForge reads the email and the artwork PDF (plus an optional content sheet),
 - [What it produces](#what-it-produces)
 - [How it works](#how-it-works)
 - [Quick start](#quick-start)
+- [Inputs](#inputs)
+- [Using the web app](#using-the-web-app)
 - [Configuration](#configuration)
 - [Usage](#usage)
+- [HTTP API](#http-api)
 - [Database](#database)
 - [Evaluation](#evaluation)
 - [Project structure](#project-structure)
 - [Development guide](#development-guide)
 - [Troubleshooting](#troubleshooting)
+- [Known limitations](#known-limitations)
 - [Implementation status](#implementation-status)
 - [Further documentation](#further-documentation)
 
@@ -147,6 +151,45 @@ No `.env` or API key is needed for this step. Data is stored in SQLite files und
 
 `.env` is git-ignored — never commit it.
 
+### 5. Open the web app
+
+```bash
+make dev                   # backend on http://localhost:8000 + frontend on http://localhost:3000
+```
+
+The first time, install the frontend dependencies with `cd frontend && npm install`. Open <http://localhost:3000>
+and either click **Launch Sample Session** or upload your own files (see [Inputs](#inputs)).
+
+---
+
+## Inputs
+
+| Input | Required | What it is | What BriefForge does with it |
+|---|---|---|---|
+| **Artwork PDF** | yes | The current approved artwork: a flat dieline / carton, a multi-page label booklet, a scanned label, or a product photo saved as PDF | Every text block, logo, mark, barcode and panel becomes an element with an id and a box. Pages without live text are read with OCR. This is the **only** source of current values and locations. |
+| **Change email** | yes | The request as the product or brand team wrote it: plain text, any tone, any length. Quotes, informal shorthand, units (g, oz, lb), percentages with a decimal point or comma, and non-English packs are all fine | Split into numbered sentences, then into atomic changes (theme: weight / recipe / copy / barcode / other; action: replace / remove / add / leave empty). Every row's *Source* column points back to the sentence. |
+| **Content sheet XLSX** | no | The brand's master copy (net weight, ingredients, allergens, servings, UPC, marketing copy, claims, nutrition) | A third source of truth. When it disagrees with the artwork or the email you get a conflict card that cites the cell, e.g. *"Honey (9%) — Content Sheet - US!B26"*. |
+
+Without a content sheet everything still works; you only lose the sheet-versus-artwork checks.
+
+**A good email names the old and the new value** (*"480 g becomes 600 g"*, *"replace the honey with date syrup"*,
+*"remove the line 'Start tapping…'"*). Where it is vague, BriefForge asks — at most six questions, each with a
+default you can accept.
+
+---
+
+## Using the web app
+
+| Step | Screen | What you do |
+|---|---|---|
+| 1. Upload | Home page | Drop the artwork PDF, paste the email, optionally drop the content sheet — or click **Launch Sample Session**. |
+| 2. Analyze & Check | Session page | Watch the stages stream in live (extract → parse email → locate → ripple → reconcile → assemble → verify). The artwork viewer shows every extracted element as a box; click one to inspect it. |
+| 2b. Questions | Session page | If the agent needs you, a panel lists the conflicts and questions with defaults pre-selected. Submit, and the analysis resumes from where it paused. |
+| 3. Review Brief | Session page | The six-column brief. Accept, edit or reject each row; add a row the agent missed; manage the Do-Not-Change list. Rejected rows move to a *Rejected changes* group. |
+| 4. Export | Session page | **Finalize** (refused while any row is still pending), then download the brief as **PDF**, **XLSX**, **CSV**, or the **annotated artwork PNG**. |
+
+Every answer and decision is written to the audit log, and the session survives a server restart.
+
 ---
 
 ## Configuration
@@ -187,7 +230,8 @@ All settings are read from `.env` at the repository root (see `.env.example`). B
 | `make db-reset` | Delete the local database files and recreate an empty schema |
 | `make test` | Run the backend test suite |
 | `make eval` / `make eval-offline` | Run the evaluation set (12 realistic emails) on the live model / from cached replies |
-| `make eval-artworks` / `make eval-artworks-offline` | Run the generalisation suite (15 real artworks from the web) |
+| `make eval-artworks` / `make eval-artworks-offline` | Run the generalisation suite (15 real artworks from the web, 16 cases) |
+| `make eval-heldout` / `make eval-heldout-offline` | Run the held-out suite (14 artworks, 18 cases never tuned on) — the honest accuracy figure |
 | `make typecheck` | Run pyright (same checker as VS Code Pylance); must report 0 errors |
 
 ### Run on your own artwork
@@ -246,6 +290,32 @@ Every LLM reply is cached in `data/llm_cache/`, keyed by a hash of the model, pr
 | `data/samples/artwork.pdf` | Dancing Fish Berry Crunch granola carton, 480 g — flat dieline, one page |
 | `data/samples/content_sheet.xlsx` | Content sheet: the optional third source of truth |
 | `data/samples/email.txt` | The product-team email, verbatim |
+
+---
+
+## HTTP API
+
+The FastAPI backend (`make backend`, interactive docs at <http://localhost:8000/docs>). All session routes are under `/sessions`.
+
+| Method & path | Purpose |
+|---|---|
+| `GET /health` | Backend status (the frontend's "Backend connected" pill) |
+| `POST /sessions` | Create a session from an uploaded artwork PDF, email text and optional content sheet |
+| `POST /sessions/sample` | Create a session from the bundled sample |
+| `GET /sessions/{id}/analyze` | **Server-Sent Events**: runs the agent and streams one frame per stage until it pauses (`needs_input`, `in_review`) or ends |
+| `GET /sessions/{id}/state` | The full session state (changes, locators, conflicts, questions, rows, Do-Not-Change, status) |
+| `GET /sessions/{id}/elements` | Extracted artwork elements and page sizes |
+| `GET /sessions/{id}/pages/{n}.png` | Rendered artwork page (`?dpi=`) |
+| `GET /sessions/{id}/issues` | Conflicts and questions waiting for an answer |
+| `POST /sessions/{id}/answers` | Answer questions / conflicts; the next `/analyze` call resumes with them |
+| `POST /sessions/{id}/brief` | The assembled brief rows and Do-Not-Change list |
+| `PATCH /sessions/{id}/rows/{row_id}` | Accept, edit or reject one row |
+| `POST /sessions/{id}/rows` | Add a manual row |
+| `POST` · `PATCH` · `DELETE /sessions/{id}/do-not-change[/{group}]` | Manage Do-Not-Change groups |
+| `POST /sessions/{id}/finalize` | Lock the brief as a numbered version (refused while rows are pending) |
+| `GET /sessions/{id}/export?fmt=pdf\|xlsx\|csv\|png` | Download the finalised brief or the annotated artwork |
+
+Exact request and response shapes: [`docs/CONTRACTS.md`](docs/CONTRACTS.md).
 
 ---
 
@@ -314,6 +384,15 @@ Tests always use their own temporary database, so they never touch your local da
 
 Current result: **12/12 cases, 60/60 checks**.
 
+There are three suites. The first two are **regression** suites: their failures were fixed, so a perfect score
+means *nothing broke*, not *the system is perfect*. The third is the honest accuracy figure.
+
+| Suite | Cases | Purpose | Result |
+|---|---|---|---|
+| `data/eval/cases.yaml` | 12 emails on the sample carton | regression | 12/12 cases · 60/60 checks |
+| `data/eval/artworks/cases.yaml` | 16 emails on 15 real artworks | regression (tuned against) | 16/16 cases · 43/43 checks |
+| `data/eval/heldout/cases.yaml` | 18 emails on 14 new artworks | **held-out** (never tuned on) | **10/18 briefs fully correct (56%)** |
+
 ### Generalisation suite: 15 real artworks
 
 To make sure BriefForge is not tuned to one carton, `data/eval/artworks/` holds **15 real packs found online**
@@ -325,9 +404,33 @@ To make sure BriefForge is not tuned to one carton, `data/eval/artworks/` holds 
 | Pesticide labels (US EPA) | 4 multi-page booklets, 2 of them scans | multi-page, OCR-garbled text layers, compositions totalling 100%, bilingual signal words |
 | Product photos (Open Food Facts) | 6 photos, no text layer | OCR, a 90°-rotated can, French copy, a tiny bilingual EN/ES list, lb-oz-g weights |
 
-Current result: **15/15 cases, 34/34 checks** (`make eval-artworks`). Its first run scored 11/15 and exposed the
+Current result: **16/16 cases, 43/43 checks** (`make eval-artworks`). Its first run scored 11/15 and exposed the
 fixes now in the pipeline: weight statements rewritten in every unit, serving sizes read in grams, the
 "other ingredients" share recomputed, two edits to one element merged, translated ingredient lists updated.
+The 16th case is a real session (English email, French chocolate pack) that exposed decimal-comma figures
+(`4.5%` in the email, `4,5%` on the pack), French nutrition-panel names and French claim words.
+
+### Held-out suite: 14 artworks never tuned on
+
+`data/eval/heldout/` holds 14 artworks the pipeline had never seen — OTC drug cartons and labels (DailyMed),
+supplements (NIH DSLD), food packs in English, German, French, Italian and multi-language (Open Food Facts) and a
+cosmetic (Open Beauty Facts) — with 18 emails. The expected results were written from the artwork alone and
+frozen in `MANIFEST.sha256` **before** the first run; nothing was fixed afterwards. Sources and licences:
+`data/eval/heldout/SOURCES.md`. Full breakdown: `data/eval/heldout/RESULTS.md`.
+
+| Measure (first contact) | Score |
+|---|---|
+| Automated checks | 13/18 cases · 24/29 checks (72%) |
+| **Briefs fully correct, every row read by hand** | **10/18 (56%)** |
+| Requested changes with a fully correct row | 14/21 (67%) |
+| Requested changes placed on the right element | 19/21 (90%) |
+
+What works: OTC cartons including an upside-down panel and a dosing table, sizes in `FL OZ (mL)`, storage
+temperatures, French and Italian ingredient edits, decimal commas, picking `4.5%` without touching `44.5%`.
+What fails is listed under [Known limitations](#known-limitations).
+
+**Rule:** when a held-out case is fixed it is no longer held-out — move it to `data/eval/artworks/cases.yaml`
+and build a fresh held-out set (ideally written by someone who did not work on the fix).
 
 Add a case whenever a real email or artwork produces a wrong brief; fix it; keep it.
 
@@ -347,7 +450,8 @@ Add a case whenever a real email or artwork produces a wrong brief; fix it; keep
 ├── data/
 │   ├── samples/                  hackathon inputs (artwork.pdf, content_sheet.xlsx, email.txt)
 │   ├── eval/cases.yaml           evaluation set: emails + expected brief contents
-│   ├── eval/artworks/            15 real test artworks + cases.yaml + SOURCES.md
+│   ├── eval/artworks/            15 real test artworks + cases.yaml + SOURCES.md (regression)
+│   ├── eval/heldout/             14 held-out artworks + frozen cases.yaml, MANIFEST.sha256, RESULTS.md, SOURCES.md
 │   └── llm_cache/                cached LLM replies for offline demos (committed)
 ├── backend/
 │   ├── requirements.txt
@@ -386,7 +490,17 @@ Add a case whenever a real email or artwork produces a wrong brief; fix it; keep
 │       ├── fixtures/             golden pipeline result for the sample + its builder
 │       ├── test_*.py             extractor, units, contract tests
 │       └── <name>/               per-contributor test folders
-└── frontend/                     Next.js app
+└── frontend/                     Next.js 16 + React 19 + Tailwind 4
+    └── src/
+        ├── app/                  routes: `/` (upload) and `/sessions/[sessionId]` (analysis, questions, review, export)
+        ├── components/
+        │   ├── upload/           upload form + file drop zones
+        │   ├── analysis/         live stage timeline, summary, questions / conflicts panel
+        │   ├── artwork/          artwork viewer with element boxes + element inspector
+        │   ├── review/           brief table, manual rows, Do-Not-Change manager, exports
+        │   ├── layout/           app shell, workflow stepper, theme toggle
+        │   └── ui/               Alert, Badge, Button, Card
+        └── lib/                  typed API client, SSE client, session hook, types mirroring backend models
 ```
 
 Generated at runtime and git-ignored: `.venv/`, `data/cache/` (extraction cache, page renders), `data/sessions/`, `data/briefforge.db`, `data/checkpoints.db`.
@@ -465,12 +579,31 @@ Write a function `(model, messages, temperature) -> str` in `backend/app/llm/gat
 |---|---|
 | `make setup` fails building PyMuPDF | Wrong Python. The Makefile uses `uv venv --python 3.12`; make sure `uv` is installed. |
 | `make backend` prints "up to date" | Old Makefile without `.PHONY` — pull the latest `master`. |
+| Frontend type-check: `Cannot find name 'LayoutProps'` | Generated route types are missing on a fresh clone: `cd frontend && npx next typegen`. |
+| The UI shows *Backend offline* | Start `make backend`, and check `ALLOWED_ORIGIN` in `.env` equals the frontend URL. |
+| A session stops at *needs input* | By design: answer the questions (or accept the defaults) and the next analysis call resumes. |
 | `app.llm.check` shows `HTTP 404 … no longer available` | The model was retired for your key. Set `REASONING_MODEL` / `FAST_MODEL` in `.env` to a model your key lists. |
 | Live runs are slow, logs show `failed after 25s` | Gemini models are overloaded. The gateway falls back automatically and skips a failed model for 5 minutes. For demos use `make demo-offline`, or pin `REASONING_MODEL=gemini-3.5-flash-lite`. |
 | `offline mode: no cached response` | `DEMO_OFFLINE=1` with an input that was never run online. Run it once with `DEMO_OFFLINE=0`. |
 | `table sessions already exists` / `no such column` on start-up | Database files created before migrations existed. Run `make db-reset` (local data only). |
 | Red underlines in VS Code | Select the interpreter `./.venv/bin/python` (*Python: Select Interpreter*) and reload the window. `make typecheck` should report 0 errors. |
 | Demo prints "demo data used for unmerged stages: parse_email" | The LLM was unavailable (no key, offline cache miss or every model busy). For the bundled sample only, the parse is taken from the golden fixture so the demo still completes; other artwork reports the step as unavailable. |
+
+---
+
+## Known limitations
+
+Found by the held-out suite (see `data/eval/heldout/RESULTS.md`); always review rows before finalising.
+
+| Limitation | Example from the held-out run |
+|---|---|
+| The phrase cut out of a long block can be too wide or too narrow | `soya and sesame seeds → REMOVE` (would also drop soya); a whole *Serving Size …* line replaced by `approx. 30`; a bare `6%` instead of `Octinoxate 6%` |
+| An edit is not always repeated in every language on a multi-language pack | Ritter Sport: English `ALMONDS (16 %)` updated, German `MANDELN (16 %)` missed |
+| Values inside nutrition tables are treated like ingredients | Kölln: *Eiweiß 14 g → 15 g* placed on the wrong text |
+| A weight printed in two units is not always rewritten in both | Sunscreen `Net Wt. 2.6 oz (75 g)` → only `75 g → 96 g` |
+| Rule-based follow-on changes can misfire or be missed | Heinz: an invented `50% → 48%` complement row; no nutrition-confirm row after a sugar swap |
+| OCR quality limits photo-only artwork | small or curved print can be misread; the brief warns *"text comes from OCR — verify values visually"* |
+| Live runs depend on Gemini availability | busy models fall back automatically; use `make demo-offline` for demos |
 
 ---
 
@@ -486,10 +619,13 @@ Write a function `(model, messages, temperature) -> str` in `backend/app/llm/gat
 | SQLite persistence with Alembic migrations | ✅ Implemented |
 | Vision pass (logos, marks, icons, barcode digits), OCR for outlined artwork, content-based panel names | ✅ Implemented |
 | Evaluation set (12 cases) | ✅ 12/12 passing |
-| Generalisation suite (15 real artworks: supplements, pesticides, product photos) | ✅ 15/15 passing |
+| Generalisation suite (15 real artworks: supplements, pesticides, product photos; 16 cases) | ✅ 16/16 passing |
+| Held-out suite (14 unseen artworks, 18 cases) | 📏 10/18 fully correct at first contact — see [Known limitations](#known-limitations) |
 | Locator, content-sheet reader, reconcile (conflicts + questions) | ✅ Implemented |
 | Brief assembly (six columns, answers applied, Do-Not-Change groups) and verifier | ✅ Implemented — the whole pipeline runs for real on any artwork + email |
-| HTTP routes + SSE, exports, frontend | 🚧 In progress |
+| HTTP routes + SSE streaming | ✅ Implemented |
+| Exports (PDF, XLSX, CSV, annotated PNG), finalisation with numbered versions | ✅ Implemented |
+| Frontend: upload, live analysis, questions, artwork viewer, review, Do-Not-Change, exports | ✅ Implemented |
 
 ---
 

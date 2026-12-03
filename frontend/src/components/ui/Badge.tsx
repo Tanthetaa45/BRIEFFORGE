@@ -1,3 +1,13 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Small coloured label (tone: neutral, accent, success, warning, danger).
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Shared UI primitive used across the components.
+ *
+ * ON THE FRONTEND
+ *   Status chips such as row origin, stage status and confidence.
+ */
 import type { ReactNode } from "react";
 
 type BadgeTone = "neutral" | "accent" | "success" | "warning" | "danger";

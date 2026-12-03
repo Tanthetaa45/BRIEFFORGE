@@ -65,8 +65,10 @@ def reconcile(
     elements: list[ArtworkElement],
     sheet: dict | None,
     answers: dict[str, str],
+    email_text: str = "",
 ) -> tuple[list[Conflict], list[Question]]:
-    """Compare email, artwork and content sheet; emit Conflicts and up to MAX_QUESTIONS Questions."""
+    """Compare email, artwork and content sheet; emit Conflicts and up to MAX_QUESTIONS Questions.
+    `email_text` (optional) shows how the email itself wrote quoted copy, for the text-fidelity question."""
     el_map = {e.id: e for e in elements}
     change_map = {c.id: c for c in changes}
     loc_map = {l.change_id: l for l in locators}
@@ -175,13 +177,14 @@ def reconcile(
                     )
 
         # Text fidelity (mixed/curly quotes on copy edits).
-        if ch.theme == "copy":
-            nv = ch.new_value or ""
-            sq = ch.source_quote or ""
-            has_curly = any(q in nv or q in sq for q in "“”‘’")
-            has_straight = ('"' in sq or "'" in sq or '"' in nv)
-            if has_curly or has_straight:
-                ev_str = f"“{nv}”" if nv and not has_curly else (nv or sq)
+        # Only typographic (curly) quotes in the email raise it: they may be meant to be printed. Plain
+        # straight quotes just delimit the copy in an email and are never part of it.
+        if ch.theme == "copy" and ch.new_value:
+            nv = ch.new_value
+            sq = f"{ch.source_quote or ''} {email_text}"         # the copy may sit outside the short quote
+            curly = re.search("[“‘]" + re.escape(nv) + "[”’]", sq)
+            if curly or any(q in nv for q in "“”‘’"):
+                ev_str = curly.group(0) if curly else nv              # exactly as the email wrote it
                 conflicts.append(
                     Conflict(
                         id=next_k(),

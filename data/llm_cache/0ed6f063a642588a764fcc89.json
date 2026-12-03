@@ -1,0 +1,70 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "Haribo Logo",
+    "kind": "logo",
+    "text": "HARIBO",
+    "depicts": "Haribo brand logo",
+    "box_2d": [
+     122.0,
+     60.0,
+     303.0,
+     928.0
+    ]
+   },
+   {
+    "label": "Goldbear Mascot",
+    "kind": "mascot",
+    "text": "L'originale dal 1922",
+    "depicts": "Haribo yellow bear mascot with red bow tie",
+    "box_2d": [
+     431.0,
+     532.0,
+     905.0,
+     994.0
+    ]
+   },
+   {
+    "label": "Claim Badge",
+    "kind": "claim_badge",
+    "text": "SENZA COLORANTI ARTIFICIALI",
+    "depicts": "Green jagged claim badge",
+    "box_2d": [
+     485.0,
+     11.0,
+     606.0,
+     312.0
+    ]
+   },
+   {
+    "label": "Gummy Candies Photo",
+    "kind": "photo",
+    "text": "",
+    "depicts": "Assorted colorful gummy bear candies inside the transparent window",
+    "box_2d": [
+     476.0,
+     0.0,
+     856.0,
+     810.0
+    ]
+   },
+   {
+    "label": "Fruit Illustration",
+    "kind": "illustration",
+    "text": "",
+    "depicts": "Assorted fruits like pineapple, apple, citrus and berries",
+    "box_2d": [
+     783.0,
+     0.0,
+     915.0,
+     831.0
+    ]
+   }
+  ]
+ }
+}

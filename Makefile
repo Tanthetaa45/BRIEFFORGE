@@ -12,8 +12,10 @@
 #     make db-reset  delete the local SQLite data (data/briefforge.db + data/checkpoints.db)
 #     make eval      run the evaluation set (data/eval/cases.yaml) on the live model
 #     make eval-offline  same, from cached replies only
-#     make eval-artworks  the 15 real-world artworks suite (data/eval/artworks/cases.yaml), live
+#     make eval-artworks  the 15 real-world artworks suite (16 cases) (data/eval/artworks/cases.yaml), live
 #     make eval-artworks-offline  same, from cached replies only
+#     make eval-heldout   the held-out suite (data/eval/heldout/cases.yaml): never tuned on, live
+#     make eval-heldout-offline  same, from cached replies only
 #
 # WHERE IT SITS IN THE WORKFLOW
 #   Entry point for every developer action; backend/requirements.txt feeds `setup`,
@@ -26,7 +28,7 @@ PY=.venv/bin/python
 
 # These are commands, not files. Without .PHONY, `make backend` does nothing because a folder
 # called backend/ already exists, so make thinks the target is "up to date".
-.PHONY: setup backend frontend dev test typecheck demo demo-offline db-migrate db-revision db-reset eval eval-offline eval-artworks eval-artworks-offline
+.PHONY: setup backend frontend dev test typecheck demo demo-offline db-migrate db-revision db-reset eval eval-offline eval-artworks eval-artworks-offline eval-heldout eval-heldout-offline
 
 setup:
 	uv venv --python 3.12 .venv && uv pip install --python $(PY) -r backend/requirements.txt
@@ -75,3 +77,9 @@ eval-artworks:
 
 eval-artworks-offline:
 	cd backend && DEMO_OFFLINE=1 ../$(PY) -m app.evaluate --suite ../data/eval/artworks/cases.yaml
+
+eval-heldout:
+	cd backend && ../$(PY) -m app.evaluate --suite ../data/eval/heldout/cases.yaml
+
+eval-heldout-offline:
+	cd backend && DEMO_OFFLINE=1 ../$(PY) -m app.evaluate --suite ../data/eval/heldout/cases.yaml

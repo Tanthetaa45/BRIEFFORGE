@@ -1,0 +1,181 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "Silky-textured hydrating facial sunscreen enhances natural skin tone.\nFormulated with a blend of organic and mineral filters, it provide high\nbroad-spectrum. Suitable for all skin types.\nClaims: Broad-Spectrum SPF 50 protection (UVA/UVB)\n• Hydrates skin with a non-greasy finish • Alcohol-free formula",
+    "box_2d": [
+     16.0,
+     498.0,
+     98.0,
+     948.0
+    ]
+   },
+   {
+    "text": "REVIF\nSKINCARE",
+    "box_2d": [
+     292.0,
+     82.0,
+     356.0,
+     319.0
+    ]
+   },
+   {
+    "text": "Drug Facts",
+    "box_2d": [
+     109.0,
+     496.0,
+     131.0,
+     634.0
+    ]
+   },
+   {
+    "text": "Active ingredient\nAvobenzone 3%\nOctinoxate 6%\nOctocrylene 2.5%\nOxybenzone 5%\nTitanium Dioxide 2.5%",
+    "box_2d": [
+     139.0,
+     495.0,
+     237.0,
+     650.0
+    ]
+   },
+   {
+    "text": "Purpose",
+    "box_2d": [
+     139.0,
+     876.0,
+     153.0,
+     941.0
+    ]
+   },
+   {
+    "text": "Sunscreen",
+    "box_2d": [
+     187.0,
+     875.0,
+     198.0,
+     947.0
+    ]
+   },
+   {
+    "text": "Uses\n■ helps prevent sunburn\n■ if used as directed with other sun protection measures (see Directions),\ndecreases the risk of skin cancer and early skin aging caused by the sun",
+    "box_2d": [
+     250.0,
+     496.0,
+     317.0,
+     955.0
+    ]
+   },
+   {
+    "text": "Warnings\nFor external use only.",
+    "box_2d": [
+     328.0,
+     495.0,
+     360.0,
+     664.0
+    ]
+   },
+   {
+    "text": "Do not use ■ on damaged or broken skin.",
+    "box_2d": [
+     365.0,
+     496.0,
+     379.0,
+     808.0
+    ]
+   },
+   {
+    "text": "When using this product ■ keep out of eyes. Rinse with\nwater to remove.",
+    "box_2d": [
+     385.0,
+     495.0,
+     417.0,
+     914.0
+    ]
+   },
+   {
+    "text": "Stop use and ask a doctor if ■ rash occurs.",
+    "box_2d": [
+     422.0,
+     496.0,
+     437.0,
+     827.0
+    ]
+   },
+   {
+    "text": "Keep out of reach of children. If swallowed, get medical help\nor contact a Poison Control Center right away.",
+    "box_2d": [
+     442.0,
+     495.0,
+     473.0,
+     954.0
+    ]
+   },
+   {
+    "text": "Directions\n■ apply liberally 15 minutes before sun exposure\n■ reapply at least every 2 hours\n■ use a water resistant sunscreen if swimming or sweating\n■ Sun Protection Measures. Spending time in the sun increases your risk of\nskin cancer and early skin aging. To decrease this risk, regularly use a\nsunscreen with a Broad Spectrum SPF value of 15 or higher and other\nsun protection measures including:\n■ limit time in the sun, especially from 10 a.m.-2 p.m.\n■ wear long-sleeved shirts, pants, hats, and sunglasses\n■ children under 6 months of age: Ask a doctor",
+    "box_2d": [
+     488.0,
+     495.0,
+     670.0,
+     951.0
+    ]
+   },
+   {
+    "text": "Other information\n■ protect the product in this container from excessive heat and direct sun",
+    "box_2d": [
+     681.0,
+     496.0,
+     712.0,
+     955.0
+    ]
+   },
+   {
+    "text": "Inactive ingredients\nWater, Witch Hazel Extract, Glycerin, Propylene Glycol, Propanediol,\nStearic Acid, Adipic Acid/Diglycol Crosspolymer, PEG-8/PEG-12\nDimethicone/Sodium Hyaluronate, Glyceryl Stearate, Cetearyl\nAlcohol, Dicetyl Phosphate, Ceteth-10 Phosphate, Almond Oil,\nCaprylyl/Capric Triglyceride, Ethylhexyl Palmitate, Ethyhexyl Cocoate,\nTalc, Polysorbate 20, Ceteareth-25, 1,2-Hexanediol, Caprylyl Glycol,\nDMDM Hydantoin, Fragrance, Carbomer, Tocopheryl Acetate,\nTriethanolamine, Cellulose Gum, Disodium EDTA, PEG-8, Tocopherol,\nAscorbyl Palmitate, Ascorbic Acid, Citric Acid.",
+    "box_2d": [
+     722.0,
+     495.0,
+     866.0,
+     949.0
+    ]
+   },
+   {
+    "text": "SUNSCREEN CREAM\nBROAD SPECTRUM SPF 50",
+    "box_2d": [
+     542.0,
+     34.0,
+     597.0,
+     368.0
+    ]
+   },
+   {
+    "text": "Hydrating +",
+    "box_2d": [
+     617.0,
+     131.0,
+     642.0,
+     266.0
+    ]
+   },
+   {
+    "text": "Net Wt. 2.6 oz (75 g)",
+    "box_2d": [
+     867.0,
+     11.0,
+     915.0,
+     396.0
+    ]
+   },
+   {
+    "text": "Manufactured by: Aspid S.A de C.V.\nBélgica 514, Col. Portales, C.P. 03300, Mexico City, Mexico\nProduct of Mexico\nTo report a serious adverse event, contact Aspid S.A de C.V. c/o\n144 Research Drive, Hampton, VA, 23666.",
+    "box_2d": [
+     878.0,
+     486.0,
+     959.0,
+     963.0
+    ]
+   }
+  ]
+ }
+}

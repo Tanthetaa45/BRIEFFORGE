@@ -1,3 +1,13 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Button primitive with variants (primary, secondary, ghost, danger), sizes and loading state.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Shared UI primitive used across the components.
+ *
+ * ON THE FRONTEND
+ *   Every button in the app.
+ */
 import { Loader2 } from "lucide-react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 

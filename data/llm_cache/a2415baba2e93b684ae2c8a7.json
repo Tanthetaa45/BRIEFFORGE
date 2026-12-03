@@ -1,0 +1,94 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "brand_logo",
+    "kind": "logo",
+    "text": "Motrin",
+    "depicts": "Motrin brand logo",
+    "box_2d": [
+     248.0,
+     563.0,
+     375.0,
+     745.0
+    ]
+   },
+   {
+    "label": "barcode",
+    "kind": "barcode",
+    "text": "3 00450 19816 7",
+    "depicts": "UPC barcode",
+    "box_2d": [
+     203.0,
+     836.0,
+     386.0,
+     959.0
+    ]
+   },
+   {
+    "label": "product_photo",
+    "kind": "photo",
+    "text": "",
+    "depicts": "bottle of medicine",
+    "box_2d": [
+     388.0,
+     820.0,
+     814.0,
+     988.0
+    ]
+   },
+   {
+    "label": "berry_illustration",
+    "kind": "illustration",
+    "text": "",
+    "depicts": "berries and syringe with liquid",
+    "box_2d": [
+     636.0,
+     562.0,
+     735.0,
+     786.0
+    ]
+   },
+   {
+    "label": "qr_code_1",
+    "kind": "barcode",
+    "text": "",
+    "depicts": "QR code",
+    "box_2d": [
+     890.0,
+     711.0,
+     959.0,
+     775.0
+    ]
+   },
+   {
+    "label": "qr_code_2",
+    "kind": "barcode",
+    "text": "",
+    "depicts": "QR code",
+    "box_2d": [
+     870.0,
+     580.0,
+     912.0,
+     610.0
+    ]
+   },
+   {
+    "label": "qr_code_3",
+    "kind": "barcode",
+    "text": "",
+    "depicts": "QR code",
+    "box_2d": [
+     812.0,
+     743.0,
+     858.0,
+     789.0
+    ]
+   }
+  ]
+ }
+}

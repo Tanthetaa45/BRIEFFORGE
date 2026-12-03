@@ -1,0 +1,46 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "Heinz Keystone Logo",
+    "kind": "logo",
+    "text": "HEINZ ESTD 1869 BEANZ",
+    "depicts": "Heinz keystone label shape with brand name",
+    "box_2d": [
+     89.0,
+     91.0,
+     830.0,
+     877.0
+    ]
+   },
+   {
+    "label": "Baked Beans Illustration",
+    "kind": "illustration",
+    "text": "",
+    "depicts": "Baked beans in tomato sauce",
+    "box_2d": [
+     638.0,
+     207.0,
+     886.0,
+     881.0
+    ]
+   },
+   {
+    "label": "57 badge",
+    "kind": "icon",
+    "text": "57",
+    "depicts": "Number 57 inside a circle",
+    "box_2d": [
+     834.0,
+     482.0,
+     933.0,
+     630.0
+    ]
+   }
+  ]
+ }
+}

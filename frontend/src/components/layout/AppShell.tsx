@@ -1,3 +1,13 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Page frame shared by every screen: header, backend health indicator, workflow stepper, theme toggle.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Wraps app/page.tsx and the session page; calls GET /health (checkHealth in lib/api.ts) and reads lib/session-context.tsx.
+ *
+ * ON THE FRONTEND
+ *   The top bar, the step indicator (Upload -> Analyze & Check -> Review Brief -> Export) and the backend status pill.
+ */
 "use client";
 
 import {

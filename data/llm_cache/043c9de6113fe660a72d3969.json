@@ -1,0 +1,24 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "ab9249ad9ac3",
+ "user": "REQUESTED CHANGES:\nC1 [recipe/remove] sesame seeds in the may-contain statement: sesame seeds -> -\n\nCARTON TEXT (id (panel): text):\nE004 (region_top_centre): Lindt\nE005 (region_top_centre): EXCELLENCE\nE006 (region_middle_centre): 70%\nE007 (region_middle_centre): COCOA\nE008 (region_bottom_centre): INTENSE DARK\nE009 (region_bottom_left): Luxuriously smooth Deliciously intense\nE010 (region_bottom_right): Fuerte y equilibrado Persistente en boca\nE013 (region_top_left): LINDT & SPRÜNGLI\nE014 (region_top_left): MAÎTRE CHOCOLATIER SUISSE DEPUIS 1845\nE015 (region_top_centre): Extra fine dark chocolate Cocoa solids: 70% min. Ingredients: cocoa mass, sugar, cocoa butter, vanilla. May contain milk, almonds, hazelnuts, other nuts, soya and sesame seeds\nE016 (region_top_centre): Chocolate extrafino con 70% de cacao Cacao: 70% mínimo. Ingredientes: pasta de cacao, azúcar, manteca de cacao, vainilla. Puede contener leche, almendras, avellanas, otros frutos de cáscara, soja y granos de sésamo.\nE017 (region_middle_centre): Chocolate extrafino com 70% de cacau Cacau: 70% mínimo. Ingredientes: pasta de cacau, açúcar, manteiga de cacau, baunilha. Pode conter leite, amêndoas, avelãs, outros frutos de casca rija, soja e sementes de sésamo.\nE018 (region_middle_left): NUTRITION INFORMATION PER 100 g:\nE019 (region_middle_left): Energy / Valor energético / Energia\nE020 (region_middle_right): 2350 kJ/566 kcal\nE021 (region_middle_left): Fat/Grasas / Lípidos\nE022 (region_middle_right): 41 g\nE023 (region_middle_centre): - of which saturates / de las cuales saturadas / dos quais saturados\nE024 (region_middle_right): 24 g\nE025 (region_middle_centre): Carbohydrate / Hidratos de carbono / Hidratos de carbono\nE026 (region_middle_right): 35 g\nE027 (region_middle_left): - of which sugars / de los cuales azúcares / dos quais açúcares\nE028 (region_middle_right): 30 g\nE029 (region_middle_left): Protein / Proteínas / Proteínas\nE030 (region_middle_right): 9.5 g\nE031 (region_middle_left): Salt/Sal/Sal\nE032 (",
+ "response": {
+  "proposals": [
+   {
+    "element_id": "E016",
+    "change_id": "C1",
+    "why": "The may-contain statement in Spanish must also remove sesame seeds to match the English correction.",
+    "proposed_new_value": "Chocolate extrafino con 70% de cacao Cacao: 70% mínimo. Ingredientes: pasta de cacao, azúcar, manteca de cacao, vainilla. Puede contener leche, almendras, avellanas, otros frutos de cáscara y soja.",
+    "evidence": "Puede contener leche, almendras, avellanas, otros frutos de cáscara, soja y granos de sésamo."
+   },
+   {
+    "element_id": "E017",
+    "change_id": "C1",
+    "why": "The may-contain statement in Portuguese must also remove sesame seeds to match the English correction.",
+    "proposed_new_value": "Chocolate extrafino com 70% de cacau Cacau: 70% mínimo. Ingredientes: pasta de cacau, açúcar, manteiga de cacau, baunilha. Pode leite, amêndoas, avelãs, outros frutos de casca rija e soja.",
+    "evidence": "Pode conter leite, amêndoas, avelãs, outros frutos de casca rija, soja e sementes de sésamo."
+   }
+  ]
+ }
+}

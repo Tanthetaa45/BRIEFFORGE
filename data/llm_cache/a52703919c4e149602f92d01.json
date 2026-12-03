@@ -1,0 +1,19 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "PESTO SAUCE WITH BASIL. INGREDIENTS: sunflower seed oil 44.5%, basil 30%, cashew nuts, Grana Padano PDO cheese 4.5% (milk, lysozyme from egg), whey powder (milk), salt, Pecorino Romano PDO cheese 1.2% (milk), sugar, extra-virgin olive oil 1%, basil extract, natural flavouring (milk), garlic, buttermilk powder (milk), acidity regulator: lactic acid. May be present: traces of other tree nuts. For Australia imported by Barilla Australia Pty Ltd, 4 Annandale Street, Annandale, NSW 2038.",
+    "box_2d": [
+     46.0,
+     68.0,
+     936.0,
+     981.0
+    ]
+   }
+  ]
+ }
+}

@@ -1,3 +1,14 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Server-Sent-Events client for GET /sessions/{id}/analyze: parses each frame (stage, payload, terminal
+ *   stages needs_input / in_review / final / error) and reports transport and parse errors.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Used by lib/use-analysis-session.ts; frames are produced by backend/app/routes (the LangGraph stream).
+ *
+ * ON THE FRONTEND
+ *   The live updates in the analysis timeline.
+ */
 import { getAnalyzeStreamUrl } from "./api";
 import type {
   AnalyzeEvent,

@@ -1,0 +1,32 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3-flash-preview",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nBeanz recipe change: beans go from 50% to 52%, and Sugar is replaced with Sweetener (Steviol Glycosides).\n>>>\n\nNUMBERED SENTENCES:\nS1: Beanz recipe change:\nS2: beans go from 50% to 52%, and Sugar is replaced with Sweetener (Steviol Glycosides).",
+ "response": {
+  "changes": [
+   {
+    "theme": "recipe",
+    "action": "replace",
+    "target_description": "beans percentage",
+    "old_value": "50%",
+    "new_value": "52%",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "beans go from 50% to 52%"
+   },
+   {
+    "theme": "recipe",
+    "action": "replace",
+    "target_description": "Sugar in ingredient list",
+    "old_value": "Sugar",
+    "new_value": "Sweetener (Steviol Glycosides)",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "Sugar is replaced with Sweetener (Steviol Glycosides)"
+   }
+  ]
+ }
+}

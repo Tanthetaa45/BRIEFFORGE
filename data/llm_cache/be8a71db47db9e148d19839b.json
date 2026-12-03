@@ -1,0 +1,19 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "CARAMELLE GOMMOSE / Ingredienti: Sciroppo di glucosio; zucchero;\ngelatine; destrosio; succo di frutta da concentrato: mela, fragola, lampone,\narancia, limone, ananas; acidificante: acido citrico; concentrati di frutta e\npiante: cartamo, spirulina, mela, bacca di sambuco, arancia, ribes nero, kiwi,\nlimone, aronia, mango, frutto della passione, uva; aroma; estratto di bacca di\nsambuco; agenti di rivestimento: cera d'api bianca e gialla, cera carnauba. Da\nconsumarsi preferibilmente entro fine ...(vedere retro della busta).\nConservare al riparo da fonti di calore e umidità.",
+    "box_2d": [
+     75.0,
+     34.0,
+     959.0,
+     969.0
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "ab9249ad9ac3",
+ "user": "REQUESTED CHANGES:\nC1 [recipe/replace] almonds percentage: 16% -> 18%\n\nCARTON TEXT (id (panel): text):\nE004 (region_top_left): BUNTE VIELFALT\nE005 (region_middle_centre): Ritter SPORT\nE006 (region_bottom_centre): MARZIPAN\nE007 (region_middle_right): Ritter SPORT\nE008 (region_middle_right): Ritter SPORT\nE009 (region_top_left): Cocoa from long-term partnerships\nE010 (region_top_left): scan me\nE011 (region_top_right): GB Dark chocolate with marzipan filling (44 %). Dark chocolate: cocoa solids 50 % minimum. Ingredients: sugar, cocoa mass¹, ALMONDS (16 %), cocoa butter¹, invert sugar syrup, emulsifier (SOYA lecithins), humectant (invertase). May contain traces of peanuts, other nuts, cereals containing gluten, milk and egg. RS UK Ltd LS1 5AA UK. Imported & Distributed for\nE012 (region_top_centre): Philippines by: Linkage Foods Venture Corporation C. Raymundo Avenue, Bo. Maybunga Pasig City, Philippines\nE013 (region_middle_centre): D A Gefüllte Halbbitter-Schokolade mit Edel-Marzipan (44 %). Zutaten: Zucker, Kakaomasse¹, MANDELN (16 %), Kakaobutter¹, Invertzuckersirup, Emulgator: Lecithine (SOJA), Feuchthaltemittel: Invertase. Kann Spuren von Erdnüssen, anderen Schalenfrüchten, glutenhaltigem Getreide, Milch und Ei enthalten.\nE014 (region_middle_centre): CZ Hořká čokoláda s marcipánovou náplní (44 %). Složení: cukr, kakaová hmota¹, MANDLE (16 %), kakaové máslo¹, sirup z invertního cukru, emulgátor: SÓJOVÝ lecitin, zvlhčující látka: invertáza. Může obsahovat stopy arašídů, ostatních skořápkových plodů, obilovin obsahujících lepek, mléka a vajec.\nE015 (region_bottom_centre): DK Mørk chokolade med marcipanfyld (44 %). Ingredienser: sukker, kakaomasse¹, MANDLER (16 %), kakaosmør¹, invertsukkersirup, emulgator: SOJAlecithiner, fugtighedsbevarende middel: invertase. Kan indeholde spor af jordnødder, andre nødder, glutenholdige kornprodukter, mælk og æg.\nE016 (region_bottom_left): Average nutritional values per 100 g:/Durchschnittliche Nährwerte je 100 g:/\nE017 (region_bottom_l",
+ "response": {
+  "proposals": [
+   {
+    "element_id": "E013",
+    "change_id": "C1",
+    "why": "The German ingredient list states the old almond percentage of 16% which must be updated to match the new 18% value.",
+    "proposed_new_value": "D A Gefüllte Halbbitter-Schokolade mit Edel-Marzipan (44 %). Zutaten: Zucker, Kakaomasse¹, MANDELN (18 %), Kakaobutter¹, Invertzuckersirup, Emulgator: Lecithine (SOJA), Feuchthaltemittel: Invertase. Kann Spuren von Erdnüssen, anderen Schalenfrüchten, glutenhaltigem Getreide, Milch und Ei enthalten.",
+    "evidence": "MANDELN (16 %)"
+   },
+   {
+    "element_id": "E014",
+    "change_id": "C1",
+    "why": "The Czech ingredient list states the old almond percentage of 16% which must be updated to match the new 18% value.",
+    "proposed_new_value": "CZ Hořká čokoláda s marcipánovou náplní (44 %). Složení: cukr, kakaová hmota¹, MANDLE (18 %), kakaové máslo¹, sirup z invertního cukru, emulgátor: SÓJOVÝ lecitin, zvlhčující látka: invertáza. Může obsahovat stopy arašídů, ostatních skořápkových plodů, obilovin obsahujících lepek, mléka a vajec.",
+    "evidence": "MANDLE (16 %)"
+   },
+   {
+    "element_id": "E015",
+    "change_id": "C1",
+    "why": "The Danish ingredient list states the old almond percentage of 16% which must be updated to match the new 18% value.",
+    "proposed_new_value": "DK Mørk chokolade med marcipanfyld (44 %). Ingredienser: sukker, kakaomasse¹, MANDLER (18 %), kakaosmør¹, invertsukkersirup, emulgator: SOJAlecithiner, fugtighedsbevarende middel: invertase. Kan indeholde spor af jordnødder, andre nødder, glutenholdige kornprodukter, mælk og æg.",
+    "evidence": "MANDLER (16 %)"
+   }
+  ]
+ }
+}

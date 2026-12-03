@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nKinder Bueno FR : les noisettes broyées passent de 10,8% à 12%.\n>>>\n\nNUMBERED SENTENCES:\nS1: Kinder Bueno FR :\nS2: les noisettes broyées passent de 10,8% à 12%.",
+ "response": {
+  "changes": [
+   {
+    "theme": "recipe",
+    "action": "replace",
+    "target_description": "noisettes broyées",
+    "old_value": "10,8%",
+    "new_value": "12%",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "les noisettes broyées passent de 10,8% à 12%."
+   }
+  ]
+ }
+}

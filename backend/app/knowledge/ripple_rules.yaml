@@ -95,7 +95,7 @@ rules:
   - id: R-ING-04
     name: Nutrition values after sweetener change
     trigger: {theme: recipe, ingredient_class: sweetener}
-    targets: ['total\s+sugars', 'added\s+sugars', '\bsugars\b']
+    targets: ['total\s+sugars', 'added\s+sugars', '\bsugars\b', '\bsucres\b', 'az[uú]cares', '\bzucker\b', '\bzuccheri\b']
     handler: nutrition_tbd
     confidence: 0.85
     question: Q-SUGARS
@@ -128,7 +128,9 @@ rules:
   - id: R-ING-08
     name: Nutrition values after a recipe change
     trigger: {theme: recipe}
-    targets: ['nutrition\s+facts', 'typical\s+values', 'daily\s+value']
+    targets: ['nutrition\s+facts', 'typical\s+values', 'daily\s+value', 'information\s+nutritionnelle',
+              'valeurs?\s+nutritionnelles?', 'informaci[oó]n\s+nutricional', 'n[äa]hrwert', 'valori\s+nutrizionali',
+              'voedingswaarde']
     handler: nutrition_confirm
     confidence: 0.7
     reason: "A change to the recipe or its proportions can change the nutrition values; confirm with the lab whether the panel needs updating."

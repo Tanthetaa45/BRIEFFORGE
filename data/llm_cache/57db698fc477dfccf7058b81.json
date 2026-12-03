@@ -1,0 +1,250 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3-flash-preview",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "barcode",
+    "kind": "barcode",
+    "text": "0 41100 80798 7",
+    "depicts": "UPC barcode",
+    "box_2d": [
+     24.0,
+     228.0,
+     123.0,
+     448.0
+    ]
+   },
+   {
+    "label": "claritin_logo_top",
+    "kind": "logo",
+    "text": "Non-Drowsy Claritin Liquid Gels",
+    "depicts": "Claritin brand logo",
+    "box_2d": [
+     34.0,
+     551.0,
+     94.0,
+     695.0
+    ]
+   },
+   {
+    "label": "sky_illustration_top",
+    "kind": "illustration",
+    "text": "",
+    "depicts": "blue sky with white clouds",
+    "box_2d": [
+     10.0,
+     530.0,
+     120.0,
+     730.0
+    ]
+   },
+   {
+    "label": "capsule_claim_top",
+    "kind": "claim_badge",
+    "text": "30 CAPSULES FOR 30 DAYS OF RELIEF",
+    "depicts": "quantity and duration claim",
+    "box_2d": [
+     103.0,
+     534.0,
+     115.0,
+     725.0
+    ]
+   },
+   {
+    "label": "claritin_logo_left",
+    "kind": "logo",
+    "text": "Non-Drowsy Claritin Liquid Gels",
+    "depicts": "Claritin brand logo",
+    "box_2d": [
+     259.0,
+     68.0,
+     354.0,
+     148.0
+    ]
+   },
+   {
+    "label": "capsule_claim_left",
+    "kind": "claim_badge",
+    "text": "30 CAPSULES FOR 30 DAYS OF RELIEF",
+    "depicts": "quantity and duration claim",
+    "box_2d": [
+     239.0,
+     159.0,
+     368.0,
+     176.0
+    ]
+   },
+   {
+    "label": "claritin_logo_mid_top",
+    "kind": "logo",
+    "text": "Non-Drowsy Claritin Liquid Gels",
+    "depicts": "Claritin brand logo",
+    "box_2d": [
+     494.0,
+     276.0,
+     568.0,
+     478.0
+    ]
+   },
+   {
+    "label": "sky_illustration_mid_top",
+    "kind": "illustration",
+    "text": "",
+    "depicts": "blue sky with white clouds",
+    "box_2d": [
+     494.0,
+     233.0,
+     591.0,
+     814.0
+    ]
+   },
+   {
+    "label": "24_hour_icon_mid_top",
+    "kind": "icon",
+    "text": "24 HOUR",
+    "depicts": "clock icon",
+    "box_2d": [
+     505.0,
+     489.0,
+     530.0,
+     530.0
+    ]
+   },
+   {
+    "label": "relief_claim_mid_top",
+    "kind": "claim_badge",
+    "text": "Relief of: Sneezing Runny Nose Itchy, Watery Eyes Itchy Throat or Nose",
+    "depicts": "symptom relief list",
+    "box_2d": [
+     505.0,
+     528.0,
+     565.0,
+     648.0
+    ]
+   },
+   {
+    "label": "capsule_claim_mid_top",
+    "kind": "claim_badge",
+    "text": "30 LIQUID-FILLED CAPSULES",
+    "depicts": "capsule count",
+    "box_2d": [
+     553.0,
+     657.0,
+     576.0,
+     793.0
+    ]
+   },
+   {
+    "label": "claritin_logo_front",
+    "kind": "logo",
+    "text": "Non-Drowsy Claritin Liquid Gels",
+    "depicts": "Claritin brand logo",
+    "box_2d": [
+     661.0,
+     254.0,
+     808.0,
+     595.0
+    ]
+   },
+   {
+    "label": "sky_illustration_front",
+    "kind": "illustration",
+    "text": "",
+    "depicts": "blue sky with white clouds",
+    "box_2d": [
+     598.0,
+     233.0,
+     873.0,
+     814.0
+    ]
+   },
+   {
+    "label": "24_hour_icon_front",
+    "kind": "icon",
+    "text": "24 HOUR",
+    "depicts": "clock icon",
+    "box_2d": [
+     691.0,
+     618.0,
+     719.0,
+     663.0
+    ]
+   },
+   {
+    "label": "relief_claim_front",
+    "kind": "claim_badge",
+    "text": "Relief of: Sneezing Runny Nose Itchy, Watery Eyes Itchy Throat or Nose",
+    "depicts": "symptom relief list",
+    "box_2d": [
+     693.0,
+     650.0,
+     772.0,
+     792.0
+    ]
+   },
+   {
+    "label": "liquid_gel_splash_front",
+    "kind": "illustration",
+    "text": "",
+    "depicts": "a blue liquid gel capsule splashing in water",
+    "box_2d": [
+     753.0,
+     541.0,
+     814.0,
+     635.0
+    ]
+   },
+   {
+    "label": "indoor_outdoor_claim_front",
+    "kind": "claim_badge",
+    "text": "Indoor & Outdoor Allergies",
+    "depicts": "usage claim",
+    "box_2d": [
+     848.0,
+     254.0,
+     865.0,
+     528.0
+    ]
+   },
+   {
+    "label": "bayer_logo_front",
+    "kind": "logo",
+    "text": "BAYER",
+    "depicts": "Bayer cross logo",
+    "box_2d": [
+     888.0,
+     220.0,
+     919.0,
+     267.0
+    ]
+   },
+   {
+    "label": "capsule_claim_front",
+    "kind": "claim_badge",
+    "text": "30 LIQUID-FILLED CAPSULES",
+    "depicts": "capsule count",
+    "box_2d": [
+     885.0,
+     625.0,
+     923.0,
+     792.0
+    ]
+   },
+   {
+    "label": "drug_facts_instruction_front",
+    "kind": "claim_badge",
+    "text": "See Drug Facts Panel. *When taken as directed.",
+    "depicts": "instructional claim",
+    "box_2d": [
+     893.0,
+     288.0,
+     922.0,
+     465.0
+    ]
+   }
+  ]
+ }
+}
