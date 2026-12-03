@@ -284,6 +284,8 @@ export interface FinalizeResponse {
   final_version: number;
 }
 
+export type ExportFormat = "pdf" | "xlsx" | "csv" | "png";
+
 // ---------------------------------------------------------------------------
 // SSE analysis stream types (backend/app/graph.py, backend/app/routes/sessions.py)
 // ---------------------------------------------------------------------------

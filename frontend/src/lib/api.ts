@@ -10,6 +10,7 @@ import type {
   DoNotChangeMutationResponse,
   DoNotChangeUpdateRequest,
   ElementsResponse,
+  ExportFormat,
   FinalizeResponse,
   HealthResponse,
   IssuesResponse,
@@ -268,7 +269,88 @@ export function getPageImageUrl(sessionId: string, pageNumber: number, dpi = 150
 
 export function getExportDownloadUrl(
   sessionId: string,
-  fmt: "pdf" | "xlsx" | "csv" | "png",
+  fmt: ExportFormat,
 ): string {
   return apiUrl(sessionPath(sessionId, `/export?fmt=${fmt}`));
+}
+
+function parseContentDispositionFilename(header: string | null): string | null {
+  if (!header) return null;
+  const utf8Match = header.match(/filename\*\s*=\s*UTF-8''([^;]+)/i);
+  if (utf8Match?.[1]) {
+    try {
+      return decodeURIComponent(utf8Match[1].trim());
+    } catch {
+      return utf8Match[1].trim();
+    }
+  }
+  const quotedMatch = header.match(/filename\s*=\s*"([^"]+)"/i);
+  if (quotedMatch?.[1]) {
+    return quotedMatch[1].trim();
+  }
+  const plainMatch = header.match(/filename\s*=\s*([^;]+)/i);
+  if (plainMatch?.[1]) {
+    return plainMatch[1].trim();
+  }
+  return null;
+}
+
+function fallbackExportFilename(
+  sessionId: string,
+  fmt: ExportFormat,
+  contentType: string | null,
+): string {
+  const safeSid = sessionId.replace(/[^A-Za-z0-9_-]/g, "") || "session";
+  if (fmt === "png") {
+    const ext = contentType?.includes("zip") ? "zip" : "png";
+    return `briefforge-annotated-${safeSid}.${ext}`;
+  }
+  return `briefforge-brief-${safeSid}.${fmt}`;
+}
+
+/**
+ * Fetch and trigger a browser download for a finalized session export.
+ * Reads server Content-Disposition filename, preserves HTTP error details, and cleans up Blob URLs.
+ */
+export async function downloadSessionExport(
+  sessionId: string,
+  fmt: ExportFormat,
+): Promise<{ filename: string }> {
+  let res: Response;
+  try {
+    res = await fetch(getExportDownloadUrl(sessionId, fmt), { method: "GET" });
+  } catch {
+    throw new ApiError(
+      `Unable to reach the BriefForge backend at ${API_BASE_URL}. Confirm the FastAPI server is running.`,
+      0,
+      true,
+    );
+  }
+
+  if (!res.ok) {
+    const message = await extractErrorMessage(res);
+    throw new ApiError(message, res.status, false);
+  }
+
+  const blob = await res.blob();
+  const filename =
+    parseContentDispositionFilename(res.headers.get("Content-Disposition")) ??
+    fallbackExportFilename(sessionId, fmt, res.headers.get("Content-Type"));
+
+  const objectUrl = URL.createObjectURL(blob);
+  try {
+    const anchor = document.createElement("a");
+    anchor.href = objectUrl;
+    anchor.download = filename;
+    anchor.rel = "noopener";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+  } finally {
+    window.setTimeout(() => {
+      URL.revokeObjectURL(objectUrl);
+    }, 1000);
+  }
+
+  return { filename };
 }

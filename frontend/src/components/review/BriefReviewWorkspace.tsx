@@ -34,6 +34,7 @@ import type {
   RowStatus,
 } from "@/lib/types";
 import { DoNotChangeManager } from "./DoNotChangeManager";
+import { ExportDeliverables } from "./ExportDeliverables";
 import { ManualRowForm } from "./ManualRowForm";
 
 interface BriefReviewWorkspaceProps {
@@ -626,7 +627,7 @@ export function BriefReviewWorkspace({
           title={isFinal ? `Finalized Brief Snapshot (v${finalVersion})` : "Finalize Revision Brief"}
           description={
             isFinal
-              ? "Immutable brief version persisted in the backend checkpoint. Export deliverables will be added in P3-4."
+              ? "Immutable brief version persisted in the backend checkpoint. Download deliverables below."
               : "Lock all reviewed rows and Do-Not-Change groups into an immutable brief version."
           }
           badge={
@@ -713,9 +714,7 @@ export function BriefReviewWorkspace({
                 Locked as Final v{finalVersion}
                 {finalizedAt ? ` · ${finalizedAt}` : ""}
               </span>
-              <span className="text-[11px] opacity-90">
-                Read-only · Export deliverables coming in P3-4
-              </span>
+              <span className="text-[11px] opacity-90">Read-only · Ready for export</span>
             </div>
           ) : confirmFinalize ? (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning-border bg-warning-bg px-4 py-3 text-xs text-warning-text">
@@ -775,6 +774,15 @@ export function BriefReviewWorkspace({
           )}
         </div>
       </Card>
+
+      {/* Export Deliverables (only when finalized) */}
+      {isFinal ? (
+        <ExportDeliverables
+          sessionId={session.sessionId}
+          finalVersion={finalVersion}
+          finalizedAt={finalizedAt}
+        />
+      ) : null}
     </div>
   );
 }
