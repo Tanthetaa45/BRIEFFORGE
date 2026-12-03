@@ -10,6 +10,7 @@ import type {
   DoNotChangeMutationResponse,
   DoNotChangeUpdateRequest,
   ElementsResponse,
+  FinalizeResponse,
   HealthResponse,
   IssuesResponse,
   ManualRowRequest,
@@ -33,6 +34,13 @@ export class ApiError extends Error {
 async function extractErrorMessage(res: Response): Promise<string> {
   try {
     const data: unknown = await res.json();
+    if (data && typeof data === "object" && "pending" in data) {
+      const pending = (data as { pending: unknown }).pending;
+      if (Array.isArray(pending) && pending.length > 0) {
+        const ids = pending.map((id) => String(id)).join(", ");
+        return `Cannot finalize while pending rows remain: ${ids}.`;
+      }
+    }
     if (data && typeof data === "object" && "detail" in data) {
       const detail = (data as { detail: unknown }).detail;
       if (typeof detail === "string" && detail.trim()) {
@@ -241,6 +249,13 @@ export async function deleteSessionDoNotChange(
       method: "DELETE",
     },
   );
+}
+
+/** Lock the brief once all rows have a decision; returns { final_version } or throws ApiError (409/400). */
+export async function finalizeSession(sessionId: string): Promise<FinalizeResponse> {
+  return requestJson<FinalizeResponse>(sessionPath(sessionId, "/finalize"), {
+    method: "POST",
+  });
 }
 
 export function getAnalyzeStreamUrl(sessionId: string): string {

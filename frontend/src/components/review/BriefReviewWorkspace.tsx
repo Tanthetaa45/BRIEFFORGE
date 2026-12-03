@@ -27,6 +27,7 @@ import type {
   DoNotChange,
   DoNotChangeCreateRequest,
   DoNotChangeUpdateRequest,
+  FinalizeResponse,
   ManualRowRequest,
   RowDecisionRequest,
   RowOrigin,
@@ -45,6 +46,7 @@ interface BriefReviewWorkspaceProps {
     input: DoNotChangeUpdateRequest,
   ) => Promise<DoNotChange | null>;
   onDeleteDoNotChangeGroup: (groupName: string) => Promise<boolean>;
+  onFinalize: () => Promise<FinalizeResponse | null>;
   onInspectElement: (elementId: string) => void;
 }
 
@@ -134,14 +136,19 @@ export function BriefReviewWorkspace({
   onAddDoNotChangeGroup,
   onUpdateDoNotChangeGroup,
   onDeleteDoNotChangeGroup,
+  onFinalize,
   onInspectElement,
 }: BriefReviewWorkspaceProps) {
   const isFinal = session.phase === "final";
   const isInteractive = session.phase === "in_review";
-  const finalVersion = session.sessionState?.final_version ?? 0;
+  const finalVersion =
+    session.finalSnapshot?.final_version ?? session.sessionState?.final_version ?? 0;
+  const finalizedAt = session.finalSnapshot?.finalized_at ?? null;
+  const nextFinalVersion = finalVersion + 1;
 
-  // Transient local UI state only (unsaved edits + inline reject confirmation + manual form toggle).
+  // Transient local UI state only (unsaved edits + inline confirmations + manual form toggle).
   const [showManualForm, setShowManualForm] = useState(false);
+  const [confirmFinalize, setConfirmFinalize] = useState(false);
   const [editingRowId, setEditingRowId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState("");
   const [editValidationError, setEditValidationError] = useState<string | null>(null);
@@ -198,26 +205,38 @@ export function BriefReviewWorkspace({
     }
   };
 
+  const handleConfirmFinalize = async () => {
+    const res = await onFinalize();
+    if (res) {
+      setConfirmFinalize(false);
+      setShowManualForm(false);
+      setEditingRowId(null);
+      setConfirmRejectRowId(null);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Phase & Finalization Readiness Banner */}
       {isFinal ? (
-        <Alert tone="success" title={`Brief finalized (v${finalVersion}) — locked`}>
+        <Alert tone="success" title={`Brief finalized (v${finalVersion}) — immutable snapshot locked`}>
           All {progress.total} brief rows and {session.doNotChange.length} Do-Not-Change groups
-          are finalized and read-only.
+          are locked in Final v{finalVersion}
+          {finalizedAt ? ` (${finalizedAt})` : ""}. All review controls are read-only; artwork
+          inspection remains available.
         </Alert>
       ) : progress.isReadyForFinalization ? (
-        <Alert tone="success" title="All brief rows decided — ready for finalization">
+        <Alert tone="success" title="All brief rows decided — ready to finalize">
           All {progress.total} rows have a recorded decision ({progress.accepted} accepted,{" "}
           {progress.edited} edited, {progress.rejected} rejected
-          {progress.deferred > 0 ? `, ${progress.deferred} deferred` : ""}). Finalization and
-          export remain locked until P3-3.
+          {progress.deferred > 0 ? `, ${progress.deferred} deferred` : ""}). Review the
+          finalization summary below to lock an immutable brief version.
         </Alert>
       ) : (
         <Alert tone="info" title="Review required before finalization">
           {progress.pending} of {progress.total} row{progress.total === 1 ? "" : "s"}{" "}
           {progress.pending === 1 ? "is" : "are"} still pending. Accept, edit, reject, or defer
-          every row to make this brief ready for finalization.
+          every row to unlock brief finalization.
         </Alert>
       )}
 
@@ -600,6 +619,162 @@ export function BriefReviewWorkspace({
         onDeleteGroup={onDeleteDoNotChangeGroup}
         onInspectElement={onInspectElement}
       />
+
+      {/* Finalization & Immutable Versioning Section */}
+      <Card>
+        <CardHeader
+          title={isFinal ? `Finalized Brief Snapshot (v${finalVersion})` : "Finalize Revision Brief"}
+          description={
+            isFinal
+              ? "Immutable brief version persisted in the backend checkpoint. Export deliverables will be added in P3-4."
+              : "Lock all reviewed rows and Do-Not-Change groups into an immutable brief version."
+          }
+          badge={
+            isFinal ? (
+              <Badge tone="success">
+                <Lock className="h-3 w-3" />
+                Final v{finalVersion}
+              </Badge>
+            ) : progress.isReadyForFinalization ? (
+              <Badge tone="success">Ready to finalize</Badge>
+            ) : (
+              <Badge tone="warning">
+                {progress.total === 0 ? "No rows" : `${progress.pending} pending`}
+              </Badge>
+            )
+          }
+        />
+
+        <div className="space-y-4 p-6">
+          <dl className="grid grid-cols-2 gap-2.5 text-xs sm:grid-cols-3 lg:grid-cols-6">
+            <div className="rounded-lg border border-line bg-surface-secondary px-3 py-2">
+              <dt className="text-[10px] font-semibold uppercase tracking-wider text-ink-subtle">
+                Total Rows
+              </dt>
+              <dd className="mt-0.5 font-mono text-sm font-semibold text-ink">{progress.total}</dd>
+            </div>
+            <div className="rounded-lg border border-line bg-surface-secondary px-3 py-2">
+              <dt className="text-[10px] font-semibold uppercase tracking-wider text-success-text">
+                Accepted
+              </dt>
+              <dd className="mt-0.5 font-mono text-sm font-semibold text-ink">
+                {progress.accepted}
+              </dd>
+            </div>
+            <div className="rounded-lg border border-line bg-surface-secondary px-3 py-2">
+              <dt className="text-[10px] font-semibold uppercase tracking-wider text-accent-text">
+                Edited
+              </dt>
+              <dd className="mt-0.5 font-mono text-sm font-semibold text-ink">{progress.edited}</dd>
+            </div>
+            <div className="rounded-lg border border-line bg-surface-secondary px-3 py-2">
+              <dt className="text-[10px] font-semibold uppercase tracking-wider text-error-text">
+                Rejected
+              </dt>
+              <dd className="mt-0.5 font-mono text-sm font-semibold text-ink">
+                {progress.rejected}
+              </dd>
+            </div>
+            <div className="rounded-lg border border-line bg-surface-secondary px-3 py-2">
+              <dt className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                Deferred
+              </dt>
+              <dd className="mt-0.5 font-mono text-sm font-semibold text-ink">
+                {progress.deferred}
+              </dd>
+            </div>
+            <div className="rounded-lg border border-line bg-surface-secondary px-3 py-2">
+              <dt className="text-[10px] font-semibold uppercase tracking-wider text-ink-subtle">
+                DNC Groups
+              </dt>
+              <dd className="mt-0.5 font-mono text-sm font-semibold text-ink">
+                {session.doNotChange.length}
+              </dd>
+            </div>
+          </dl>
+
+          {progress.deferred > 0 ? (
+            <p className="text-[11px] text-ink-muted">
+              Note: {progress.deferred} deferred row{progress.deferred === 1 ? "" : "s"} count as
+              decided for finalization readiness, but are not marked as approved changes.
+            </p>
+          ) : null}
+
+          {session.finalizeError ? (
+            <Alert tone="error" title="Could not finalize brief">
+              {session.finalizeError.message}
+            </Alert>
+          ) : null}
+
+          {isFinal ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-success-border bg-success-bg px-4 py-3 text-xs text-success-text">
+              <span className="inline-flex items-center gap-2 font-medium">
+                <Lock className="h-3.5 w-3.5 shrink-0" />
+                Locked as Final v{finalVersion}
+                {finalizedAt ? ` · ${finalizedAt}` : ""}
+              </span>
+              <span className="text-[11px] opacity-90">
+                Read-only · Export deliverables coming in P3-4
+              </span>
+            </div>
+          ) : confirmFinalize ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning-border bg-warning-bg px-4 py-3 text-xs text-warning-text">
+              <div className="space-y-0.5">
+                <p className="font-semibold">Confirm finalization as Final v{nextFinalVersion}?</p>
+                <p className="text-[11px] opacity-95">
+                  This creates an immutable snapshot of all {progress.total} rows and{" "}
+                  {session.doNotChange.length} Do-Not-Change groups. Row edits, manual rows, and
+                  Do-Not-Change updates will be permanently locked.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  loading={session.finalizing}
+                  icon={<Lock className="h-3.5 w-3.5" />}
+                  onClick={() => void handleConfirmFinalize()}
+                >
+                  {session.finalizing ? "Finalizing…" : "Confirm & Lock Brief"}
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={session.finalizing}
+                  onClick={() => setConfirmFinalize(false)}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-muted pt-3">
+              <p className="text-xs text-ink-muted">
+                {progress.isReadyForFinalization
+                  ? "All rows are decided. Finalizing locks the brief and persists an immutable version."
+                  : progress.total === 0
+                    ? "At least one brief row is required before finalizing."
+                    : `Decide the remaining ${progress.pending} pending row${progress.pending === 1 ? "" : "s"} to enable finalization.`}
+              </p>
+              <Button
+                variant="primary"
+                size="md"
+                disabled={
+                  !progress.isReadyForFinalization ||
+                  session.finalizing ||
+                  session.dncMutating ||
+                  session.manualRowSubmitting
+                }
+                loading={session.finalizing}
+                icon={<Lock className="h-4 w-4" />}
+                onClick={() => setConfirmFinalize(true)}
+              >
+                Finalize Brief
+              </Button>
+            </div>
+          )}
+        </div>
+      </Card>
     </div>
   );
 }

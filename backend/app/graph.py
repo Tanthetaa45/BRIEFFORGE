@@ -32,10 +32,12 @@ Owner: Tanmay. Contract: docs/CONTRACTS.md.
 from __future__ import annotations
 
 import asyncio
+import copy
 import json
 import logging
 import threading
 from collections.abc import AsyncIterator, Iterator
+from datetime import UTC, datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal, Protocol, Required, TypedDict, cast
@@ -79,6 +81,7 @@ class _Progress(TypedDict, total=False):
     do_not_change: list[JSONDict]    # DoNotChange
     status: SessionStatus
     final_version: int
+    final_snapshot: JSONDict | None  # immutable deep-copied snapshot written once on finalization
     fallbacks: list[str]             # stages served from the fixture (shown as a banner in the UI)
 
 
@@ -251,9 +254,21 @@ def route_after_review(state: AgentState) -> str:
 
 
 def n_finalize(state: AgentState) -> StateUpdate:
+    existing_snapshot = state.get("final_snapshot")
+    if isinstance(existing_snapshot, dict) and state.get("status") == "final":
+        # Never overwrite an already-persisted final snapshot.
+        version = int(existing_snapshot.get("final_version", state.get("final_version", 1)))
+        return {"status": "final", "final_version": version, "final_snapshot": copy.deepcopy(existing_snapshot)}
+
     version = int(state.get("final_version", 0)) + 1
+    snapshot: JSONDict = {
+        "final_version": version,
+        "finalized_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "rows": copy.deepcopy(state.get("rows", [])),
+        "do_not_change": copy.deepcopy(state.get("do_not_change", [])),
+    }
     db.set_status(state["session_id"], "final", final_version=version)
-    return {"status": "final", "final_version": version}
+    return {"status": "final", "final_version": version, "final_snapshot": snapshot}
 
 
 class Node(Protocol):
@@ -691,6 +706,8 @@ def finalize(session_id: str) -> dict[str, int]:
         state = get_state(session_id)
         if state.get("status") == "final":
             return {"final_version": int(state.get("final_version", 1))}
+        if state.get("status") != "in_review":
+            raise ValueError("The brief can only be finalized while the session is in review.")
         pending = [r["id"] for r in state.get("rows", []) if r["status"] == "pending"]
         if pending or not state.get("rows"):
             raise ValueError(pending)
@@ -708,6 +725,9 @@ def get_state(session_id: str) -> AgentState:
     values["session_id"] = session_id
     values["status"] = cast(SessionStatus, session["status"])
     values["final_version"] = int(session["final_version"])
+    snapshot = values.get("final_snapshot")
+    if snapshot is not None:
+        values["final_snapshot"] = copy.deepcopy(snapshot)
     return values
 
 

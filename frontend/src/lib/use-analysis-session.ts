@@ -7,6 +7,7 @@ import {
   addSessionManualRow,
   decideSessionRow,
   deleteSessionDoNotChange,
+  finalizeSession,
   getSessionBrief,
   getSessionElements,
   getSessionIssues,
@@ -28,6 +29,8 @@ import type {
   EmailChange,
   ElementsResponse,
   ErrorEventPayload,
+  FinalSnapshot,
+  FinalizeResponse,
   ImpliedChange,
   IssuesResponse,
   Locator,
@@ -117,11 +120,14 @@ export interface AnalysisSessionState {
   rowDecisionPending: Record<string, boolean>;
   rowDecisionErrors: Record<string, ApiError>;
 
-  // Manual row creation & Do-Not-Change mutation lifecycle
+  // Manual row creation, Do-Not-Change, and finalization lifecycle
   manualRowSubmitting: boolean;
   manualRowError: ApiError | null;
   dncMutating: boolean;
   dncError: ApiError | null;
+  finalizing: boolean;
+  finalizeError: ApiError | null;
+  finalSnapshot: FinalSnapshot | null;
 }
 
 export interface UseAnalysisSessionResult extends AnalysisSessionState {
@@ -140,6 +146,8 @@ export interface UseAnalysisSessionResult extends AnalysisSessionState {
   ) => Promise<DoNotChange | null>;
   /** Delete a custom Do-Not-Change group (DELETE /do-not-change/{group}). */
   deleteDoNotChangeGroup: (groupName: string) => Promise<boolean>;
+  /** Finalize and lock the brief (POST /finalize); hydrates immutable snapshot on success. */
+  finalizeBrief: () => Promise<FinalizeResponse | null>;
   /** Re-fetch GET /state and re-enter the appropriate phase (safe for load-error recovery). */
   reload: () => void;
   /**
@@ -192,6 +200,9 @@ export function createInitialAnalysisState(sessionId: string): AnalysisSessionSt
     manualRowError: null,
     dncMutating: false,
     dncError: null,
+    finalizing: false,
+    finalizeError: null,
+    finalSnapshot: null,
   };
 }
 
@@ -329,6 +340,10 @@ export function hydrateFromSessionState(
     answers: sessionState.answers ?? prev.answers,
     rows: sessionState.rows ?? prev.rows,
     doNotChange: sessionState.do_not_change ?? prev.doNotChange,
+    finalSnapshot:
+      sessionState.final_snapshot !== undefined
+        ? sessionState.final_snapshot
+        : prev.finalSnapshot,
     apiError: null,
     apiErrorSource: null,
     pipelineError: null,
@@ -531,7 +546,10 @@ export type AnalysisSessionAction =
   | { type: "MANUAL_ROW_ERROR"; error: ApiError }
   | { type: "DNC_MUTATING" }
   | { type: "DNC_MUTATION_SAVED"; doNotChange: DoNotChange[] }
-  | { type: "DNC_MUTATION_ERROR"; error: ApiError };
+  | { type: "DNC_MUTATION_ERROR"; error: ApiError }
+  | { type: "FINALIZING" }
+  | { type: "FINALIZED"; finalVersion: number; sessionState: SessionState | null }
+  | { type: "FINALIZE_ERROR"; error: ApiError };
 
 export function analysisSessionReducer(
   state: AnalysisSessionState,
@@ -763,6 +781,46 @@ export function analysisSessionReducer(
         dncMutating: false,
         dncError: action.error,
       };
+
+    case "FINALIZING":
+      return {
+        ...state,
+        finalizing: true,
+        finalizeError: null,
+      };
+
+    case "FINALIZED": {
+      if (action.sessionState) {
+        const hydrated = hydrateFromSessionState(state, action.sessionState);
+        return {
+          ...hydrated,
+          phase: "final",
+          finalizing: false,
+          finalizeError: null,
+        };
+      }
+      return {
+        ...state,
+        phase: "final",
+        finalizing: false,
+        finalizeError: null,
+        currentStage: "done",
+        completedStages: appendStage(
+          appendStage(appendStage(state.completedStages, "review"), "finalize"),
+          "done",
+        ),
+        sessionState: state.sessionState
+          ? { ...state.sessionState, status: "final", final_version: action.finalVersion }
+          : null,
+      };
+    }
+
+    case "FINALIZE_ERROR":
+      return {
+        ...state,
+        finalizing: false,
+        finalizeError: action.error,
+      };
   }
 }
 
@@ -791,6 +849,7 @@ export function useAnalysisSession(sessionId: string): UseAnalysisSessionResult 
   const submittingRef = useRef(false);
   const manualRowSubmittingRef = useRef(false);
   const dncMutatingRef = useRef(false);
+  const finalizingRef = useRef(false);
   const pendingRowIdsRef = useRef<Set<string>>(new Set());
   const dncSyncSeqRef = useRef(0);
   const stateRef = useRef(state);
@@ -919,6 +978,7 @@ export function useAnalysisSession(sessionId: string): UseAnalysisSessionResult 
     submittingRef.current = false;
     manualRowSubmittingRef.current = false;
     dncMutatingRef.current = false;
+    finalizingRef.current = false;
     pendingRowIdsRef.current.clear();
     dncSyncSeqRef.current += 1;
 
@@ -1237,6 +1297,45 @@ export function useAnalysisSession(sessionId: string): UseAnalysisSessionResult 
     [sessionId],
   );
 
+  const finalizeBrief = useCallback(async (): Promise<FinalizeResponse | null> => {
+    if (finalizingRef.current) return null;
+    if (stateRef.current.phase !== "in_review") return null;
+
+    finalizingRef.current = true;
+    const expectedRunId = runIdRef.current;
+    dispatch({ type: "FINALIZING" });
+
+    try {
+      const res = await finalizeSession(sessionId);
+      if (runIdRef.current !== expectedRunId) return null;
+
+      // Hydrate authoritative finalized state (including immutable final_snapshot) from backend.
+      let freshState: SessionState | null = null;
+      try {
+        freshState = await getSessionState(sessionId);
+      } catch {
+        // Fallback to local status/version update if follow-up GET /state fails transiently.
+      }
+      if (runIdRef.current !== expectedRunId) return null;
+
+      dispatch({
+        type: "FINALIZED",
+        finalVersion: res.final_version,
+        sessionState: freshState,
+      });
+      return res;
+    } catch (err) {
+      if (runIdRef.current !== expectedRunId) return null;
+      dispatch({
+        type: "FINALIZE_ERROR",
+        error: toApiError(err, "Unable to finalize revision brief."),
+      });
+      return null;
+    } finally {
+      finalizingRef.current = false;
+    }
+  }, [sessionId]);
+
   return {
     ...state,
     submitAnswers,
@@ -1245,6 +1344,7 @@ export function useAnalysisSession(sessionId: string): UseAnalysisSessionResult 
     addDoNotChangeGroup,
     updateDoNotChangeGroup,
     deleteDoNotChangeGroup,
+    finalizeBrief,
     reload,
     reconnectStream,
     refreshElements,

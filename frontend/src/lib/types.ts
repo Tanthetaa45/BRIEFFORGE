@@ -177,10 +177,18 @@ export interface DoNotChange {
   note: string;
 }
 
+export interface FinalSnapshot {
+  final_version: number;
+  finalized_at: string;
+  rows: BriefRow[];
+  do_not_change: DoNotChange[];
+}
+
 export interface SessionState {
   session_id: string;
   status: SessionStatus;
   final_version: number;
+  final_snapshot?: FinalSnapshot | null;
   email_text?: string;
   pdf_hash?: string;
   is_sample?: boolean;
@@ -270,6 +278,10 @@ export interface DoNotChangeMutationResponse {
 export interface DoNotChangeDeleteResponse {
   deleted: string;
   do_not_change: DoNotChange[];
+}
+
+export interface FinalizeResponse {
+  final_version: number;
 }
 
 // ---------------------------------------------------------------------------

@@ -324,6 +324,7 @@ function SessionAnalysisContent() {
                 onAddDoNotChangeGroup={analysis.addDoNotChangeGroup}
                 onUpdateDoNotChangeGroup={analysis.updateDoNotChangeGroup}
                 onDeleteDoNotChangeGroup={analysis.deleteDoNotChangeGroup}
+                onFinalize={analysis.finalizeBrief}
                 onInspectElement={(elementId) => artworkRef.current?.focusElement(elementId)}
               />
             ) : null}
