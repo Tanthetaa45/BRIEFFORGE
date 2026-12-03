@@ -3,10 +3,12 @@ import type {
   AnswersRequest,
   AnswersResponse,
   BriefResponse,
+  BriefRow,
   CreateSessionInput,
   ElementsResponse,
   HealthResponse,
   IssuesResponse,
+  RowDecisionRequest,
   SessionCreateResponse,
   SessionState,
 } from "./types";
@@ -149,6 +151,32 @@ export async function submitSessionAnswers(
     },
     body: JSON.stringify(body),
   });
+}
+
+/**
+ * Persist a reviewer decision (accepted, edited, rejected, or deferred) on one brief row.
+ * Returns the updated BriefRow persisted in the LangGraph SQLite checkpoint.
+ */
+export async function decideSessionRow(
+  sessionId: string,
+  rowId: string,
+  decision: RowDecisionRequest,
+): Promise<BriefRow> {
+  const body: RowDecisionRequest =
+    decision.status === "edited"
+      ? { status: "edited", new_value: decision.new_value ?? "" }
+      : { status: decision.status };
+
+  return requestJson<BriefRow>(
+    sessionPath(sessionId, `/rows/${encodeURIComponent(rowId)}`),
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    },
+  );
 }
 
 export function getAnalyzeStreamUrl(sessionId: string): string {

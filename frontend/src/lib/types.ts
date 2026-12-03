@@ -148,6 +148,8 @@ export interface Question {
 
 export type RowStatus = "pending" | "accepted" | "edited" | "rejected" | "deferred";
 
+export type RowDecisionStatus = Exclude<RowStatus, "pending">;
+
 export type RowOrigin = "requested" | "implied" | "ai_suggested" | "from_answer" | "manual";
 
 export interface BriefRow {
@@ -232,6 +234,11 @@ export interface AnswersRequest {
 
 export interface AnswersResponse {
   status: SessionStatus;
+}
+
+export interface RowDecisionRequest {
+  status: RowDecisionStatus;
+  new_value?: string | null;
 }
 
 // ---------------------------------------------------------------------------

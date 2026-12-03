@@ -37,6 +37,7 @@ interface ElementInspectorProps {
   filteredElements: ArtworkElement[];
   selectedElement: ArtworkElement | null;
   selectedIsHiddenByFilter: boolean;
+  filterRevealNotice?: string | null;
   categoryFilter: ElementVisualCategory | "all";
   showDieline: boolean;
   elementsHydrated: boolean;
@@ -45,6 +46,7 @@ interface ElementInspectorProps {
   onCategoryFilterChange: (next: ElementVisualCategory | "all") => void;
   onToggleDieline: () => void;
   onRevealSelectedElement: () => void;
+  onDismissRevealNotice?: () => void;
   onRefreshElements: () => void;
 }
 
@@ -53,6 +55,7 @@ export function ElementInspector({
   filteredElements,
   selectedElement,
   selectedIsHiddenByFilter,
+  filterRevealNotice = null,
   categoryFilter,
   showDieline,
   elementsHydrated,
@@ -61,6 +64,7 @@ export function ElementInspector({
   onCategoryFilterChange,
   onToggleDieline,
   onRevealSelectedElement,
+  onDismissRevealNotice,
   onRefreshElements,
 }: ElementInspectorProps) {
   const countsByCategory: Record<ElementVisualCategory, number> = {
@@ -126,6 +130,24 @@ export function ElementInspector({
                 {formatConfidence(selectedElement.confidence)} confidence
               </span>
             </div>
+
+            {filterRevealNotice ? (
+              <div
+                role="status"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-info-border bg-info-bg px-3 py-2 text-[11px] text-info-text"
+              >
+                <span>{filterRevealNotice}</span>
+                {onDismissRevealNotice ? (
+                  <button
+                    type="button"
+                    onClick={onDismissRevealNotice}
+                    className="font-semibold underline underline-offset-2 cursor-pointer"
+                  >
+                    Dismiss
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
 
             {selectedIsHiddenByFilter ? (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning-border bg-warning-bg px-3 py-2 text-[11px] text-warning-text">

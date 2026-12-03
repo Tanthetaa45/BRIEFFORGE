@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { forwardRef, useImperativeHandle, useMemo, useRef, useState } from "react";
 import {
   getElementCategory,
   isElementVisibleWithFilter,
@@ -11,19 +11,26 @@ import type { ArtworkElement } from "@/lib/types";
 import { ArtworkViewer } from "./ArtworkViewer";
 import { ElementInspector } from "./ElementInspector";
 
+export interface ArtworkInspectionHandle {
+  /** Select an element, jump to its page, reveal it if filtered out, and scroll into view. */
+  focusElement: (elementId: string) => void;
+}
+
 interface ArtworkInspectionSectionProps {
   session: AnalysisSessionState;
   onRefreshElements: () => void;
 }
 
-export function ArtworkInspectionSection({
-  session,
-  onRefreshElements,
-}: ArtworkInspectionSectionProps) {
+export const ArtworkInspectionSection = forwardRef<
+  ArtworkInspectionHandle,
+  ArtworkInspectionSectionProps
+>(function ArtworkInspectionSection({ session, onRefreshElements }, ref) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [requestedPage, setRequestedPage] = useState(1);
   const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<ElementVisualCategory | "all">("all");
   const [showDieline, setShowDieline] = useState(false);
+  const [filterRevealNotice, setFilterRevealNotice] = useState<string | null>(null);
 
   // Backend guarantees `page_sizes` has one entry per PDF page (0-based array for 1-based pages).
   const pageCount = session.pageSizes.length;
@@ -60,16 +67,24 @@ export function ArtworkInspectionSection({
 
   const handleSelectOverlay = (elementId: string) => {
     setSelectedElementId(elementId);
+    setFilterRevealNotice(null);
   };
 
   const handleSelectFromList = (element: ArtworkElement) => {
     setSelectedElementId(element.id);
+    setFilterRevealNotice(null);
     if (element.page >= 1 && (pageCount === 0 || element.page <= pageCount)) {
       setRequestedPage(element.page);
     }
   };
 
+  const handleCategoryFilterChange = (next: ElementVisualCategory | "all") => {
+    setCategoryFilter(next);
+    setFilterRevealNotice(null);
+  };
+
   const handleToggleDieline = () => {
+    setFilterRevealNotice(null);
     if (categoryFilter === "dieline") {
       setCategoryFilter("all");
       setShowDieline(false);
@@ -85,16 +100,48 @@ export function ArtworkInspectionSection({
     if (category === "dieline") {
       setShowDieline(true);
     }
+    setFilterRevealNotice(null);
     if (selectedElement.page >= 1 && (pageCount === 0 || selectedElement.page <= pageCount)) {
       setRequestedPage(selectedElement.page);
     }
   };
 
+  useImperativeHandle(
+    ref,
+    () => ({
+      focusElement: (elementId: string) => {
+        const target = session.elements.find((el) => el.id === elementId);
+        if (!target) return;
+
+        setSelectedElementId(target.id);
+        if (target.page >= 1 && (pageCount === 0 || target.page <= pageCount)) {
+          setRequestedPage(target.page);
+        }
+
+        if (!isElementVisibleWithFilter(target, categoryFilter, showDieline)) {
+          const category = getElementCategory(target);
+          setCategoryFilter("all");
+          if (category === "dieline") {
+            setShowDieline(true);
+          }
+          setFilterRevealNotice(
+            `Cleared active filter to highlight ${target.id} on page ${target.page}.`,
+          );
+        } else {
+          setFilterRevealNotice(null);
+        }
+
+        containerRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      },
+    }),
+    [session.elements, pageCount, categoryFilter, showDieline],
+  );
+
   const extractionCompleted =
     session.completedStages.includes("extract") || session.elementsHydrated;
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+    <div ref={containerRef} className="grid grid-cols-1 gap-6 lg:grid-cols-12">
       <div className="lg:col-span-8">
         <ArtworkViewer
           sessionId={session.sessionId}
@@ -116,17 +163,19 @@ export function ArtworkInspectionSection({
           filteredElements={filteredElements}
           selectedElement={selectedElement}
           selectedIsHiddenByFilter={selectedIsHiddenByFilter}
+          filterRevealNotice={filterRevealNotice}
           categoryFilter={categoryFilter}
           showDieline={showDieline}
           elementsHydrated={session.elementsHydrated}
           elementsLoading={session.elementsLoading}
           onSelectElement={handleSelectFromList}
-          onCategoryFilterChange={setCategoryFilter}
+          onCategoryFilterChange={handleCategoryFilterChange}
           onToggleDieline={handleToggleDieline}
           onRevealSelectedElement={handleRevealSelectedElement}
+          onDismissRevealNotice={() => setFilterRevealNotice(null)}
           onRefreshElements={onRefreshElements}
         />
       </div>
     </div>
   );
-}
+});

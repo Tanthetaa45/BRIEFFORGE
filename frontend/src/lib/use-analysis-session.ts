@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import {
   ApiError,
+  decideSessionRow,
+  getSessionBrief,
   getSessionElements,
   getSessionIssues,
   getSessionState,
@@ -25,6 +27,7 @@ import type {
   Locator,
   PageSize,
   Question,
+  RowDecisionRequest,
   Sentence,
   SessionState,
   SessionStatus,
@@ -102,11 +105,17 @@ export interface AnalysisSessionState {
 
   // Answer submission lifecycle
   answerSubmission: AnswerSubmissionState;
+
+  // Per-row review decision lifecycle (keyed by row ID)
+  rowDecisionPending: Record<string, boolean>;
+  rowDecisionErrors: Record<string, ApiError>;
 }
 
 export interface UseAnalysisSessionResult extends AnalysisSessionState {
   /** Submit answers / conflict resolutions via POST /answers and resume /analyze over SSE. */
   submitAnswers: (answers: Record<string, string>) => Promise<boolean>;
+  /** Persist a row review decision (PATCH /rows/{id}); returns updated BriefRow or null on failure. */
+  decideRow: (rowId: string, decision: RowDecisionRequest) => Promise<BriefRow | null>;
   /** Re-fetch GET /state and re-enter the appropriate phase (safe for load-error recovery). */
   reload: () => void;
   /**
@@ -153,6 +162,8 @@ export function createInitialAnalysisState(sessionId: string): AnalysisSessionSt
     parseErrors: [],
     unknownStages: [],
     answerSubmission: { status: "idle" },
+    rowDecisionPending: {},
+    rowDecisionErrors: {},
   };
 }
 
@@ -482,7 +493,11 @@ export type AnalysisSessionAction =
   | { type: "STREAM_TRANSPORT_ERROR"; error: SseError; reconnecting: boolean }
   | { type: "ANSWERS_SUBMITTING" }
   | { type: "ANSWERS_SUBMITTED"; status: SessionStatus; answers: Record<string, string> }
-  | { type: "ANSWERS_ERROR"; error: ApiError };
+  | { type: "ANSWERS_ERROR"; error: ApiError }
+  | { type: "ROW_DECISION_PENDING"; rowId: string }
+  | { type: "ROW_DECISION_SAVED"; row: BriefRow }
+  | { type: "ROW_DECISION_ERROR"; rowId: string; error: ApiError }
+  | { type: "DO_NOT_CHANGE_SYNCED"; doNotChange: DoNotChange[] };
 
 export function analysisSessionReducer(
   state: AnalysisSessionState,
@@ -631,6 +646,45 @@ export function analysisSessionReducer(
         ...state,
         answerSubmission: { status: "error", error: action.error },
       };
+
+    case "ROW_DECISION_PENDING": {
+      const nextErrors = { ...state.rowDecisionErrors };
+      delete nextErrors[action.rowId];
+      return {
+        ...state,
+        rowDecisionPending: { ...state.rowDecisionPending, [action.rowId]: true },
+        rowDecisionErrors: nextErrors,
+      };
+    }
+
+    case "ROW_DECISION_SAVED": {
+      const nextPending = { ...state.rowDecisionPending };
+      delete nextPending[action.row.id];
+      const nextErrors = { ...state.rowDecisionErrors };
+      delete nextErrors[action.row.id];
+      return {
+        ...state,
+        rows: state.rows.map((r) => (r.id === action.row.id ? action.row : r)),
+        rowDecisionPending: nextPending,
+        rowDecisionErrors: nextErrors,
+      };
+    }
+
+    case "ROW_DECISION_ERROR": {
+      const nextPending = { ...state.rowDecisionPending };
+      delete nextPending[action.rowId];
+      return {
+        ...state,
+        rowDecisionPending: nextPending,
+        rowDecisionErrors: { ...state.rowDecisionErrors, [action.rowId]: action.error },
+      };
+    }
+
+    case "DO_NOT_CHANGE_SYNCED":
+      return {
+        ...state,
+        doNotChange: action.doNotChange,
+      };
   }
 }
 
@@ -657,6 +711,8 @@ export function useAnalysisSession(sessionId: string): UseAnalysisSessionResult 
   const runIdRef = useRef(0);
   const subscriptionRef = useRef<AnalyzeStreamSubscription | null>(null);
   const submittingRef = useRef(false);
+  const pendingRowIdsRef = useRef<Set<string>>(new Set());
+  const dncSyncSeqRef = useRef(0);
   const stateRef = useRef(state);
   useEffect(() => {
     stateRef.current = state;
@@ -781,6 +837,8 @@ export function useAnalysisSession(sessionId: string): UseAnalysisSessionResult 
     const runId = ++runIdRef.current;
     closeActiveStream();
     submittingRef.current = false;
+    pendingRowIdsRef.current.clear();
+    dncSyncSeqRef.current += 1;
 
     let active = true;
 
@@ -916,9 +974,67 @@ export function useAnalysisSession(sessionId: string): UseAnalysisSessionResult 
     await fetchElementsForRun(sessionId, runIdRef.current);
   }, [sessionId, fetchElementsForRun]);
 
+  const decideRow = useCallback(
+    async (rowId: string, decision: RowDecisionRequest): Promise<BriefRow | null> => {
+      // Prevent concurrent PATCH requests on the same row.
+      if (pendingRowIdsRef.current.has(rowId)) {
+        return null;
+      }
+      if (stateRef.current.phase !== "in_review") {
+        return null;
+      }
+
+      pendingRowIdsRef.current.add(rowId);
+      const expectedRunId = runIdRef.current;
+      dispatch({ type: "ROW_DECISION_PENDING", rowId });
+
+      try {
+        const updatedRow = await decideSessionRow(sessionId, rowId, decision);
+        if (runIdRef.current !== expectedRunId) {
+          return null;
+        }
+
+        dispatch({ type: "ROW_DECISION_SAVED", row: updatedRow });
+
+        // Rejecting a row with linked artwork elements moves them into the backend's
+        // "Rejected changes" Do-Not-Change group. Refresh only `do_not_change` (never
+        // overwriting `rows`) and guard with a monotonic sequence against stale responses.
+        if (decision.status === "rejected" && updatedRow.element_ids.length > 0) {
+          const syncSeq = ++dncSyncSeqRef.current;
+          void getSessionBrief(sessionId)
+            .then((brief) => {
+              if (runIdRef.current !== expectedRunId || dncSyncSeqRef.current !== syncSeq) {
+                return;
+              }
+              dispatch({ type: "DO_NOT_CHANGE_SYNCED", doNotChange: brief.do_not_change });
+            })
+            .catch(() => {
+              // Non-fatal: row rejection succeeded and persisted; DNC will sync on next reload.
+            });
+        }
+
+        return updatedRow;
+      } catch (err) {
+        if (runIdRef.current !== expectedRunId) {
+          return null;
+        }
+        dispatch({
+          type: "ROW_DECISION_ERROR",
+          rowId,
+          error: toApiError(err, `Unable to update row ${rowId}.`),
+        });
+        return null;
+      } finally {
+        pendingRowIdsRef.current.delete(rowId);
+      }
+    },
+    [sessionId],
+  );
+
   return {
     ...state,
     submitAnswers,
+    decideRow,
     reload,
     reconnectStream,
     refreshElements,
