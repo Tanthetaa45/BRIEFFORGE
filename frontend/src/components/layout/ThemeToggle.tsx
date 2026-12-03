@@ -1,3 +1,13 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Light / dark / system theme switch.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Used by AppShell; reads and sets the preference through lib/theme-context.tsx (stored in localStorage).
+ *
+ * ON THE FRONTEND
+ *   The theme buttons in the header.
+ */
 "use client";
 
 import { Monitor, Moon, Sun } from "lucide-react";

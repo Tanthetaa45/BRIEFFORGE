@@ -1,0 +1,34 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "brand_logo",
+    "kind": "logo",
+    "text": "REVIF SKINCARE",
+    "depicts": "Brand logo with a stylized rose outline",
+    "box_2d": [
+     209.0,
+     31.0,
+     367.0,
+     373.0
+    ]
+   },
+   {
+    "label": "dots_icon",
+    "kind": "icon",
+    "text": "",
+    "depicts": "Five orange dots in a row",
+    "box_2d": [
+     430.0,
+     115.0,
+     442.0,
+     288.0
+    ]
+   }
+  ]
+ }
+}

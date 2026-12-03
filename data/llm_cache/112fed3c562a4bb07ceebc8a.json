@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nNew tube size: Net Wt. 2.6 oz (75 g) becomes 3.4 oz (96 g).\n>>>\n\nNUMBERED SENTENCES:\nS1: New tube size:\nS2: Net Wt.\nS3: 2.6 oz (75 g) becomes 3.4 oz (96 g).",
+ "response": {
+  "changes": [
+   {
+    "theme": "weight",
+    "action": "replace",
+    "target_description": "Net weight",
+    "old_value": "2.6 oz (75 g)",
+    "new_value": "3.4 oz (96 g)",
+    "source_sentence_ids": [
+     "S3"
+    ],
+    "source_quote": "2.6 oz (75 g) becomes 3.4 oz (96 g)."
+   }
+  ]
+ }
+}

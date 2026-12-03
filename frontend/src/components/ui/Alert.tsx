@@ -1,3 +1,13 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Small alert box (info / success / warning / danger) with optional title and action.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Shared UI primitive used across analysis, artwork, review and upload components.
+ *
+ * ON THE FRONTEND
+ *   Every coloured message box in the app.
+ */
 import { AlertCircle, CheckCircle2, Info, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 

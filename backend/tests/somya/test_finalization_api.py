@@ -3,6 +3,12 @@ WHAT THIS FILE IS FOR
   Focused backend tests for P3-3: finalization readiness validation, immutable versioned
   brief snapshots, concurrent finalization safety, final-state mutation locks, and
   checkpoint reload survival.
+
+WHERE IT SITS IN THE WORKFLOW
+  pytest (make test) -> TestClient(app) -> POST /sessions/{id}/finalize -> versioned brief snapshot in SQLite.
+
+ON THE FRONTEND
+  Nothing; guards the Finalise button and the exports that follow it.
 """
 from __future__ import annotations
 

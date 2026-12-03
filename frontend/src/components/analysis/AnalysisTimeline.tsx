@@ -1,3 +1,13 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Step-by-step timeline of the backend graph stages (extract, parse, locate, ripple, reconcile, assemble, verify).
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Fed by the SSE stage frames collected in lib/use-analysis-session.ts; rendered on the session page.
+ *
+ * ON THE FRONTEND
+ *   The live progress list while the brief is being built, with each stage's status.
+ */
 import {
   AlertCircle,
   CheckCircle2,

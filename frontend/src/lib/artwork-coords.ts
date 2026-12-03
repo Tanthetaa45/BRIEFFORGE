@@ -1,3 +1,14 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Geometry and categories for drawing elements on the artwork: PDF-point bbox -> percentage box,
+ *   element category (text, nutrition, barcode...), filters and formatting helpers.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Used by ArtworkViewer and ElementInspector.
+ *
+ * ON THE FRONTEND
+ *   Where the element boxes sit on the page image and how they are coloured.
+ */
 import type { ArtworkElement, BBox, PageSize } from "./types";
 
 export type ElementVisualCategory =

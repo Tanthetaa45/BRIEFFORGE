@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nDosing chart correction: for 18-23 lbs / 12-23 mos the dose changes from 1.875 mL to 2 mL.\n>>>\n\nNUMBERED SENTENCES:\nS1: Dosing chart correction:\nS2: for 18-23 lbs / 12-23 mos the dose changes from 1.875 mL to 2 mL.",
+ "response": {
+  "changes": [
+   {
+    "theme": "other",
+    "action": "replace",
+    "target_description": "dosing chart dose for 18-23 lbs / 12-23 mos",
+    "old_value": "1.875 mL",
+    "new_value": "2 mL",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "for 18-23 lbs / 12-23 mos the dose changes from 1.875 mL to 2 mL."
+   }
+  ]
+ }
+}

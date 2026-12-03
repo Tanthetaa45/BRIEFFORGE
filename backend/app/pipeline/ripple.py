@@ -52,7 +52,9 @@ AI_CONFIDENCE_CAP = 0.7      # spec: AI suggestions never exceed this; never pre
 MAX_AI_ROWS = 3              # at most this many AI suggestions per brief
 # Elements holding nutrition figures: their changes come from rules (lab values), never from AI guesses.
 _NUTRITION_FIGURES = re.compile(r"nutrition|daily value|calories|kcal|\bkj\b|energy|sugars?\b|\bfat\b|saturat|"
-                                r"carbohydrate|protein|sodium|salt\b|fib(?:re|er)|vitamin|typical values")
+                                r"carbohydrate|protein|sodium|salt\b|fib(?:re|er)|vitamin|typical values|"
+                                r"nutritionnel|nutricional|n[äa]hrwert|[ée]nergie|sucres|az[uú]car|mati[èe]res grasses|"
+                                r"glucides|prot[ée]ines|\bsel\b|grasas|fett")
 # Marks an implied change that ADDS something not printed today (assemble.py shows "(none on pack)").
 ADD_SUFFIX = " — add"
 
@@ -458,7 +460,10 @@ def nutrition_confirm(ctx: Ctx) -> list[ImpliedChange]:
 
 _CLAIM_WORDS = re.compile(
     r"\b(?:more|less|extra|fewer|higher|lower|reduced|increased|now with|now made with|high in|rich in|"
-    r"source of|low in|free from|no added|zero|light|lite|bigger|\d+\s*%)\b", re.I)
+    r"source of|low in|free from|no added|zero|light|lite|bigger|\d+\s*%"
+    # the same content / free-from claims in French, Spanish, German, Italian and Dutch
+    r"|sans|plus de|moins de|riche en|source de|allégé|réduit|sin|más|menos|rico en|fuente de|reducido|"
+    r"ohne|mehr|weniger|reich an|senza|ricco di|zonder|rijk aan)\b", re.I)
 
 
 # An ingredient list's heading, in the languages packs commonly carry.

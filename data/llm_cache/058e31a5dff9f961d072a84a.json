@@ -1,0 +1,162 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3-flash-preview",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "Cocoa from long-term partnerships",
+    "box_2d": [
+     45.0,
+     90.0,
+     215.0,
+     213.0
+    ]
+   },
+   {
+    "text": "scan me",
+    "box_2d": [
+     35.0,
+     235.0,
+     105.0,
+     275.0
+    ]
+   },
+   {
+    "text": "GB Dark chocolate with marzipan filling (44 %). Dark chocolate: cocoa solids 50 % minimum. Ingredients: sugar, cocoa mass¹, ALMONDS (16 %), cocoa butter¹, invert sugar syrup, emulsifier (SOYA lecithins), humectant (invertase). May contain traces of peanuts, other nuts, cereals containing gluten, milk and egg. RS UK Ltd LS1 5AA UK. Imported & Distributed for",
+    "box_2d": [
+     0.0,
+     415.0,
+     255.0,
+     978.0
+    ]
+   },
+   {
+    "text": "Philippines by: Linkage Foods Venture Corporation C. Raymundo Avenue, Bo. Maybunga Pasig City, Philippines",
+    "box_2d": [
+     250.0,
+     28.0,
+     310.0,
+     962.0
+    ]
+   },
+   {
+    "text": "D A Gefüllte Halbbitter-Schokolade mit Edel-Marzipan (44 %). Zutaten: Zucker, Kakaomasse¹, MANDELN (16 %), Kakaobutter¹, Invertzuckersirup, Emulgator: Lecithine (SOJA), Feuchthaltemittel: Invertase. Kann Spuren von Erdnüssen, anderen Schalenfrüchten, glutenhaltigem Getreide, Milch und Ei enthalten.",
+    "box_2d": [
+     298.0,
+     28.0,
+     485.0,
+     958.0
+    ]
+   },
+   {
+    "text": "CZ Hořká čokoláda s marcipánovou náplní (44 %). Složení: cukr, kakaová hmota¹, MANDLE (16 %), kakaové máslo¹, sirup z invertního cukru, emulgátor: SÓJOVÝ lecitin, zvlhčující látka: invertáza. Může obsahovat stopy arašídů, ostatních skořápkových plodů, obilovin obsahujících lepek, mléka a vajec.",
+    "box_2d": [
+     405.0,
+     24.0,
+     665.0,
+     951.0
+    ]
+   },
+   {
+    "text": "DK Mørk chokolade med marcipanfyld (44 %). Ingredienser: sukker, kakaomasse¹, MANDLER (16 %), kakaosmør¹, invertsukkersirup, emulgator: SOJAlecithiner, fugtighedsbevarende middel: invertase. Kan indeholde spor af jordnødder, andre nødder, glutenholdige kornprodukter, mælk og æg.",
+    "box_2d": [
+     548.0,
+     203.0,
+     828.0,
+     955.0
+    ]
+   },
+   {
+    "text": "Average nutritional values per 100 g:/Durchschnittliche Nährwerte je 100 g:/",
+    "box_2d": [
+     655.0,
+     30.0,
+     735.0,
+     585.0
+    ]
+   },
+   {
+    "text": "Výživové údaje na 100 g:/Gennemsnitlig næringsværdi per 100 g:",
+    "box_2d": [
+     705.0,
+     30.0,
+     795.0,
+     525.0
+    ]
+   },
+   {
+    "text": "energy/Brennwert/Energie/energi",
+    "box_2d": [
+     785.0,
+     38.0,
+     875.0,
+     332.0
+    ]
+   },
+   {
+    "text": "2069 kJ (496 kcal)",
+    "box_2d": [
+     765.0,
+     438.0,
+     825.0,
+     581.0
+    ]
+   },
+   {
+    "text": "fat/Fett/Tuky/fedt",
+    "box_2d": [
+     855.0,
+     38.0,
+     935.0,
+     203.0
+    ]
+   },
+   {
+    "text": "27 g",
+    "box_2d": []
+   },
+   {
+    "text": "- of which saturates/davon gesättigte Fettsäuren/z toho",
+    "box_2d": [
+     875.0,
+     38.0,
+     985.0,
+     488.0
+    ]
+   },
+   {
+    "text": "11 g",
+    "box_2d": []
+   },
+   {
+    "text": "nasycené mastné kyseliny/heraf mættede fedtsyrer",
+    "box_2d": [
+     945.0,
+     118.0,
+     1000.0,
+     464.0
+    ]
+   },
+   {
+    "text": "¹Rainforest Alliance Certified",
+    "box_2d": [
+     848.0,
+     603.0,
+     905.0,
+     816.0
+    ]
+   },
+   {
+    "text": "Find out more at ra.org",
+    "box_2d": [
+     905.0,
+     603.0,
+     960.0,
+     783.0
+    ]
+   }
+  ]
+ }
+}

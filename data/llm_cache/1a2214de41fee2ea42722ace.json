@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nSeditol Plus: replace 'Not intended for children.' with 'Not for use by persons under 18.'\n>>>\n\nNUMBERED SENTENCES:\nS1: Seditol Plus:\nS2: replace 'Not intended for children.' with 'Not for use by persons under 18.'",
+ "response": {
+  "changes": [
+   {
+    "theme": "copy",
+    "action": "replace",
+    "target_description": "Warning statement",
+    "old_value": "Not intended for children.",
+    "new_value": "Not for use by persons under 18.",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "replace 'Not intended for children.' with 'Not for use by persons under 18.'"
+   }
+  ]
+ }
+}

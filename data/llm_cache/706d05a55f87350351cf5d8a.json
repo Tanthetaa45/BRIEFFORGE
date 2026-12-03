@@ -1,0 +1,73 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "HEINZ",
+    "box_2d": [
+     138.0,
+     206.0,
+     290.0,
+     755.0
+    ]
+   },
+   {
+    "text": "EST? 1869",
+    "box_2d": [
+     264.0,
+     372.0,
+     297.0,
+     617.0
+    ]
+   },
+   {
+    "text": "BEANZ",
+    "box_2d": [
+     320.0,
+     180.0,
+     480.0,
+     814.0
+    ]
+   },
+   {
+    "text": "Baked Beans in a deliciously rich",
+    "box_2d": [
+     471.0,
+     211.0,
+     532.0,
+     810.0
+    ]
+   },
+   {
+    "text": "tomato sauce",
+    "box_2d": [
+     527.0,
+     381.0,
+     566.0,
+     656.0
+    ]
+   },
+   {
+    "text": "فاصولياء مطبوخة\nبصلصة طماطم لذيذة وغنية",
+    "box_2d": [
+     576.0,
+     374.0,
+     619.0,
+     679.0
+    ]
+   },
+   {
+    "text": "57",
+    "box_2d": [
+     862.0,
+     502.0,
+     907.0,
+     602.0
+    ]
+   }
+  ]
+ }
+}

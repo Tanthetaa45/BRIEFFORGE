@@ -1,0 +1,34 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "barcode",
+    "kind": "barcode",
+    "text": "3 10539 00513 2",
+    "depicts": "UPC barcode",
+    "box_2d": [
+     293.0,
+     27.0,
+     782.0,
+     75.0
+    ]
+   },
+   {
+    "label": "brand_logo",
+    "kind": "logo",
+    "text": "DOUGLAS LABORATORIES",
+    "depicts": "Douglas Laboratories logo",
+    "box_2d": [
+     683.0,
+     365.0,
+     788.0,
+     532.0
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nB-Complex + Minerals goes to a bigger bottle: 90 Tablets becomes 120 Tablets, servings per container approx. 22 becomes approx. 30.\n>>>\n\nNUMBERED SENTENCES:\nS1: B-Complex + Minerals goes to a bigger bottle:\nS2: 90 Tablets becomes 120 Tablets, servings per container approx. 22 becomes approx. 30.",
+ "response": {
+  "changes": [
+   {
+    "theme": "weight",
+    "action": "replace",
+    "target_description": "Tablet count",
+    "old_value": "90 Tablets",
+    "new_value": "120 Tablets",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "90 Tablets becomes 120 Tablets"
+   },
+   {
+    "theme": "weight",
+    "action": "replace",
+    "target_description": "Servings per container",
+    "old_value": "approx. 22",
+    "new_value": "approx. 30",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "servings per container approx. 22 becomes approx. 30."
+   }
+  ]
+ }
+}

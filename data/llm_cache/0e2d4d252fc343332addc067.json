@@ -1,0 +1,82 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "Barilla logo lid",
+    "kind": "logo",
+    "text": "Barilla",
+    "depicts": "Barilla brand logo on lid",
+    "box_2d": [
+     32.0,
+     381.0,
+     57.0,
+     631.0
+    ]
+   },
+   {
+    "label": "leaf graphic left",
+    "kind": "icon",
+    "text": "",
+    "depicts": "decorative leaf branch icon",
+    "box_2d": [
+     429.0,
+     139.0,
+     485.0,
+     206.0
+    ]
+   },
+   {
+    "label": "leaf graphic right",
+    "kind": "icon",
+    "text": "",
+    "depicts": "decorative leaf branch icon",
+    "box_2d": [
+     429.0,
+     771.0,
+     484.0,
+     838.0
+    ]
+   },
+   {
+    "label": "Barilla logo label",
+    "kind": "logo",
+    "text": "DAL 1877 Barilla",
+    "depicts": "Barilla red oval logo",
+    "box_2d": [
+     492.0,
+     259.0,
+     603.0,
+     719.0
+    ]
+   },
+   {
+    "label": "basil leaf and cheese photograph",
+    "kind": "photo",
+    "text": "",
+    "depicts": "fresh basil leaf and Parmigiano Reggiano cheese piece",
+    "box_2d": [
+     668.0,
+     186.0,
+     824.0,
+     762.0
+    ]
+   },
+   {
+    "label": "Parmigiano Reggiano stamp badge",
+    "kind": "certification",
+    "text": "PARMIGIANO REGGIANO",
+    "depicts": "Parmigiano Reggiano certification seal badge",
+    "box_2d": [
+     685.0,
+     796.0,
+     778.0,
+     987.0
+    ]
+   }
+  ]
+ }
+}

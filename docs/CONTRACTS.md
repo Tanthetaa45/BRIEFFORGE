@@ -26,7 +26,7 @@ Each stage is a plain function. The LangGraph nodes (Tanmay's `graph.py`) only c
 | locate | `locate(changes, elements) -> list[Locator]` | Shivang |
 | ripple | `ripple(changes, locators, elements, answers=None, use_llm=True) -> list[ImpliedChange]` | Tanmay |
 | sheet | `read_sheet(path) -> dict[field, {"value", "cell"}]` | Shivang |
-| reconcile | `reconcile(changes, locators, implied, elements, sheet, answers) -> (list[Conflict], list[Question])` | Shivang |
+| reconcile | `reconcile(changes, locators, implied, elements, sheet, answers, email_text="") -> (list[Conflict], list[Question])` — `email_text` lets the text-fidelity question see curly quotes outside the short source quote; it is raised only for curly (typographic) quotes, never for plain quotes that just delimit copy | Shivang |
 | assemble | `assemble(changes, locators, implied, conflicts, answers, elements, question_defaults=None) -> (list[BriefRow], list[DoNotChange])` — `question_defaults` (question id → default) sets the `default_applied` flag | Tanmay |
 | verify | `verify(rows, elements) -> list[BriefRow]` | Tanmay |
 | export | `brief_pdf / brief_xlsx / brief_csv / annotate (state, …) -> Path` | Anirban |

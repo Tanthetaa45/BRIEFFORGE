@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "ingredients",
+    "box_2d": [
+     43.0,
+     212.0,
+     187.0,
+     840.0
+    ]
+   },
+   {
+    "text": "Beans (50%), Tomatoes\n(36%), Water, Sugar,\nSpirit Vinegar, Modified\nCornflour, Salt, Spice\nExtracts, Herb Extract\n*Protein contributes to a\ngrowth in muscle mass.",
+    "box_2d": [
+     253.0,
+     76.0,
+     971.0,
+     953.0
+    ]
+   }
+  ]
+ }
+}

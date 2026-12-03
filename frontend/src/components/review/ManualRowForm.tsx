@@ -1,3 +1,13 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Form to add a brief row the agent missed (element, current, new, location, reason).
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Used by BriefReviewWorkspace; validated by lib/review-summary.ts, sent with addSessionManualRow (lib/api.ts).
+ *
+ * ON THE FRONTEND
+ *   The 'Add row' dialog in the review screen.
+ */
 "use client";
 
 import { Plus, X } from "lucide-react";

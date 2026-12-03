@@ -1,0 +1,58 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3-flash-preview",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "Ritter Sport logo",
+    "kind": "logo",
+    "text": "Ritter SPORT",
+    "depicts": "brand logo",
+    "box_2d": [
+     328.0,
+     372.0,
+     614.0,
+     639.0
+    ]
+   },
+   {
+    "label": "Bunte Vielfalt graphic",
+    "kind": "claim_badge",
+    "text": "BUNTE VIELFALT",
+    "depicts": "product line name in a graphic frame",
+    "box_2d": [
+     10.0,
+     119.0,
+     252.0,
+     296.0
+    ]
+   },
+   {
+    "label": "Marzipan photo",
+    "kind": "photo",
+    "text": "",
+    "depicts": "two pieces of marzipan",
+    "box_2d": [
+     96.0,
+     753.0,
+     438.0,
+     972.0
+    ]
+   },
+   {
+    "label": "Chocolate bar photo",
+    "kind": "photo",
+    "text": "Ritter SPORT",
+    "depicts": "a piece of chocolate bar with marzipan filling",
+    "box_2d": [
+     441.0,
+     656.0,
+     774.0,
+     969.0
+    ]
+   }
+  ]
+ }
+}

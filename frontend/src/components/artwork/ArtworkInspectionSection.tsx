@@ -1,3 +1,13 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Container that pairs the artwork viewer with the element inspector and keeps their selection in sync.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Rendered by the session page; exposes a handle so brief rows can jump to an element (focus + highlight).
+ *
+ * ON THE FRONTEND
+ *   The artwork panel: the page image on one side, the extracted element list on the other.
+ */
 "use client";
 
 import { forwardRef, useImperativeHandle, useMemo, useRef, useState } from "react";

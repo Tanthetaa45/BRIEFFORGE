@@ -1,0 +1,154 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "Energi / Energia",
+    "box_2d": [
+     29.0,
+     64.0,
+     91.0,
+     391.0
+    ]
+   },
+   {
+    "text": "339kJ\n81kcal",
+    "box_2d": [
+     28.0,
+     772.0,
+     142.0,
+     922.0
+    ]
+   },
+   {
+    "text": "Fett / Fedt / Rasva",
+    "box_2d": [
+     155.0,
+     69.0,
+     219.0,
+     442.0
+    ]
+   },
+   {
+    "text": "0,4g",
+    "box_2d": [
+     164.0,
+     815.0,
+     221.0,
+     903.0
+    ]
+   },
+   {
+    "text": "- varav mättat fett / heraf mættede\nfedtsyrer / hvorav mettede\nfettsyre / josta tyydyttynyttä",
+    "box_2d": [
+     226.0,
+     73.0,
+     407.0,
+     698.0
+    ]
+   },
+   {
+    "text": "<0,1g",
+    "box_2d": [
+     350.0,
+     786.0,
+     398.0,
+     900.0
+    ]
+   },
+   {
+    "text": "Kolhydrat / Kulhydrat /\nKarbohydrat / Hiilihydraatit",
+    "box_2d": [
+     421.0,
+     74.0,
+     550.0,
+     617.0
+    ]
+   },
+   {
+    "text": "15,5g",
+    "box_2d": [
+     490.0,
+     787.0,
+     540.0,
+     897.0
+    ]
+   },
+   {
+    "text": "- varav sockerarter / heraf sukkerarter /\nhvorav sukkerarter / josta sokereita",
+    "box_2d": [
+     550.0,
+     74.0,
+     681.0,
+     762.0
+    ]
+   },
+   {
+    "text": "4,3g",
+    "box_2d": [
+     607.0,
+     811.0,
+     660.0,
+     892.0
+    ]
+   },
+   {
+    "text": "Kostfiber / Ravintokuitua",
+    "box_2d": [
+     674.0,
+     75.0,
+     757.0,
+     569.0
+    ]
+   },
+   {
+    "text": "3,9g",
+    "box_2d": [
+     693.0,
+     800.0,
+     750.0,
+     888.0
+    ]
+   },
+   {
+    "text": "Protein / Proteiini",
+    "box_2d": [
+     757.0,
+     75.0,
+     836.0,
+     412.0
+    ]
+   },
+   {
+    "text": "4,8g",
+    "box_2d": [
+     774.0,
+     800.0,
+     829.0,
+     886.0
+    ]
+   },
+   {
+    "text": "Salt / Suola",
+    "box_2d": [
+     838.0,
+     77.0,
+     912.0,
+     297.0
+    ]
+   },
+   {
+    "text": "0,6g",
+    "box_2d": [
+     855.0,
+     797.0,
+     912.0,
+     883.0
+    ]
+   }
+  ]
+ }
+}

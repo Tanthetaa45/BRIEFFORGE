@@ -1,3 +1,14 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Root layout of the Next.js app: <html>/<body>, fonts, page metadata, the no-flash theme script,
+ *   and the ThemeProvider + SessionProvider that every page shares.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Next.js App Router wraps every route (src/app/page.tsx, src/app/sessions/[sessionId]/page.tsx) in this layout.
+ *
+ * ON THE FRONTEND
+ *   The browser tab title and the theme being correct from the first paint.
+ */
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SessionProvider } from "@/lib/session-context";

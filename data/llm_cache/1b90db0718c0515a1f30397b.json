@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "ab9249ad9ac3",
+ "user": "REQUESTED CHANGES:\nC1 [recipe/replace] Eiweiß pro 100 g: 14 g -> 15 g\n\nCARTON TEXT (id (panel): text):\nE004 (region_top_left): sehr gut\nE005 (region_top_right): Nr.1\nE006 (region_top_centre): Blütenzarte\nE007 (region_top_centre): Kölln\nE008 (region_middle_centre): flocken\nE009 (region_middle_centre): 100% Vollkorn-Hafer\nE010 (region_bottom_right): ✓ Hochwertiger Hafer\nE011 (region_bottom_right): ✓ Reich an Ballaststoffen\nE012 (region_bottom_right): ✓ Natürliche Proteinquelle\nE013 (region_bottom_right): VEGAN\nE014 (region_bottom_left): MÜHLEN\nE015 (region_bottom_centre): ORIGINAL\nE016 (region_bottom_left): QUALITÄT\nE017 (region_bottom_centre): SEIT 1820\nE018 (region_middle_centre): 100% Vollkorn-Hafer\n\nALREADY COVERED IDS: E009, E018",
+ "response": {
+  "proposals": []
+ }
+}

@@ -1,0 +1,157 @@
+# WHAT THIS FILE IS FOR
+#   HELD-OUT suite: 17 artworks the pipeline was never tuned on (OTC drug cartons, a cosmetic, supplements,
+#   and food packs in EN/DE/FR/IT/multi-language), one realistic email each. The expectations were written by
+#   reading the artwork only, then frozen (MANIFEST.sha256) BEFORE the first run. Its first-run score is the
+#   honest accuracy figure; cases fixed afterwards stop being held-out and move to ../artworks/cases.yaml.
+#   Run: `make eval-heldout`. Sources and licences: SOURCES.md.
+#
+# WHERE IT SITS IN THE WORKFLOW
+#   backend/app/evaluate.py --suite data/eval/heldout/cases.yaml. Same checks vocabulary as ../cases.yaml.
+#
+# ON THE FRONTEND
+#   Nothing.
+
+cases:
+  # ---------------------------------------------------------------- OTC drug cartons and labels (DailyMed, photo/scan -> OCR)
+  - id: otc-claritin-count
+    artwork: data/eval/heldout/otc_claritin.pdf
+    email: "Claritin Liquid Gels is moving to a 45-count carton: 30 LIQUID-FILLED CAPSULES becomes 45 LIQUID-FILLED CAPSULES."
+    expect:
+      row:
+        - {current: "30 LIQUID-FILLED", new: "45 LIQUID-FILLED"}
+      no_row:
+        - {new: " oz"}
+
+  - id: otc-claritin-inactive
+    artwork: data/eval/heldout/otc_claritin.pdf
+    email: "Please remove sorbitol sorbitan solution from the inactive ingredients."
+    expect:
+      row:
+        - {current: "sorbitol", not_new: "sorbitol"}                # upside-down panel
+
+  - id: otc-sanitizer-size
+    artwork: data/eval/heldout/otc_sanitizer.pdf
+    email: "We're moving the hand sanitizer to a 2 FL OZ (59 mL) bottle (currently 1 FL OZ (30 mL))."
+    expect:
+      row:
+        - {current: "1 FL OZ (30 mL)", new: "2 FL OZ (59 mL)"}
+
+  - id: otc-sanitizer-storage
+    artwork: data/eval/heldout/otc_sanitizer.pdf
+    email: "Regulatory asked us to tighten storage: 'Store between 15-30°C (59-86°F)' becomes 'Store between 20-25°C (68-77°F)'."
+    expect:
+      row:
+        - {current: "15-30", new: "20-25°C (68-77°F)"}
+
+  - id: otc-sunscreen-actives
+    artwork: data/eval/heldout/otc_sunscreen.pdf
+    email: "Revif SPF 50 reformulation: Octinoxate goes from 6% to 7.5%, and Oxybenzone is removed from the active ingredients."
+    expect:
+      changes: 2
+      row:
+        - {current: "Octinoxate 6%", new: "Octinoxate 7.5%"}
+        - {current: "Oxybenzone", not_new: "Oxybenzone"}
+
+  - id: otc-sunscreen-weight
+    artwork: data/eval/heldout/otc_sunscreen.pdf
+    email: "New tube size: Net Wt. 2.6 oz (75 g) becomes 3.4 oz (96 g)."
+    expect:
+      row:
+        - {current: "2.6 oz (75 g)", new: "3.4 oz (96 g)"}
+
+  - id: otc-motrin-dose
+    artwork: data/eval/heldout/otc_motrin.pdf
+    email: "Dosing chart correction: for 18-23 lbs / 12-23 mos the dose changes from 1.875 mL to 2 mL."
+    expect:
+      row:
+        - {current: "1.875", new: "2 mL"}
+      no_row:
+        - {current: "1.25 mL", new: "2 mL"}                         # the 12-17 lbs row stays
+
+  - id: otc-motrin-flavor
+    artwork: data/eval/heldout/otc_motrin.pdf
+    email: "Flavour change for Motrin Infants' Drops: Original Berry Flavor becomes Grape Flavor."
+    expect:
+      row:
+        - {current: "Original Berry Flavor", new: "Grape Flavor"}
+
+  # ---------------------------------------------------------------- supplements (DSLD, live text)
+  - id: supp-bcomplex-count
+    artwork: data/eval/heldout/supp_7965.pdf
+    email: "B-Complex + Minerals goes to a bigger bottle: 90 Tablets becomes 120 Tablets, servings per container approx. 22 becomes approx. 30."
+    expect:
+      row:
+        - {current: "90 Tablets", new: "120 Tablets"}
+        - {current: "22", new: "30"}
+
+  - id: supp-seditol-warning
+    artwork: data/eval/heldout/supp_10397.pdf
+    email: "Seditol Plus: replace 'Not intended for children.' with 'Not for use by persons under 18.'"
+    expect:
+      row:
+        - {current: "Not intended for children", new: "Not for use by persons under 18"}
+
+  # ---------------------------------------------------------------- food (Open Food Facts photos -> OCR)
+  - id: food-heinz-recipe
+    artwork: data/eval/heldout/food_heinz.pdf
+    email: "Beanz recipe change: beans go from 50% to 52%, and Sugar is replaced with Sweetener (Steviol Glycosides)."
+    expect:
+      changes: 2
+      row:
+        - {current: "Beans (50%)", new: "Beans (52%)"}
+        - {current: "Sugar", new: "Sweetener"}
+        - {element: "Nutrition"}                                    # values must be confirmed
+
+  - id: food-pesto-percent
+    artwork: data/eval/heldout/food_pesto.pdf
+    email: "Pesto alla Genovese: Grana Padano PDO cheese goes from 4.5% to 5%."
+    expect:
+      row:
+        - {current: "4.5%", new: "5%"}
+      no_row:
+        - {current: "44.5%"}                                        # sunflower oil 44.5% is untouched
+
+  - id: food-rittersport-almonds
+    artwork: data/eval/heldout/food_rittersport.pdf
+    email: "Ritter Sport Marzipan: almonds go from 16% to 18%. Update every language on the pack."
+    expect:
+      row:
+        - {current: "ALMONDS", new: "18"}
+        - {current: "MANDELN", new: "18"}                           # German list too
+
+  - id: food-bueno-fr
+    artwork: data/eval/heldout/food_bueno.pdf
+    email: "Kinder Bueno FR : les noisettes broyées passent de 10,8% à 12%."
+    expect:
+      row:
+        - {current: "10,8", new: "12"}
+        - {element: "Nutrition"}
+
+  - id: food-lindt-allergen
+    artwork: data/eval/heldout/food_lindt.pdf
+    email: "Lindt Excellence 70%: the line no longer handles sesame, so remove sesame seeds from the may-contain statement."
+    expect:
+      row:
+        - {current: "sesame", not_new: "sesame"}
+
+  - id: food-koelln-protein
+    artwork: data/eval/heldout/food_koelln.pdf
+    email: "Kölln Haferflocken: Eiweiß pro 100 g ändert sich von 14 g auf 15 g."
+    expect:
+      row:
+        - {current: "14", new: "15"}
+
+  - id: food-haribo-it
+    artwork: data/eval/heldout/food_haribo.pdf
+    email: "Orsetti d'Oro: rimuovere la spirulina dagli ingredienti."
+    expect:
+      row:
+        - {current: "spirulina", not_new: "spirulina"}
+
+  # ---------------------------------------------------------------- cosmetics (Open Beauty Facts photo -> OCR)
+  - id: beauty-nivea-bht
+    artwork: data/eval/heldout/beauty_nivea.pdf
+    email: "Nivea Pearl & Beauty: we're dropping BHT. Remove it from the ingredients."
+    expect:
+      row:
+        - {current: "BHT", not_new: "BHT"}

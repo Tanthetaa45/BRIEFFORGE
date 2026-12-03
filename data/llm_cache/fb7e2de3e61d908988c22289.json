@@ -1,0 +1,388 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "Drug Facts (continued)",
+    "box_2d": [
+     207.0,
+     25.0,
+     222.0,
+     119.0
+    ]
+   },
+   {
+    "text": "Warnings",
+    "box_2d": [
+     226.0,
+     23.0,
+     243.0,
+     67.0
+    ]
+   },
+   {
+    "text": "Allergy alert: Ibuprofen may cause a severe allergic reaction, especially in people\nallergic to aspirin. Symptoms may include: • hives • facial swelling\n• asthma (wheezing) • shock • skin reddening • rash • blisters\nIf an allergic reaction occurs, stop use and seek medical help right away.",
+    "box_2d": [
+     243.0,
+     24.0,
+     296.0,
+     292.0
+    ]
+   },
+   {
+    "text": "Stomach bleeding warning: This product contains an NSAID, which may cause severe\nstomach bleeding. The chance is higher if your child:\n• has had stomach ulcers or bleeding problems\n• takes a blood thinning (anticoagulant) or steroid drug\n• takes other drugs containing prescription or nonprescription NSAIDs (aspirin,\nibuprofen, naproxen, or others) • takes more or for a longer time than directed\nHeart attack and stroke warning: NSAIDs, except aspirin, increase the risk of heart\nattack, heart failure, and stroke. These can be fatal. The risk is higher if you use more\nthan directed or for longer than directed.",
+    "box_2d": [
+     296.0,
+     24.0,
+     415.0,
+     302.0
+    ]
+   },
+   {
+    "text": "Sore throat warning: Severe or persistent sore throat or sore throat accompanied by\nhigh fever, headache, nausea, and vomiting may be serious. Consult doctor\npromptly. Do not use more than 2 days or administer to children under 3 years of age\nunless directed by doctor.",
+    "box_2d": [
+     415.0,
+     24.0,
+     467.0,
+     300.0
+    ]
+   },
+   {
+    "text": "Do not use\n• if the child has ever had an allergic reaction to ibuprofen or any other pain\nreliever/fever reducer • right before or after heart surgery",
+    "box_2d": [
+     471.0,
+     24.0,
+     508.0,
+     270.0
+    ]
+   },
+   {
+    "text": "Ask a doctor before use if • stomach bleeding warning applies to your child\n• child has a history of stomach problems, such as heartburn\n• child has problems or serious side effects from taking pain relievers or fever reducers\n• child has not been drinking fluids\n• child has lost a lot of fluid due to vomiting or diarrhea\n• child has high blood pressure, heart disease, liver cirrhosis, kidney disease, or had a\nstroke • child has asthma • child is taking a diuretic",
+    "box_2d": [
+     514.0,
+     24.0,
+     606.0,
+     302.0
+    ]
+   },
+   {
+    "text": "Ask a doctor or pharmacist before use if the child is\n• under a doctor's care for any serious condition • taking any other drug",
+    "box_2d": [
+     610.0,
+     24.0,
+     638.0,
+     273.0
+    ]
+   },
+   {
+    "text": "When using this product • take with food or milk if stomach upset occurs",
+    "box_2d": [
+     639.0,
+     24.0,
+     654.0,
+     250.0
+    ]
+   },
+   {
+    "text": "Stop use and ask a doctor if\n• child experiences any of the following signs of stomach bleeding:\n• feels faint • vomits blood • has bloody or black stools\n• has stomach pain that does not get better\n• child has symptoms of heart problems or stroke: • chest pain\n• trouble breathing • weakness in one part or side of body\n• slurred speech • leg swelling\n• the child does not get any relief within first day (24 hours) of treatment\n• fever or pain gets worse or lasts more than 3 days\n• redness or swelling is present in the painful area • any new symptoms appear",
+    "box_2d": [
+     655.0,
+     24.0,
+     788.0,
+     287.0
+    ]
+   },
+   {
+    "text": "Drug Facts (continued)",
+    "box_2d": [
+     207.0,
+     339.0,
+     226.0,
+     434.0
+    ]
+   },
+   {
+    "text": "Keep out of reach of children. In case of\noverdose, get medical help or contact a\nPoison Control Center right away.\n(1-800-222-1222)",
+    "box_2d": [
+     229.0,
+     339.0,
+     284.0,
+     469.0
+    ]
+   },
+   {
+    "text": "Directions\n• this product does not contain directions\nor complete warnings for adult use\n• do not give more than directed\n• shake well before using\n• find right dose on chart below. If possible,\nuse weight to dose; otherwise use age.\n• mL = milliliter\n• measure with the dosing device provided.\nDo not use with any other device.\n• dispense liquid slowly into the child's\nmouth, toward the inner cheek\n• if needed, repeat dose every 6-8 hours\n• do not use more than 4 times a day\nDosing Chart",
+    "box_2d": [
+     292.0,
+     338.0,
+     495.0,
+     478.0
+    ]
+   },
+   {
+    "text": "Weight (lb) Age (mos) Dose (mL)\nunder 6 mos ask a doctor\n12-17 lbs 6-11 mos 1.25 mL\n18-23 lbs 12-23 mos 1.875 mL",
+    "box_2d": [
+     495.0,
+     336.0,
+     564.0,
+     482.0
+    ]
+   },
+   {
+    "text": "Other information\n• store between 20-25°C (68-77°F)\n• do not use if carton is opened. Do not\nuse if bottle wrap imprinted with\n\"Sealed For Your Safety\" is broken\nor missing",
+    "box_2d": [
+     575.0,
+     339.0,
+     659.0,
+     469.0
+    ]
+   },
+   {
+    "text": "Inactive ingredients anhydrous\ncitric acid, caramel, flavors, glycerin,\npolysorbate 80, pregelatinized starch,\npurified water, sodium benzoate, sorbitol\nsolution, sucrose, xanthan gum",
+    "box_2d": [
+     664.0,
+     339.0,
+     736.0,
+     475.0
+    ]
+   },
+   {
+    "text": "Questions or comments?\nCall 1-877-895-3665 (toll-free) or\n215-273-8755 (collect)",
+    "box_2d": [
+     744.0,
+     339.0,
+     788.0,
+     449.0
+    ]
+   },
+   {
+    "text": "Drug Facts",
+    "box_2d": [
+     108.0,
+     626.0,
+     126.0,
+     750.0
+    ]
+   },
+   {
+    "text": "Active ingredient (in each 1.25 mL)",
+    "box_2d": [
+     91.0,
+     626.0,
+     107.0,
+     751.0
+    ]
+   },
+   {
+    "text": "Ibuprofen 50 mg (NSAID)*.",
+    "box_2d": [
+     74.0,
+     533.0,
+     90.0,
+     623.0
+    ]
+   },
+   {
+    "text": "*nonsteroidal anti-inflammatory drug",
+    "box_2d": [
+     60.0,
+     653.0,
+     76.0,
+     750.0
+    ]
+   },
+   {
+    "text": "Uses temporarily:\n• reduces fever\n• relieves minor aches and pains due to the common cold, flu, sore throat,\nheadaches and toothaches",
+    "box_2d": [
+     37.0,
+     563.0,
+     50.0,
+     663.0
+    ]
+   },
+   {
+    "text": "Important: Read all product information before using. Keep the box for important\ninformation. This product is intended for use in children ages 6 months to 23 months of age.",
+    "box_2d": [
+     146.0,
+     513.0,
+     175.0,
+     796.0
+    ]
+   },
+   {
+    "text": "NDC 50580-198-05",
+    "box_2d": [
+     198.0,
+     619.0,
+     211.0,
+     686.0
+    ]
+   },
+   {
+    "text": "For Ages 6 Mos. to 23 Mos.",
+    "box_2d": [
+     219.0,
+     530.0,
+     241.0,
+     775.0
+    ]
+   },
+   {
+    "text": "Concentrated",
+    "box_2d": [
+     252.0,
+     579.0,
+     281.0,
+     723.0
+    ]
+   },
+   {
+    "text": "Motrin",
+    "box_2d": [
+     278.0,
+     560.0,
+     375.0,
+     739.0
+    ]
+   },
+   {
+    "text": "Infants' Drops",
+    "box_2d": [
+     337.0,
+     560.0,
+     375.0,
+     740.0
+    ]
+   },
+   {
+    "text": "DYE-FREE",
+    "box_2d": [
+     374.0,
+     592.0,
+     403.0,
+     707.0
+    ]
+   },
+   {
+    "text": "contains Ibuprofen\nOral Suspension (NSAID)",
+    "box_2d": [
+     435.0,
+     541.0,
+     461.0,
+     764.0
+    ]
+   },
+   {
+    "text": "50 mg per 1.25 mL",
+    "box_2d": [
+     461.0,
+     575.0,
+     483.0,
+     718.0
+    ]
+   },
+   {
+    "text": "Pain Reliever/Fever Reducer",
+    "box_2d": [
+     487.0,
+     543.0,
+     509.0,
+     751.0
+    ]
+   },
+   {
+    "text": "Lasts up to\n8 hours",
+    "box_2d": [
+     555.0,
+     638.0,
+     613.0,
+     710.0
+    ]
+   },
+   {
+    "text": "Use only with\nenclosed syringe.",
+    "box_2d": [
+     703.0,
+     532.0,
+     726.0,
+     579.0
+    ]
+   },
+   {
+    "text": "Non-Staining",
+    "box_2d": [
+     738.0,
+     615.0,
+     754.0,
+     695.0
+    ]
+   },
+   {
+    "text": "Original Berry Flavor",
+    "box_2d": [
+     754.0,
+     565.0,
+     776.0,
+     742.0
+    ]
+   },
+   {
+    "text": "1/2 fl oz (15 mL)",
+    "box_2d": [
+     784.0,
+     592.0,
+     804.0,
+     713.0
+    ]
+   },
+   {
+    "text": "Actual Size",
+    "box_2d": [
+     784.0,
+     856.0,
+     796.0,
+     929.0
+    ]
+   },
+   {
+    "text": "3 00450 19816 7",
+    "box_2d": [
+     207.0,
+     940.0,
+     387.0,
+     955.0
+    ]
+   },
+   {
+    "text": "Scan for more info",
+    "box_2d": [
+     867.0,
+     701.0,
+     878.0,
+     786.0
+    ]
+   },
+   {
+    "text": "Distributed by: Kenvue Brands LLC\nSummit, NJ 07901\nPat. www.kenvuepats.com\nKenvue Brands LLC 2026\nwww.motrin.com",
+    "box_2d": [
+     923.0,
+     532.0,
+     988.0,
+     664.0
+    ]
+   },
+   {
+    "text": "30063002",
+    "box_2d": [
+     976.0,
+     731.0,
+     989.0,
+     770.0
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "recycling_symbol",
+    "kind": "recycling",
+    "text": "",
+    "depicts": "Mobius loop recycling icon",
+    "box_2d": [
+     714.0,
+     233.0,
+     796.0,
+     287.0
+    ]
+   }
+  ]
+ }
+}

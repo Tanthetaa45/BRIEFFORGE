@@ -1,0 +1,34 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "Nivea logo",
+    "kind": "logo",
+    "text": "NIVEA",
+    "depicts": "Blue circle with brand name",
+    "box_2d": [
+     480.0,
+     444.0,
+     597.0,
+     606.0
+    ]
+   },
+   {
+    "label": "Pearl illustration",
+    "kind": "illustration",
+    "text": "",
+    "depicts": "Pink pearls",
+    "box_2d": [
+     693.0,
+     495.0,
+     755.0,
+     575.0
+    ]
+   }
+  ]
+ }
+}

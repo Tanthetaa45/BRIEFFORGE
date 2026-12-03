@@ -1,3 +1,14 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Form for the conflicts and clarifying questions the agent paused on (status needs_input).
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Questions/conflicts come from the session state; answers are validated by lib/resolution-form.ts and sent with
+ *   POST /sessions/{id}/answers (lib/api.ts); the next /analyze stream resumes the graph with them.
+ *
+ * ON THE FRONTEND
+ *   The 'needs your input' panel: one choice per question, defaults pre-selected, submit to continue.
+ */
 "use client";
 
 import {

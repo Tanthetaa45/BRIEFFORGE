@@ -145,3 +145,23 @@ cases:
     expect:
       row:
         - {current: "81", new: "80"}
+
+  # ---------------------------------------------------------------- found in a live session: English email, French pack
+  - id: photo-prince-english-email
+    artwork: data/eval/artworks/photo_prince.pdf
+    email: >-
+      Hi team, for Prince chocolate: we're removing palm oil, so "huiles végétales (palme, colza)" becomes
+      "huile de colza". Cocoa powder goes from 4.5% to 6%, and please add a "Sans huile de palme" flash on the front.
+    expect:
+      changes: 3
+      row:
+        - {current: "huiles végétales (palme, colza)", new: "huile de colza"}
+        - {current: "cacao maigre en poudre 4,5%", new: "cacao maigre en poudre 6%"}   # decimal comma, phrase only
+        - {new: "Sans huile de palme", location: "Front panel"}
+        - {element: "Nutrition values", current: "Information nutritionnelle"}       # French panel recognised
+        - {element: "Claim substantiation"}                                         # "sans" is a free-from claim
+      no_row:
+        - {current: "Ingrédients: Céréale"}                                         # never the whole list
+        - {new: "“"}                                                                # no invented quote marks
+      no_conflict:
+        - text_fidelity

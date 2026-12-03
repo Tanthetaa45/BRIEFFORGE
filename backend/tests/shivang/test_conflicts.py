@@ -49,7 +49,8 @@ def sample_inputs() -> SampleInputs:
 
 def test_sample_reconcile_produces_expected_conflicts_and_questions(sample_inputs: SampleInputs) -> None:
     changes, locs, implied, els, sheet = sample_inputs
-    conflicts, questions = reconcile(changes, locs, implied, els, sheet, {})
+    email = json.loads(FIXTURE.read_text())["email_text"]          # the curly-quoted new copy lives here
+    conflicts, questions = reconcile(changes, locs, implied, els, sheet, {}, email)
 
     kinds = {c.kind for c in conflicts}
     assert {"sheet_vs_artwork", "text_fidelity", "claim_conflict"} <= kinds

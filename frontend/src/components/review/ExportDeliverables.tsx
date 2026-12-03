@@ -1,3 +1,14 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Download buttons for the finalised brief: PDF, XLSX, CSV and the annotated artwork PNG.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Used by BriefReviewWorkspace once the session is final; downloads via downloadSessionExport (lib/api.ts) ->
+ *   GET /sessions/{id}/export?fmt=<format>.
+ *
+ * ON THE FRONTEND
+ *   The export card that appears after finalising.
+ */
 "use client";
 
 import {

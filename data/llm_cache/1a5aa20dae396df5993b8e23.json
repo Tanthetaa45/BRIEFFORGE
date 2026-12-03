@@ -1,0 +1,64 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "HARIBO",
+    "box_2d": [
+     122.0,
+     60.0,
+     303.0,
+     927.0
+    ]
+   },
+   {
+    "text": "ORSETTI D'ORO",
+    "box_2d": [
+     308.0,
+     56.0,
+     417.0,
+     935.0
+    ]
+   },
+   {
+    "text": "HARIBO È LA BONTÀ,",
+    "box_2d": [
+     439.0,
+     44.0,
+     467.0,
+     344.0
+    ]
+   },
+   {
+    "text": "L'originale\ndal 1922",
+    "box_2d": [
+     449.0,
+     574.0,
+     510.0,
+     737.0
+    ]
+   },
+   {
+    "text": "SENZA COLORANTI\nARTIFICIALI",
+    "box_2d": [
+     518.0,
+     41.0,
+     589.0,
+     225.0
+    ]
+   },
+   {
+    "text": "CHE SI GUSTA AD OGNI ETÀ",
+    "box_2d": [
+     867.0,
+     43.0,
+     898.0,
+     413.0
+    ]
+   }
+  ]
+ }
+}

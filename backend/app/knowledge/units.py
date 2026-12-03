@@ -266,3 +266,19 @@ def replace_servings(line: str, net_g: float, serving_g: float) -> str:
     # "about" only when the result is rounded; keep the artwork's own capitalisation of it.
     about = "" if exact else (m.group(1) or ("About " if line.istitle() else "about "))
     return line[:m.start()] + about + num + line[m.end():]
+
+
+def decimal_variants(text: str) -> list[str]:
+    """The text with its decimal marks as written, then swapped ('4.5%' -> ['4.5%', '4,5%']):
+    an English email quoting a French pack (or the reverse) still finds the printed figure."""
+    swapped = re.sub(r"(?<=\d)([.,])(?=\d)", lambda m: "," if m.group(1) == "." else ".", text)
+    return [text] if swapped == text else [text, swapped]
+
+
+def same_decimal_mark(value: str, like: str) -> str:
+    """Write the decimals of `value` with the mark the artwork uses ('6.5%' like '4,5%' -> '6,5%')."""
+    if re.search(r"\d,\d", like) and not re.search(r"\d\.\d", like):
+        return re.sub(r"(?<=\d)\.(?=\d)", ",", value)
+    if re.search(r"\d\.\d", like) and not re.search(r"\d,\d", like):
+        return re.sub(r"(?<=\d),(?=\d)", ".", value)
+    return value

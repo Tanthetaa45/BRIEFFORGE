@@ -1,0 +1,181 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "Déclaration nutritionnelle -\nNährwertdeklaration -\nVoedingswaarden",
+    "box_2d": [
+     14.0,
+     46.0,
+     153.0,
+     821.0
+    ]
+   },
+   {
+    "text": "g 100",
+    "box_2d": [
+     131.0,
+     825.0,
+     166.0,
+     952.0
+    ]
+   },
+   {
+    "text": "Énergie - Energie -\nEnergie",
+    "box_2d": [
+     164.0,
+     46.0,
+     258.0,
+     555.0
+    ]
+   },
+   {
+    "text": "kJ 2030\nkcal 492",
+    "box_2d": [
+     187.0,
+     803.0,
+     271.0,
+     952.0
+    ]
+   },
+   {
+    "text": "Matières grasses - Fett -\nVetten",
+    "box_2d": [
+     271.0,
+     38.0,
+     354.0,
+     686.0
+    ]
+   },
+   {
+    "text": "g 47",
+    "box_2d": [
+     333.0,
+     824.0,
+     365.0,
+     940.0
+    ]
+   },
+   {
+    "text": "dont acides gras saturés -\ndavon gesättigte Fettsäuren -\nwaarvan verzadigde vetzuren",
+    "box_2d": [
+     368.0,
+     38.0,
+     492.0,
+     786.0
+    ]
+   },
+   {
+    "text": "g 5,3",
+    "box_2d": [
+     457.0,
+     823.0,
+     492.0,
+     942.0
+    ]
+   },
+   {
+    "text": "Glucides - Kohlenhydrate -\nKoolhydraten",
+    "box_2d": [
+     507.0,
+     33.0,
+     595.0,
+     730.0
+    ]
+   },
+   {
+    "text": "g 11",
+    "box_2d": [
+     548.0,
+     820.0,
+     586.0,
+     939.0
+    ]
+   },
+   {
+    "text": "dont sucres - davon Zucker -\nwaarvan suikers",
+    "box_2d": [
+     595.0,
+     30.0,
+     675.0,
+     736.0
+    ]
+   },
+   {
+    "text": "g 5,0",
+    "box_2d": [
+     626.0,
+     820.0,
+     666.0,
+     937.0
+    ]
+   },
+   {
+    "text": "Fibres alimentaires -\nBallaststoffe - Vezels",
+    "box_2d": [
+     693.0,
+     29.0,
+     776.0,
+     591.0
+    ]
+   },
+   {
+    "text": "g 3,0",
+    "box_2d": [
+     719.0,
+     814.0,
+     760.0,
+     935.0
+    ]
+   },
+   {
+    "text": "Protéines - Eiweiß - Eiwitten",
+    "box_2d": [
+     779.0,
+     29.0,
+     836.0,
+     755.0
+    ]
+   },
+   {
+    "text": "g 4,7",
+    "box_2d": [
+     767.0,
+     813.0,
+     810.0,
+     937.0
+    ]
+   },
+   {
+    "text": "Sel - Salz - Zout",
+    "box_2d": [
+     848.0,
+     23.0,
+     891.0,
+     471.0
+    ]
+   },
+   {
+    "text": "g 3,2",
+    "box_2d": [
+     821.0,
+     814.0,
+     866.0,
+     937.0
+    ]
+   },
+   {
+    "text": "GLUTENFREI / SANS GLUTEN /\nGLUTENVRIJ",
+    "box_2d": [
+     875.0,
+     62.0,
+     980.0,
+     939.0
+    ]
+   }
+  ]
+ }
+}

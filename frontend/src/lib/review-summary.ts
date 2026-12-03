@@ -1,3 +1,14 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Review-screen helpers: progress counts (accepted/edited/rejected/pending), row-edit, manual-row and
+ *   Do-Not-Change validation, the reserved 'Rejected changes' group.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Used by BriefReviewWorkspace, ManualRowForm and DoNotChangeManager.
+ *
+ * ON THE FRONTEND
+ *   The progress bar and the validation messages in the review screen.
+ */
 import type { BriefRow, DoNotChange, ManualRowRequest } from "./types";
 
 export const RESERVED_DNC_GROUP = "Rejected changes";

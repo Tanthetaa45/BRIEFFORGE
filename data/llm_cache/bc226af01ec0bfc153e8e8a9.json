@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nKölln Haferflocken: Eiweiß pro 100 g ändert sich von 14 g auf 15 g.\n>>>\n\nNUMBERED SENTENCES:\nS1: Kölln Haferflocken:\nS2: Eiweiß pro 100 g ändert sich von 14 g auf 15 g.",
+ "response": {
+  "changes": [
+   {
+    "theme": "recipe",
+    "action": "replace",
+    "target_description": "Eiweiß pro 100 g",
+    "old_value": "14 g",
+    "new_value": "15 g",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "Eiweiß pro 100 g ändert sich von 14 g auf 15 g."
+   }
+  ]
+ }
+}

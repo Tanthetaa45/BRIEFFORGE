@@ -1,3 +1,14 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   The upload form: artwork PDF, email text, optional content sheet, or 'use the sample'.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Rendered by app/page.tsx; POSTs /sessions or /sessions/sample (lib/api.ts), stores the session in
+ *   lib/session-context.tsx, then navigates to /sessions/{id}.
+ *
+ * ON THE FRONTEND
+ *   The first screen's form and its Start button.
+ */
 "use client";
 
 import { ArrowRight, FileText, PackageCheck, Upload } from "lucide-react";

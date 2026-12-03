@@ -1,0 +1,70 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "Lindt logo",
+    "kind": "logo",
+    "text": "Lindt",
+    "depicts": "Lindt script brand name",
+    "box_2d": [
+     75.0,
+     122.0,
+     193.0,
+     880.0
+    ]
+   },
+   {
+    "label": "Lindt crest",
+    "kind": "logo",
+    "text": "",
+    "depicts": "Ornate decorative crest emblem",
+    "box_2d": [
+     85.0,
+     755.0,
+     190.0,
+     882.0
+    ]
+   },
+   {
+    "label": "Cocoa pods illustration",
+    "kind": "illustration",
+    "text": "",
+    "depicts": "Cocoa pods and leaves decoration",
+    "box_2d": [
+     492.0,
+     215.0,
+     591.0,
+     829.0
+    ]
+   },
+   {
+    "label": "Chocolate square photo",
+    "kind": "photo",
+    "text": "Lindt",
+    "depicts": "Single chocolate square with Lindt logo",
+    "box_2d": [
+     574.0,
+     285.0,
+     815.0,
+     750.0
+    ]
+   },
+   {
+    "label": "Lindt Sprungli seal",
+    "kind": "logo",
+    "text": "LINDT & SPRUNGLI",
+    "depicts": "Circular certification or brand seal",
+    "box_2d": [
+     889.0,
+     429.0,
+     984.0,
+     638.0
+    ]
+   }
+  ]
+ }
+}

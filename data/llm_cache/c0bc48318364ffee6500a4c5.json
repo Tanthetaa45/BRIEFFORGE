@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "ab9249ad9ac3",
+ "user": "REQUESTED CHANGES:\nC1 [recipe/replace] beans percentage: 50% -> 52%\nC2 [recipe/replace] Sugar in ingredient list: Sugar -> Sweetener (Steviol Glycosides)\n\nCARTON TEXT (id (panel): text):\nE004 (region_top_centre): HEINZ\nE005 (region_top_centre): EST? 1869\nE006 (region_middle_centre): BEANZ\nE007 (region_middle_centre): Baked Beans in a deliciously rich\nE008 (region_middle_centre): tomato sauce\nE009 (region_middle_centre): فاصولياء مطبوخة بصلصة طماطم لذيذة وغنية\nE010 (region_bottom_centre): 57\nE011 (region_top_centre): ingredients\nE012 (region_middle_centre): Beans (50%), Tomatoes (36%), Water, Sugar, Spirit Vinegar, Modified Cornflour, Salt, Spice Extracts, Herb Extract *Protein contributes to a growth in muscle mass.\nE013 (region_top_left): Energi / Energia\nE014 (region_top_right): 339kJ 81kcal\nE015 (region_top_left): Fett / Fedt / Rasva\nE016 (region_top_right): 0,4g\nE017 (region_top_centre): - varav mättat fett / heraf mættede fedtsyrer / hvorav mettede fettsyre / josta tyydyttynyttä\nE018 (region_middle_right): <0,1g\nE019 (region_middle_centre): Kolhydrat / Kulhydrat / Karbohydrat / Hiilihydraatit\nE020 (region_middle_right): 15,5g\nE021 (region_middle_centre): - varav sockerarter / heraf sukkerarter / hvorav sukkerarter / josta sokereita\nE022 (region_middle_right): 4,3g\nE023 (region_bottom_left): Kostfiber / Ravintokuitua\nE024 (region_bottom_right): 3,9g\nE025 (region_bottom_left): Protein / Proteiini\nE026 (region_bottom_right): 4,8g\nE027 (region_bottom_left): Salt / Suola\nE028 (region_bottom_right): 0,6g\n\nALREADY COVERED IDS: E012",
+ "response": {
+  "proposals": []
+ }
+}

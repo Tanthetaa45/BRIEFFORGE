@@ -1,0 +1,34 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "Australian flag icon",
+    "kind": "icon",
+    "text": "",
+    "depicts": "Australian flag",
+    "box_2d": [
+     15.0,
+     12.0,
+     331.0,
+     47.0
+    ]
+   },
+   {
+    "label": "Singapore flag icon",
+    "kind": "icon",
+    "text": "",
+    "depicts": "Singapore flag",
+    "box_2d": [
+     853.0,
+     6.0,
+     998.0,
+     48.0
+    ]
+   }
+  ]
+ }
+}

@@ -27,6 +27,7 @@ node_modules/
 !/data/eval/
 !/data/llm_cache/
 data/eval/artworks/raw/
+data/eval/heldout/raw/
 
 # Local editor settings (each person keeps their own)
 .vscode/

@@ -1,3 +1,14 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Editor for the Do-Not-Change list: add, rename, edit and delete groups and their items.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Used by BriefReviewWorkspace; calls POST/PATCH/DELETE /sessions/{id}/do-not-change (lib/api.ts); validation in
+ *   lib/review-summary.ts ('Rejected changes' is a reserved group).
+ *
+ * ON THE FRONTEND
+ *   The Do-Not-Change panel under the brief.
+ */
 "use client";
 
 import {

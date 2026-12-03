@@ -1,0 +1,291 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3-flash-preview",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "Ritter\nSPORT",
+    "box_2d": [
+     252.0,
+     0.0,
+     289.0,
+     90.0
+    ]
+   },
+   {
+    "text": "Dark chocolate with a marzipan filling. Ingredients: sugar, chocolate\nliquor, almonds, cocoa butter, invert sugar syrup, soy lecithin, invertase.\nMay contain traces of peanuts, other tree nuts, wheat, milk and\negg.",
+    "box_2d": [
+     221.0,
+     100.0,
+     309.0,
+     970.0
+    ]
+   },
+   {
+    "text": "Nutrition\nFacts",
+    "box_2d": [
+     332.0,
+     0.0,
+     368.0,
+     207.0
+    ]
+   },
+   {
+    "text": "3 servings\nper container",
+    "box_2d": [
+     374.0,
+     0.0,
+     405.0,
+     178.0
+    ]
+   },
+   {
+    "text": "Serving size\n5 pieces (31g)",
+    "box_2d": [
+     408.0,
+     0.0,
+     439.0,
+     207.0
+    ]
+   },
+   {
+    "text": "Calories\nper serving",
+    "box_2d": [
+     449.0,
+     0.0,
+     476.0,
+     123.0
+    ]
+   },
+   {
+    "text": "160",
+    "box_2d": [
+     448.0,
+     125.0,
+     473.0,
+     214.0
+    ]
+   },
+   {
+    "text": "Amount/serving",
+    "box_2d": []
+   },
+   {
+    "text": "% DV*",
+    "box_2d": [
+     322.0,
+     517.0,
+     333.0,
+     577.0
+    ]
+   },
+   {
+    "text": "Total Fat 8g",
+    "box_2d": [
+     351.0,
+     231.0,
+     367.0,
+     374.0
+    ]
+   },
+   {
+    "text": "10%",
+    "box_2d": [
+     348.0,
+     527.0,
+     360.0,
+     580.0
+    ]
+   },
+   {
+    "text": "Sat. Fat 3.5g",
+    "box_2d": [
+     371.0,
+     259.0,
+     386.0,
+     389.0
+    ]
+   },
+   {
+    "text": "18%",
+    "box_2d": [
+     367.0,
+     527.0,
+     380.0,
+     582.0
+    ]
+   },
+   {
+    "text": "Trans Fat 0g",
+    "box_2d": [
+     392.0,
+     262.0,
+     406.0,
+     386.0
+    ]
+   },
+   {
+    "text": "Cholest. 0mg",
+    "box_2d": [
+     412.0,
+     233.0,
+     427.0,
+     391.0
+    ]
+   },
+   {
+    "text": "0%",
+    "box_2d": [
+     408.0,
+     544.0,
+     420.0,
+     585.0
+    ]
+   },
+   {
+    "text": "Sodium 0mg",
+    "box_2d": [
+     433.0,
+     234.0,
+     447.0,
+     381.0
+    ]
+   },
+   {
+    "text": "0%",
+    "box_2d": [
+     428.0,
+     545.0,
+     441.0,
+     586.0
+    ]
+   },
+   {
+    "text": "Amount/serving",
+    "box_2d": []
+   },
+   {
+    "text": "% DV*",
+    "box_2d": [
+     310.0,
+     891.0,
+     322.0,
+     953.0
+    ]
+   },
+   {
+    "text": "Total Carb. 19g",
+    "box_2d": [
+     341.0,
+     602.0,
+     359.0,
+     786.0
+    ]
+   },
+   {
+    "text": "7%",
+    "box_2d": [
+     336.0,
+     916.0,
+     349.0,
+     958.0
+    ]
+   },
+   {
+    "text": "Diet. Fiber 2g",
+    "box_2d": [
+     362.0,
+     631.0,
+     378.0,
+     770.0
+    ]
+   },
+   {
+    "text": "7%",
+    "box_2d": [
+     357.0,
+     918.0,
+     370.0,
+     961.0
+    ]
+   },
+   {
+    "text": "Total Sugars 16g",
+    "box_2d": [
+     383.0,
+     633.0,
+     399.0,
+     807.0
+    ]
+   },
+   {
+    "text": "Incl. 16g Added Sugars",
+    "box_2d": [
+     401.0,
+     648.0,
+     419.0,
+     893.0
+    ]
+   },
+   {
+    "text": "32%",
+    "box_2d": [
+     397.0,
+     906.0,
+     411.0,
+     967.0
+    ]
+   },
+   {
+    "text": "Protein 2g",
+    "box_2d": []
+   },
+   {
+    "text": "Vitamin D 0% • Calcium 2% • Iron 10% • Potassium 6%",
+    "box_2d": [
+     448.0,
+     232.0,
+     473.0,
+     842.0
+    ]
+   },
+   {
+    "text": "QUALITY. CHOCOLATE. SQUARED.®",
+    "box_2d": [
+     484.0,
+     4.0,
+     523.0,
+     973.0
+    ]
+   },
+   {
+    "text": "Alfred Ritter GmbH & Co. KG\n71111 Waldenbuch\nGermany\nwww.ritter-sport.com",
+    "box_2d": [
+     533.0,
+     0.0,
+     597.0,
+     277.0
+    ]
+   },
+   {
+    "text": "DD/MM/YY\nExpiry date is European Format",
+    "box_2d": []
+   },
+   {
+    "text": "Product of\nGermany\nStore in a cool,\ndry place.\nBest before:",
+    "box_2d": [
+     597.0,
+     439.0,
+     681.0,
+     588.0
+    ]
+   },
+   {
+    "text": "4 000417 025005",
+    "box_2d": []
+   }
+  ]
+ }
+}

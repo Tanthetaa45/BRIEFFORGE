@@ -1,0 +1,94 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3-flash-preview",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "Cocoa from long-term partnerships",
+    "kind": "claim_badge",
+    "text": "Cocoa from long-term partnerships",
+    "depicts": "heart shape with two hands shaking",
+    "box_2d": [
+     10.0,
+     30.0,
+     250.0,
+     225.0
+    ]
+   },
+   {
+    "label": "QR Code",
+    "kind": "barcode",
+    "text": "scan me",
+    "depicts": "QR code and an arrow",
+    "box_2d": [
+     0.0,
+     225.0,
+     245.0,
+     410.0
+    ]
+   },
+   {
+    "label": "GB icon",
+    "kind": "icon",
+    "text": "GB",
+    "depicts": "letters GB inside a circle",
+    "box_2d": [
+     0.0,
+     416.0,
+     28.0,
+     446.0
+    ]
+   },
+   {
+    "label": "D icon",
+    "kind": "icon",
+    "text": "D",
+    "depicts": "letter D inside a circle",
+    "box_2d": [
+     325.0,
+     28.0,
+     370.0,
+     60.0
+    ]
+   },
+   {
+    "label": "A icon",
+    "kind": "icon",
+    "text": "A",
+    "depicts": "letter A inside a circle",
+    "box_2d": [
+     325.0,
+     60.0,
+     370.0,
+     92.0
+    ]
+   },
+   {
+    "label": "CZ icon",
+    "kind": "icon",
+    "text": "CZ",
+    "depicts": "letters CZ inside a circle",
+    "box_2d": [
+     408.0,
+     634.0,
+     448.0,
+     664.0
+    ]
+   },
+   {
+    "label": "DK icon",
+    "kind": "icon",
+    "text": "DK",
+    "depicts": "letters DK inside a circle",
+    "box_2d": [
+     600.0,
+     201.0,
+     648.0,
+     234.0
+    ]
+   }
+  ]
+ }
+}

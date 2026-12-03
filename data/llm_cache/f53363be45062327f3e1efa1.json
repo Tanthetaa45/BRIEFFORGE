@@ -1,0 +1,15 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "d64dc1670d5e",
+ "user": "{\"change\": {\"id\": \"C1\", \"theme\": \"recipe\", \"action\": \"replace\", \"target_description\": \"almonds percentage\", \"old_value\": \"16%\", \"new_value\": \"18%\", \"source_quote\": \"almonds go from 16% to 18%.\"}, \"candidates\": [{\"id\": \"E011\", \"panel\": \"region_top_right\", \"text\": \"GB Dark chocolate with marzipan filling (44 %). Dark chocolate: cocoa solids 50 % minimum. Ingredients: sugar, cocoa mass¹, ALMONDS (16 %), cocoa butter¹, invert sugar syrup, emulsifier (SOYA lecithins), humectant (invertase). May contain traces of peanuts, other nuts, cereals containing gluten, milk and egg. RS UK Ltd LS1 5AA UK. Imported & Distributed for\"}, {\"id\": \"E031\", \"panel\": \"region_top_centre\", \"text\": \"Dark chocolate with a marzipan filling. Ingredients: sugar, chocolate liquor, almonds, cocoa butter, invert sugar syrup, soy lecithin, invertase. May contain traces of peanuts, other tree nuts, wheat, milk and egg.\"}]}",
+ "response": {
+  "affected_ids": [
+   "E011"
+  ],
+  "reasons": {
+   "E011": "Contains the specific almonds percentage '16%' which needs to be replaced with '18%' according to the recipe change."
+  },
+  "uncertain": false
+ }
+}

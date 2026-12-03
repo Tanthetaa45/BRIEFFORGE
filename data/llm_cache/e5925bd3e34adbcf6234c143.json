@@ -1,0 +1,94 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "Lindt logo top",
+    "kind": "logo",
+    "text": "LINDT & SPRÜNGLI",
+    "depicts": "Brand logo text",
+    "box_2d": [
+     30.0,
+     39.0,
+     107.0,
+     563.0
+    ]
+   },
+   {
+    "label": "Chef photo",
+    "kind": "photo",
+    "text": "",
+    "depicts": "Chef examining chocolate",
+    "box_2d": [
+     0.0,
+     672.0,
+     119.0,
+     990.0
+    ]
+   },
+   {
+    "label": "Barcode",
+    "kind": "barcode",
+    "text": "3 046920 028004",
+    "depicts": "Barcode",
+    "box_2d": [
+     727.0,
+     725.0,
+     878.0,
+     977.0
+    ]
+   },
+   {
+    "label": "QR code",
+    "kind": "icon",
+    "text": "",
+    "depicts": "QR code",
+    "box_2d": [
+     894.0,
+     532.0,
+     935.0,
+     617.0
+    ]
+   },
+   {
+    "label": "Green Dot recycling symbol",
+    "kind": "recycling",
+    "text": "",
+    "depicts": "Green dot recycling logo",
+    "box_2d": [
+     939.0,
+     646.0,
+     976.0,
+     735.0
+    ]
+   },
+   {
+    "label": "Sorting instruction icons",
+    "kind": "recycling",
+    "text": "PARA ESPAÑA Al Azul Cartón Al Amarillo Plástico / Metal",
+    "depicts": "Recycling sorting bins for Spain",
+    "box_2d": [
+     887.0,
+     736.0,
+     954.0,
+     981.0
+    ]
+   },
+   {
+    "label": "Lindt seal",
+    "kind": "logo",
+    "text": "LINDT & SPRÜNGLI",
+    "depicts": "Round quality seal",
+    "box_2d": [
+     930.0,
+     114.0,
+     995.0,
+     260.0
+    ]
+   }
+  ]
+ }
+}

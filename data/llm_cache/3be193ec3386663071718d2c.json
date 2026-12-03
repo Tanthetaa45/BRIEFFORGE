@@ -1,0 +1,73 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "Lindt",
+    "box_2d": [
+     78.0,
+     117.0,
+     184.0,
+     888.0
+    ]
+   },
+   {
+    "text": "EXCELLENCE",
+    "box_2d": [
+     217.0,
+     137.0,
+     271.0,
+     878.0
+    ]
+   },
+   {
+    "text": "70%",
+    "box_2d": [
+     342.0,
+     290.0,
+     456.0,
+     731.0
+    ]
+   },
+   {
+    "text": "COCOA",
+    "box_2d": [
+     461.0,
+     301.0,
+     503.0,
+     733.0
+    ]
+   },
+   {
+    "text": "INTENSE DARK",
+    "box_2d": [
+     841.0,
+     264.0,
+     866.0,
+     786.0
+    ]
+   },
+   {
+    "text": "Luxuriously smooth\nDeliciously intense",
+    "box_2d": [
+     895.0,
+     127.0,
+     925.0,
+     403.0
+    ]
+   },
+   {
+    "text": "Fuerte y equilibrado\nPersistente en boca",
+    "box_2d": [
+     891.0,
+     663.0,
+     917.0,
+     935.0
+    ]
+   }
+  ]
+ }
+}

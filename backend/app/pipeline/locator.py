@@ -4,7 +4,8 @@ WHAT THIS FILE IS FOR
   Ladder: exact match on normalised text -> RapidFuzz fuzzy match (>= FUZZY_THRESHOLD) -> LLM
   adjudication only when several candidates remain, and the LLM may only return IDs from the
   candidate list (closed-world rule). For inline edits (oil / honey inside the ingredient block)
-  it returns the exact phrase as matched_text. Nothing found -> Locator(not_found=True), which
+  it returns the exact phrase as matched_text. Figures match with either decimal mark ('4.5%' finds a printed
+  '4,5%') but never by squashing punctuation ('4.5%' never matches '45%'). Nothing found -> Locator(not_found=True), which
   becomes a visible conflict, never a silent skip.
 
 WHERE IT SITS IN THE WORKFLOW
@@ -66,7 +67,9 @@ def _split_top_level_segments(text: str) -> list[str]:
             depth += 1
         elif ch == ")" and depth > 0:
             depth -= 1
-        elif ch in {",", ";"} and depth == 0:
+        elif ch in {",", ";"} and depth == 0 and not (
+                ch == "," and 0 < idx < len(body) - 1 and body[idx - 1].isdigit() and body[idx + 1].isdigit()):
+            # (a decimal comma, as in "cacao 4,5%", never splits the list)
             seg = body[start:idx].strip(" .")
             if seg:
                 segments.append(seg)
@@ -90,6 +93,9 @@ def _extract_exact_phrase(el: ArtworkElement, needle: str, is_weight: bool = Fal
     """Return the exact substring on the artwork that corresponds to `needle` inside `el.text`."""
     if not needle:
         return el.text
+    # Use the decimal mark the artwork prints ("4.5%" in the email, "4,5%" on a French pack).
+    hay = el.search_text or normalize(el.text)
+    needle = next((v for v in units.decimal_variants(needle) if _word_boundary_match(normalize(v), hay)), needle)
 
     # Weight match: return the raw weight token printed on the pack (e.g. "480g").
     if is_weight:
@@ -266,16 +272,18 @@ def _match_weight_statement_fallback(change: EmailChange, text_elements: list[Ar
 
 def _locate_exact(needle: str, text_elements: list[ArtworkElement], is_weight: bool) -> list[tuple[ArtworkElement, str]]:
     """Rung 1: exact normalized / squashed search over all non-dieline text elements."""
-    needle_norm = normalize(needle)
+    variants = [normalize(v) for v in units.decimal_variants(needle)]
     needle_sq = squash(needle)
+    # Squashing drops punctuation, so "4.5%" would also "match" a printed "45%": figures are matched
+    # only with their decimal mark (either one), never squashed.
+    squash_ok = len(needle_sq) >= 3 and not re.search(r"\d", needle)
     hits: list[tuple[ArtworkElement, str]] = []
     for el in text_elements:
         el_norm = el.search_text or normalize(el.text)
-        el_sq = squash(el.text)
         matched = False
-        if _word_boundary_match(needle_norm, el_norm):
+        if any(_word_boundary_match(v, el_norm) for v in variants):
             matched = True
-        elif len(needle_sq) >= 3 and needle_sq in el_sq:
+        elif squash_ok and needle_sq in squash(el.text):
             matched = True
         if matched:
             hits.append((el, _extract_exact_phrase(el, needle, is_weight=is_weight)))

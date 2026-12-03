@@ -1,0 +1,205 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "INFORMATIONS NUTRITIONNELLES",
+    "box_2d": [
+     46.0,
+     235.0,
+     102.0,
+     759.0
+    ]
+   },
+   {
+    "text": "%*",
+    "box_2d": [
+     41.0,
+     917.0,
+     86.0,
+     955.0
+    ]
+   },
+   {
+    "text": "VALEURS NUTRITIONNELLES MOYENNES",
+    "box_2d": [
+     116.0,
+     42.0,
+     178.0,
+     412.0
+    ]
+   },
+   {
+    "text": "POUR 100 g",
+    "box_2d": [
+     119.0,
+     461.0,
+     194.0,
+     595.0
+    ]
+   },
+   {
+    "text": "PAR PIECE 21,5 g",
+    "box_2d": [
+     116.0,
+     648.0,
+     190.0,
+     840.0
+    ]
+   },
+   {
+    "text": "PAR 21,5 g",
+    "box_2d": [
+     116.0,
+     859.0,
+     190.0,
+     978.0
+    ]
+   },
+   {
+    "text": "Energie",
+    "box_2d": [
+     223.0,
+     44.0,
+     290.0,
+     140.0
+    ]
+   },
+   {
+    "text": "2384 kJ / 572 kcal",
+    "box_2d": [
+     215.0,
+     418.0,
+     281.0,
+     626.0
+    ]
+   },
+   {
+    "text": "510 kJ / 122 kcal",
+    "box_2d": [
+     217.0,
+     648.0,
+     276.0,
+     840.0
+    ]
+   },
+   {
+    "text": "6",
+    "box_2d": [
+     215.0,
+     924.0,
+     269.0,
+     940.0
+    ]
+   },
+   {
+    "text": "Matières grasses",
+    "box_2d": []
+   },
+   {
+    "text": "dont acides gras saturés",
+    "box_2d": []
+   },
+   {
+    "text": "37,3 g",
+    "box_2d": []
+   },
+   {
+    "text": "17,3 g",
+    "box_2d": []
+   },
+   {
+    "text": "8 g",
+    "box_2d": []
+   },
+   {
+    "text": "3,7 g",
+    "box_2d": []
+   },
+   {
+    "text": "11",
+    "box_2d": []
+   },
+   {
+    "text": "19",
+    "box_2d": []
+   },
+   {
+    "text": "Glucides",
+    "box_2d": []
+   },
+   {
+    "text": "dont sucres",
+    "box_2d": []
+   },
+   {
+    "text": "49,5 g",
+    "box_2d": []
+   },
+   {
+    "text": "41,2 g",
+    "box_2d": []
+   },
+   {
+    "text": "10,6 g",
+    "box_2d": []
+   },
+   {
+    "text": "8,9 g",
+    "box_2d": []
+   },
+   {
+    "text": "4",
+    "box_2d": []
+   },
+   {
+    "text": "10",
+    "box_2d": []
+   },
+   {
+    "text": "Protéines",
+    "box_2d": []
+   },
+   {
+    "text": "8,6 g",
+    "box_2d": []
+   },
+   {
+    "text": "1,8 g",
+    "box_2d": []
+   },
+   {
+    "text": "4",
+    "box_2d": []
+   },
+   {
+    "text": "Sel",
+    "box_2d": []
+   },
+   {
+    "text": "0,272 g",
+    "box_2d": []
+   },
+   {
+    "text": "0,058 g",
+    "box_2d": []
+   },
+   {
+    "text": "1",
+    "box_2d": []
+   },
+   {
+    "text": "*Apport de référence pour un adulte-type (8 400 kJ/2 000 kcal)",
+    "box_2d": [
+     874.0,
+     47.0,
+     936.0,
+     834.0
+    ]
+   }
+  ]
+ }
+}

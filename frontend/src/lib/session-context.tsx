@@ -1,3 +1,13 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   React context holding the active session's metadata (id, file names), saved in sessionStorage.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Provided in app/layout.tsx; written by UploadWorkspace, read by AppShell and the session page.
+ *
+ * ON THE FRONTEND
+ *   The app remembering which job you are on across reloads of the tab.
+ */
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react";

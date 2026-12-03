@@ -1,0 +1,307 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "LINDT & SPRÜNGLI",
+    "box_2d": [
+     43.0,
+     31.0,
+     69.0,
+     563.0
+    ]
+   },
+   {
+    "text": "MAÎTRE CHOCOLATIER SUISSE\nDEPUIS 1845",
+    "box_2d": [
+     75.0,
+     25.0,
+     105.0,
+     558.0
+    ]
+   },
+   {
+    "text": "Extra fine dark chocolate\nCocoa solids: 70% min.\nIngredients: cocoa mass, sugar, cocoa butter, vanilla.\nMay contain milk, almonds, hazelnuts, other nuts, soya and sesame\nseeds",
+    "box_2d": [
+     127.0,
+     33.0,
+     204.0,
+     930.0
+    ]
+   },
+   {
+    "text": "Chocolate extrafino con 70% de cacao\nCacao: 70% mínimo.\nIngredientes: pasta de cacao, azúcar, manteca de cacao, vainilla.\nPuede contener leche, almendras, avellanas, otros frutos de cáscara,\nsoja y granos de sésamo.",
+    "box_2d": [
+     214.0,
+     38.0,
+     294.0,
+     938.0
+    ]
+   },
+   {
+    "text": "Chocolate extrafino com 70% de cacau\nCacau: 70% mínimo.\nIngredientes: pasta de cacau, açúcar, manteiga de cacau, baunilha.\nPode conter leite, amêndoas, avelãs, outros frutos de casca rija, soja e\nsementes de sésamo.",
+    "box_2d": [
+     304.0,
+     36.0,
+     380.0,
+     963.0
+    ]
+   },
+   {
+    "text": "NUTRITION INFORMATION PER 100 g:",
+    "box_2d": [
+     393.0,
+     61.0,
+     405.0,
+     549.0
+    ]
+   },
+   {
+    "text": "Energy / Valor energético / Energia",
+    "box_2d": [
+     415.0,
+     60.0,
+     429.0,
+     457.0
+    ]
+   },
+   {
+    "text": "2350 kJ/566 kcal",
+    "box_2d": [
+     417.0,
+     751.0,
+     426.0,
+     969.0
+    ]
+   },
+   {
+    "text": "Fat/Grasas / Lípidos",
+    "box_2d": [
+     438.0,
+     62.0,
+     451.0,
+     290.0
+    ]
+   },
+   {
+    "text": "41 g",
+    "box_2d": [
+     438.0,
+     831.0,
+     451.0,
+     888.0
+    ]
+   },
+   {
+    "text": "- of which saturates / de las cuales saturadas /\ndos quais saturados",
+    "box_2d": [
+     458.0,
+     68.0,
+     483.0,
+     614.0
+    ]
+   },
+   {
+    "text": "24 g",
+    "box_2d": [
+     465.0,
+     830.0,
+     479.0,
+     888.0
+    ]
+   },
+   {
+    "text": "Carbohydrate / Hidratos de carbono / Hidratos de carbono",
+    "box_2d": [
+     492.0,
+     60.0,
+     506.0,
+     727.0
+    ]
+   },
+   {
+    "text": "35 g",
+    "box_2d": [
+     492.0,
+     831.0,
+     506.0,
+     888.0
+    ]
+   },
+   {
+    "text": "- of which sugars / de los cuales azúcares /\ndos quais açúcares",
+    "box_2d": [
+     513.0,
+     72.0,
+     539.0,
+     577.0
+    ]
+   },
+   {
+    "text": "30 g",
+    "box_2d": [
+     521.0,
+     829.0,
+     534.0,
+     886.0
+    ]
+   },
+   {
+    "text": "Protein / Proteínas / Proteínas",
+    "box_2d": [
+     547.0,
+     62.0,
+     558.0,
+     399.0
+    ]
+   },
+   {
+    "text": "9.5 g",
+    "box_2d": [
+     547.0,
+     827.0,
+     559.0,
+     891.0
+    ]
+   },
+   {
+    "text": "Salt/Sal/Sal",
+    "box_2d": [
+     568.0,
+     62.0,
+     579.0,
+     219.0
+    ]
+   },
+   {
+    "text": "0.02 g",
+    "box_2d": [
+     569.0,
+     818.0,
+     582.0,
+     897.0
+    ]
+   },
+   {
+    "text": "Distributed by: Lindt & Sprüngli (UK) Ltd., United Kingdom: 4 New Square,\nFeltham, Middlesex, TW14 8HA. / Republic of Ireland: PO BOX 13038,\nDublin 18/Distribuido por: Lindt & Sprüngli (España) S.A., Marina 16-18,\nES-08005 Barcelona.",
+    "box_2d": [
+     594.0,
+     52.0,
+     650.0,
+     987.0
+    ]
+   },
+   {
+    "text": "Store in a cool and dry place. / Conservar en lugar fresco y seco. /\nConservar em local fresco e seco.",
+    "box_2d": [
+     681.0,
+     57.0,
+     708.0,
+     977.0
+    ]
+   },
+   {
+    "text": "PARA ESPAÑA\nAl Azul\nCartón",
+    "box_2d": [
+     893.0,
+     747.0,
+     922.0,
+     861.0
+    ]
+   },
+   {
+    "text": "Al Amarillio\nPlástico/Metal",
+    "box_2d": [
+     898.0,
+     861.0,
+     921.0,
+     970.0
+    ]
+   },
+   {
+    "text": "3 046920 028004",
+    "box_2d": [
+     730.0,
+     729.0,
+     880.0,
+     974.0
+    ]
+   },
+   {
+    "text": "Consumer de préférence avant le / Consumir preferentemente\nantes del fin de / Consumir de preferência antes do fim de:",
+    "box_2d": [
+     730.0,
+     622.0,
+     933.0,
+     678.0
+    ]
+   },
+   {
+    "text": "C3 2027\nL 3495 443 16:27",
+    "box_2d": [
+     763.0,
+     451.0,
+     892.0,
+     540.0
+    ]
+   },
+   {
+    "text": "Consumir de preferência antes do fim de:",
+    "box_2d": [
+     731.0,
+     362.0,
+     924.0,
+     396.0
+    ]
+   },
+   {
+    "text": "QUALITY GUARANTEE\nCHOCOLADEFABRIKEN LINDT & SPRÜNGLI AG\nKILCHBERG/SWITZERLAND",
+    "box_2d": [
+     731.0,
+     264.0,
+     923.0,
+     340.0
+    ]
+   },
+   {
+    "text": "MANUFACTURED IN FRANCE BY/\nELABORADO EN FRANCIA POR /\nFABRICADO NA FRANÇA PELA\nLINDT & SPRÜNGLI SAS\nFR-64400 OLORON-SAINTE-MARIE",
+    "box_2d": [
+     746.0,
+     119.0,
+     910.0,
+     248.0
+    ]
+   },
+   {
+    "text": "LINDT SUSTAINABILITY\nwww.lindt.com",
+    "box_2d": [
+     747.0,
+     55.0,
+     908.0,
+     99.0
+    ]
+   },
+   {
+    "text": "Net weight/\nPeso neto/Peso líquido:",
+    "box_2d": [
+     956.0,
+     264.0,
+     980.0,
+     419.0
+    ]
+   },
+   {
+    "text": "100 g e",
+    "box_2d": [
+     946.0,
+     412.0,
+     973.0,
+     620.0
+    ]
+   }
+  ]
+ }
+}

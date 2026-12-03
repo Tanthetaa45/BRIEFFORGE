@@ -1,0 +1,82 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "Kroger Logo",
+    "kind": "logo",
+    "text": "Kroger",
+    "depicts": "Kroger brand logo",
+    "box_2d": [
+     130.0,
+     171.0,
+     180.0,
+     327.0
+    ]
+   },
+   {
+    "label": "Kroger Logo Inner",
+    "kind": "logo",
+    "text": "Kroger",
+    "depicts": "Kroger brand logo",
+    "box_2d": [
+     783.0,
+     64.0,
+     814.0,
+     155.0
+    ]
+   },
+   {
+    "label": "Quality Guaranteed Badge",
+    "kind": "certification",
+    "text": "QUALITY GUARANTEED",
+    "depicts": "Quality guaranteed seal",
+    "box_2d": [
+     643.0,
+     37.0,
+     693.0,
+     96.0
+    ]
+   },
+   {
+    "label": "Quality Guaranteed Badge Inner",
+    "kind": "certification",
+    "text": "QUALITY GUARANTEED",
+    "depicts": "Quality guaranteed seal",
+    "box_2d": [
+     939.0,
+     39.0,
+     968.0,
+     73.0
+    ]
+   },
+   {
+    "label": "Barcode",
+    "kind": "barcode",
+    "text": "0 41260 02900 4",
+    "depicts": "UPC barcode",
+    "box_2d": [
+     607.0,
+     577.0,
+     686.0,
+     722.0
+    ]
+   },
+   {
+    "label": "Barcode Inner",
+    "kind": "barcode",
+    "text": "0 41260 02900 4",
+    "depicts": "UPC barcode",
+    "box_2d": [
+     858.0,
+     259.0,
+     930.0,
+     369.0
+    ]
+   }
+  ]
+ }
+}

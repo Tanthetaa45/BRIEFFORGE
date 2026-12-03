@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nPesto alla Genovese: Grana Padano PDO cheese goes from 4.5% to 5%.\n>>>\n\nNUMBERED SENTENCES:\nS1: Pesto alla Genovese:\nS2: Grana Padano PDO cheese goes from 4.5% to 5%.",
+ "response": {
+  "changes": [
+   {
+    "theme": "recipe",
+    "action": "replace",
+    "target_description": "Grana Padano PDO cheese percentage",
+    "old_value": "4.5%",
+    "new_value": "5%",
+    "source_sentence_ids": [
+     "S2"
+    ],
+    "source_quote": "Grana Padano PDO cheese goes from 4.5% to 5%."
+   }
+  ]
+ }
+}

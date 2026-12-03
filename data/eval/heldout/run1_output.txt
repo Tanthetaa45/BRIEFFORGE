@@ -1,0 +1,199 @@
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3-flash-preview
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3-flash-preview
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3-flash-preview
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+PASS  otc-claritin-count 2/2 checks
+        change C1 weight/replace: '30 LIQUID-FILLED CAPSULES' -> '45 LIQUID-FILLED CAPSULES'
+        row R1 [requested] Net weight statement | 30 LIQUID-FILLED CAPSULES -> 45 LIQUID-FILLED CAPSULES | Middle right area + Bottom-r
+        row R2 [ai_suggested] 30 CAPSULES FOR 30 DAYS OF REL | 30 CAPSULES FOR 30 DAYS OF REL -> 45 CAPSULES FOR 45 DAYS OF RELIEF | Top area, page 1
+        row R3 [ai_suggested] 30 CAPSULES FOR 30 DAYS OF REL | 30 CAPSULES FOR 30 DAYS OF REL -> 45 CAPSULES FOR 45 DAYS OF RELIEF | Top-left area, page 1
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+PASS  otc-claritin-inactive 1/1 checks
+        change C1 recipe/remove: 'sorbitol sorbitan solution' -> None
+        row R1 [requested] Ingredients — sorbitol sorbita | sorbitol sorbitan solution -> REMOVE | Top area, page 1
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] LLM output invalid, repairing once: 6 validation errors for _GraphicsReply
+graphics.0.box_2d.0
+  Input should be a valid number [type=float_type, input_value=[130, 171, 180, 327], input_type=list]
+    For further information visit https://errors.pydantic.dev/2.14/v/float_type
+graphics.0.box_2d.1
+  Input should be a valid number [type=
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+PASS  otc-sanitizer-size 1/1 checks
+        change C1 weight/replace: '1 FL OZ (30 mL)' -> '2 FL OZ (59 mL)'
+        row R1 [requested] Net weight statement | 1 FL OZ (30 mL) -> 2 FL OZ (59 mL) | Bottom area + Bottom-left ar
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+PASS  otc-sanitizer-storage 1/1 checks
+        change C1 copy/replace: 'Store between 15-30°C (59-86°F)' -> 'Store between 20-25°C (68-77°F)'
+        row R1 [requested] Storage instruction | Store between 15-30°C (59-86°F -> Store between 20-25°C (68-77°F) | Middle right area + Bottom-r
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+FAIL  otc-sunscreen-actives 2/3 checks
+        ✗ row {'current': 'Octinoxate 6%', 'new': 'Octinoxate 7.5%'}
+        change C1 recipe/replace: '6%' -> '7.5%'
+        change C2 recipe/remove: 'Oxybenzone' -> None
+        row R1 [requested] Ingredients — octinoxate perce | 6% -> 7.5% | Top area, page 1
+        row R2 [requested] Ingredients — oxybenzone | Oxybenzone -> REMOVE | Top area, page 1
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+FAIL  otc-sunscreen-weight 0/1 checks
+        ✗ row {'current': '2.6 oz (75 g)', 'new': '3.4 oz (96 g)'}
+        change C1 weight/replace: '2.6 oz (75 g)' -> '3.4 oz (96 g)'
+        row R1 [requested] Net weight statement | 75 g -> 96 g | Bottom-left area, page 1
+        row R2 [implied] Carton size / dieline | Carton sized for 75 g -> Confirm with packaging team | Whole carton (outside artwor
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+PASS  otc-motrin-dose  2/2 checks
+        change C1 other/replace: '1.875 mL' -> '2 mL'
+        row R1 [requested] Dosing chart dose for 18-23 lb | 1.875 mL -> 2 mL | Centre area, page 1
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+PASS  otc-motrin-flavor 1/1 checks
+        change C1 copy/replace: 'Original Berry Flavor' -> 'Grape Flavor'
+        row R1 [requested] Flavour | Original Berry Flavor -> Grape Flavor | Bottom area, page 1
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+PASS  supp-bcomplex-count 2/2 checks
+        change C1 weight/replace: '90 Tablets' -> '120 Tablets'
+        change C2 weight/replace: 'approx. 22' -> 'approx. 30'
+        row R1 [requested] Net weight statement | 90 Tablets -> 120 Tablets | Bottom area, page 1
+        row R2 [requested] Net weight statement | Supplement Facts Serving฀Size฀ -> approx. 30 | Top-right area, page 1
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+PASS  supp-seditol-warning 1/1 checks
+        change C1 copy/replace: 'Not intended for children.' -> 'Not for use by persons under 18.'
+        row R1 [requested] Warning statement | adults take 1 capsule 1 hour b -> Not for use by persons under 18. | Middle left area, page 1
+        row R2 [implied] Copy length / fit | Not intended for children. -> Check fit at current type size | Middle left area, page 1
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] LLM output invalid, repairing once: Expecting ',' delimiter: line 8 column 5 (char 103)
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3-flash-preview
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+FAIL  food-heinz-recipe 3/4 checks
+        ✗ row {'element': 'Nutrition'}
+        change C1 recipe/replace: '50%' -> '52%'
+        change C2 recipe/replace: 'Sugar' -> 'Sweetener (Steviol Glycosides)'
+        row R1 [requested] Ingredients — beans percentage | Beans (50%) -> Beans (52%) | Centre area, page 2
+        row R2 [requested] Ingredients — sugar | Sugar -> Sweetener (Steviol Glycosides) | Centre area, page 2
+        row R3 [implied] Complementary percentage | 50% -> 48% | Centre area, page 2
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3-flash-preview
+PASS  food-pesto-percent 2/2 checks
+        change C1 recipe/replace: '4.5%' -> '5%'
+        row R1 [requested] Ingredients — grana Padano PDO | Grana Padano PDO cheese 4.5% ( -> Grana Padano PDO cheese 5% (milk, lysozy | Centre area, page 2
+        row R2 [implied] Nutrition values | Déclaration nutritionnelle - N -> Confirm with the lab whether values chan | Top area, page 3
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3-flash-preview
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3-flash-preview
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3-flash-preview
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3-flash-preview
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3-flash-preview
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3-flash-preview
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+FAIL  food-rittersport-almonds 1/2 checks
+        ✗ row {'current': 'MANDELN', 'new': '18'}
+        change C1 recipe/replace: '16%' -> '18%'
+        row R1 [requested] Ingredients — almonds percenta | ALMONDS (16 %) -> 18% | Top-right area, page 2
+        row R2 [implied] Allergen statement | GB Dark chocolate with marzipa -> No change expected — confirm | Top-right area + Top area, p
+        row R3 [implied] Nutrition values | Average nutritional values per -> Confirm with the lab whether values chan | Bottom-left area, page 2
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+PASS  food-bueno-fr    2/2 checks
+        change C1 recipe/replace: '10,8%' -> '12%'
+        row R1 [requested] Ingredients — noisettes broyée | NOISETTES broyées 10,8% -> NOISETTES broyées 12% | Centre area, page 2
+        row R2 [implied] Nutrition values | VALEURS NUTRITIONNELLES -> Confirm with the lab whether values chan | Top-left area, page 3
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] LLM output invalid, repairing once: Expecting ',' delimiter: line 7 column 7 (char 91)
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.vision] vision pass skipped for page 2: Expecting ',' delimiter: line 7 column 7 (char 91)
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] LLM output invalid, repairing once: 2 validation errors for _GraphicsReply
+graphics.0.box_2d.0
+  Input should be a valid number [type=float_type, input_value=[0, 212, 60, 563], input_type=list]
+    For further information visit https://errors.pydantic.dev/2.14/v/float_type
+graphics.0.box_2d.1
+  Input should be a valid number [type=flo
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+PASS  food-lindt-allergen 1/1 checks
+        change C1 recipe/remove: 'sesame seeds' -> None
+        row R1 [requested] Ingredients — sesame seeds | soya and sesame seeds -> REMOVE | Top area, page 3
+        row R2 [implied] Allergen statement | Extra fine dark chocolate Coco -> No change expected — confirm | Top area, page 3
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] LLM output invalid, repairing once: 2 validation errors for _OcrReply
+blocks.0.box_2d.0
+  Input should be a valid number [type=float_type, input_value=[35, 49, 86, 332], input_type=list]
+    For further information visit https://errors.pydantic.dev/2.14/v/float_type
+blocks.0.box_2d.1
+  Input should be a valid number [type=float_type, 
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.vision] vision pass skipped for page 3: 86 validation errors for _OcrReply
+blocks.0.box_2d.0
+  Input should be a valid number [type=float_type, input_value=[35, 49], input_type=list]
+    For further information visit https://errors.pydantic.dev/2.14/v/float_type
+blocks.0.box_2d.1
+  Input should be a valid number [type=float_type, input_value=[86, 332], input_type=list]
+    For further information visit https://errors.pydantic.dev/2.14/v/float_type
+blocks.1.box_2d.0
+  Input should be a valid number [type=float_type, input_value=[36, 50
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+FAIL  food-koelln-protein 0/1 checks
+        ✗ row {'current': '14', 'new': '15'}
+        change C1 recipe/replace: '14 g' -> '15 g'
+        row R1 [requested] Ingredients — 14 g | 100% Vollkorn-Hafer -> 15 g | Centre area, pages 1, 2
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] LLM output invalid, repairing once: Expecting ',' delimiter: line 1 column 136 (char 135)
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+PASS  food-haribo-it   1/1 checks
+        change C1 recipe/remove: 'spirulina' -> None
+        row R1 [requested] Ingredients — spirulina | spirulina -> REMOVE | Centre area, page 2
+        row R2 [implied] Nutrition values | Valori nutrizionali -> Confirm with the lab whether values chan | Top-left area, page 3
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+  [briefforge.llm] model gemini-3.5-flash unavailable, answered by fallback gemini-3.5-flash-lite
+PASS  beauty-nivea-bht 1/1 checks
+        change C1 recipe/remove: 'BHT' -> None
+        row R1 [requested] Ingredients — bHT | BHT -> REMOVE | Centre area, page 2
+        row R2 [implied] Ingredient order and declared  | BHT -> Remove; confirm the order of the remaini | Centre area, page 2
+
+13/18 cases passed · 24/29 checks passed

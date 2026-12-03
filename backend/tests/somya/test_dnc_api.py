@@ -3,6 +3,12 @@ WHAT THIS FILE IS FOR
   HTTP API and concurrency tests for P3-2: manual row element validation and
   Do-Not-Change group CRUD (POST / PATCH / DELETE /sessions/{id}/do-not-change),
   exercising the real FastAPI app and LangGraph/SQLite checkpointer offline.
+
+WHERE IT SITS IN THE WORKFLOW
+  pytest (make test) -> TestClient(app) -> routes/review.py Do-Not-Change endpoints -> graph checkpoint (SQLite).
+
+ON THE FRONTEND
+  Nothing; guards the Do-Not-Change panel's API (components/review/DoNotChangeManager.tsx).
 """
 from __future__ import annotations
 

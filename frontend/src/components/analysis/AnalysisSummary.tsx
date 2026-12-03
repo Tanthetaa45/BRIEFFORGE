@@ -1,3 +1,13 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Summary card of what the agent understood: parsed email changes, where each was found, warnings and counts.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Rendered by app/sessions/[sessionId]/page.tsx with the AnalysisSessionState from lib/use-analysis-session.ts.
+ *
+ * ON THE FRONTEND
+ *   The 'what we found' card above the brief: requested changes, locator matches, extraction warnings.
+ */
 import {
   AlertTriangle,
   FileSearch,

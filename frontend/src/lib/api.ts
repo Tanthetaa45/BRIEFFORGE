@@ -1,3 +1,14 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Typed client for every backend endpoint (health, sessions, state, elements, issues, brief, answers, rows,
+ *   manual rows, Do-Not-Change, finalise, page images, exports) plus ApiError for failed calls.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Called by components and lib/use-analysis-session.ts -> fetch(API_BASE_URL + path) -> backend/app/routes/*.
+ *
+ * ON THE FRONTEND
+ *   Nothing by itself; every piece of data on screen arrives through it.
+ */
 import { API_BASE_URL, apiUrl } from "./config";
 import type {
   AnswersRequest,

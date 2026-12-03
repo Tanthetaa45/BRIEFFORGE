@@ -1,0 +1,22 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "ingredients banner",
+    "kind": "claim_badge",
+    "text": "ingredients",
+    "depicts": "rounded pill background",
+    "box_2d": [
+     25.0,
+     59.0,
+     202.0,
+     939.0
+    ]
+   }
+  ]
+ }
+}

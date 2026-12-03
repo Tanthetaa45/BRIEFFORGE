@@ -1,0 +1,22 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "464e75d4cb95",
+ "user": "Find every graphic element on this carton artwork.",
+ "response": {
+  "graphics": [
+   {
+    "label": "e mark",
+    "kind": "icon",
+    "text": "e",
+    "depicts": "Estimated symbol",
+    "box_2d": [
+     805.0,
+     893.0,
+     986.0,
+     944.0
+    ]
+   }
+  ]
+ }
+}

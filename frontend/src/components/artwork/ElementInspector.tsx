@@ -1,3 +1,13 @@
+/*
+ * WHAT THIS FILE IS FOR
+ *   Filterable list of the extracted artwork elements (id, text, kind, panel, confidence, bbox).
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Elements from GET /sessions/{id}/elements via the session state; categories from lib/artwork-coords.ts.
+ *
+ * ON THE FRONTEND
+ *   The element list beside the artwork: filter by category, click to highlight on the page.
+ */
 "use client";
 
 import { Crosshair, Eye, Layers, Loader2, RefreshCw } from "lucide-react";

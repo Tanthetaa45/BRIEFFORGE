@@ -1,0 +1,22 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3-flash-preview",
+ "system_sha": "7593d3f47160",
+ "user": "EMAIL (verbatim):\n<<<\nClaritin Liquid Gels is moving to a 45-count carton: 30 LIQUID-FILLED CAPSULES becomes 45 LIQUID-FILLED CAPSULES.\n>>>\n\nNUMBERED SENTENCES:\nS1: Claritin Liquid Gels is moving to a 45-count carton:\nS2: 30 LIQUID-FILLED CAPSULES becomes 45 LIQUID-FILLED CAPSULES.",
+ "response": {
+  "changes": [
+   {
+    "theme": "weight",
+    "action": "replace",
+    "target_description": "Count description",
+    "old_value": "30 LIQUID-FILLED CAPSULES",
+    "new_value": "45 LIQUID-FILLED CAPSULES",
+    "source_sentence_ids": [
+     "S1",
+     "S2"
+    ],
+    "source_quote": "30 LIQUID-FILLED CAPSULES becomes 45 LIQUID-FILLED CAPSULES"
+   }
+  ]
+ }
+}

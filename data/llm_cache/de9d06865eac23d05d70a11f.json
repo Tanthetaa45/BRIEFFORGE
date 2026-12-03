@@ -1,0 +1,577 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "c5f840f2d205",
+ "user": "Transcribe every text block on this artwork page.",
+ "response": {
+  "blocks": [
+   {
+    "text": "Outer Package Label",
+    "box_2d": [
+     18.0,
+     14.0,
+     27.0,
+     153.0
+    ]
+   },
+   {
+    "text": "Kroger",
+    "box_2d": [
+     130.0,
+     171.0,
+     178.0,
+     327.0
+    ]
+   },
+   {
+    "text": "WHITE TEA & ROSE",
+    "box_2d": [
+     191.0,
+     98.0,
+     214.0,
+     400.0
+    ]
+   },
+   {
+    "text": "SCENTED",
+    "box_2d": [
+     219.0,
+     210.0,
+     231.0,
+     288.0
+    ]
+   },
+   {
+    "text": "WHITE TEA & ROSE",
+    "box_2d": [
+     151.0,
+     680.0,
+     159.0,
+     742.0
+    ]
+   },
+   {
+    "text": "HAND SANITIZER SPRAY",
+    "box_2d": [
+     166.0,
+     618.0,
+     176.0,
+     804.0
+    ]
+   },
+   {
+    "text": "Drug Facts",
+    "box_2d": [
+     188.0,
+     587.0,
+     204.0,
+     681.0
+    ]
+   },
+   {
+    "text": "Active ingredient\nEthyl Alcohol 70% v/v...",
+    "box_2d": [
+     208.0,
+     585.0,
+     231.0,
+     681.0
+    ]
+   },
+   {
+    "text": "Purpose\n..Antiseptic",
+    "box_2d": [
+     209.0,
+     790.0,
+     222.0,
+     837.0
+    ]
+   },
+   {
+    "text": "Uses Decreases bacteria on skin.",
+    "box_2d": [
+     238.0,
+     617.0,
+     247.0,
+     717.0
+    ]
+   },
+   {
+    "text": "Warnings\nFor external use only",
+    "box_2d": [
+     253.0,
+     585.0,
+     275.0,
+     667.0
+    ]
+   },
+   {
+    "text": "Flammable, keep away from fire or flame.",
+    "box_2d": [
+     278.0,
+     587.0,
+     290.0,
+     744.0
+    ]
+   },
+   {
+    "text": "Do not use If you are allergic to any of the ingredients.",
+    "box_2d": [
+     292.0,
+     587.0,
+     302.0,
+     792.0
+    ]
+   },
+   {
+    "text": "When using this product Do not get into eyes. If contact occurs,\nrinse thoroughly with water.",
+    "box_2d": [
+     305.0,
+     587.0,
+     326.0,
+     832.0
+    ]
+   },
+   {
+    "text": "Stop use and ask a doctor If irritation or rash develops and\ncontinues for more than 72 hours.",
+    "box_2d": [
+     330.0,
+     587.0,
+     349.0,
+     814.0
+    ]
+   },
+   {
+    "text": "Keep out of reach of children. If swallowed, call Poison Help at\n1-800-222-1222 or go to PoisonHelp.org.",
+    "box_2d": [
+     354.0,
+     587.0,
+     374.0,
+     817.0
+    ]
+   },
+   {
+    "text": "Directions\nAdults and children 6 years and older\nSpray onto hands and rub them together until dry.\nRecommended for repeated use.\nChildren under 6 years of age\nShould be supervised when using this product.",
+    "box_2d": [
+     380.0,
+     586.0,
+     442.0,
+     776.0
+    ]
+   },
+   {
+    "text": "Other information\nStore between 15-30°C (59-86°F)\nAvoid freezing and excessive heat above 40°C (104°F)",
+    "box_2d": [
+     448.0,
+     585.0,
+     480.0,
+     791.0
+    ]
+   },
+   {
+    "text": "Inactive ingredients\nWATER, PEG-40 HYDROGENATED CASTOR OIL, FRAGRANCE,\nGLYCERIN, TOCOPHERYL ACETATE, ALOE BARBADENSIS GEL,\nACRYLATES/C10-30 ALKYL ACRYLATE CROSSPOLYMER,\nAMINOMETHYL PROPANOL, DENATONIUM BENZOATE.",
+    "box_2d": [
+     487.0,
+     586.0,
+     540.0,
+     812.0
+    ]
+   },
+   {
+    "text": "Questions or comments?\nCall 1-800-632-6900",
+    "box_2d": [
+     547.0,
+     586.0,
+     570.0,
+     723.0
+    ]
+   },
+   {
+    "text": "PROUDLY DISTRIBUTED BY THE KROGER CO.\nCINCINNATI, OHIO 45202\nMADE IN CHINA",
+    "box_2d": [
+     578.0,
+     615.0,
+     597.0,
+     807.0
+    ]
+   },
+   {
+    "text": "6",
+    "box_2d": [
+     677.0,
+     577.0,
+     686.0,
+     584.0
+    ]
+   },
+   {
+    "text": "41260 02900",
+    "box_2d": [
+     676.0,
+     604.0,
+     686.0,
+     705.0
+    ]
+   },
+   {
+    "text": "4",
+    "box_2d": [
+     679.0,
+     718.0,
+     686.0,
+     723.0
+    ]
+   },
+   {
+    "text": "FOR MORE PRODUCT\nINFORMATION, SCAN UPC\nUSING YOUR KROGER APP\nOR CALL 800-632-6900",
+    "box_2d": [
+     616.0,
+     742.0,
+     654.0,
+     843.0
+    ]
+   },
+   {
+    "text": "Quality Guaranteed\nKroger.com/guarantee\n800-632-6900",
+    "box_2d": [
+     658.0,
+     743.0,
+     686.0,
+     842.0
+    ]
+   },
+   {
+    "text": "HAND\nSANITIZER\nSPRAY",
+    "box_2d": [
+     647.0,
+     201.0,
+     694.0,
+     296.0
+    ]
+   },
+   {
+    "text": "1 FL OZ (30 mL)",
+    "box_2d": [
+     675.0,
+     349.0,
+     696.0,
+     456.0
+    ]
+   },
+   {
+    "text": "Inner Package Label",
+    "box_2d": [
+     738.0,
+     12.0,
+     750.0,
+     148.0
+    ]
+   },
+   {
+    "text": "Kroger",
+    "box_2d": [
+     785.0,
+     63.0,
+     814.0,
+     155.0
+    ]
+   },
+   {
+    "text": "WHITE TEA\n& ROSE",
+    "box_2d": [
+     825.0,
+     43.0,
+     863.0,
+     175.0
+    ]
+   },
+   {
+    "text": "SCENTED",
+    "box_2d": [
+     866.0,
+     79.0,
+     876.0,
+     139.0
+    ]
+   },
+   {
+    "text": "HAND SANITIZER\nSPRAY",
+    "box_2d": [
+     881.0,
+     53.0,
+     903.0,
+     166.0
+    ]
+   },
+   {
+    "text": "Infused with Aloe",
+    "box_2d": [
+     919.0,
+     71.0,
+     925.0,
+     147.0
+    ]
+   },
+   {
+    "text": "1 FL OZ (30 mL)",
+    "box_2d": [
+     956.0,
+     118.0,
+     969.0,
+     180.0
+    ]
+   },
+   {
+    "text": "Peel",
+    "box_2d": [
+     781.0,
+     342.0,
+     792.0,
+     370.0
+    ]
+   },
+   {
+    "text": "Drug Facts",
+    "box_2d": [
+     803.0,
+     252.0,
+     815.0,
+     326.0
+    ]
+   },
+   {
+    "text": "Active ingredient\nEthyl Alcohol 70% v/v............Antiseptic",
+    "box_2d": [
+     819.0,
+     251.0,
+     836.0,
+     377.0
+    ]
+   },
+   {
+    "text": "Uses Decreases bacteria on skin.",
+    "box_2d": [
+     843.0,
+     251.0,
+     850.0,
+     356.0
+    ]
+   },
+   {
+    "text": "ITEM # 02900",
+    "box_2d": [
+     867.0,
+     293.0,
+     873.0,
+     337.0
+    ]
+   },
+   {
+    "text": "0",
+    "box_2d": [
+     923.0,
+     261.0,
+     929.0,
+     266.0
+    ]
+   },
+   {
+    "text": "41260 02900",
+    "box_2d": [
+     922.0,
+     279.0,
+     929.0,
+     355.0
+    ]
+   },
+   {
+    "text": "4",
+    "box_2d": [
+     925.0,
+     364.0,
+     929.0,
+     369.0
+    ]
+   },
+   {
+    "text": "LOT:",
+    "box_2d": [
+     947.0,
+     250.0,
+     954.0,
+     271.0
+    ]
+   },
+   {
+    "text": "EXP:",
+    "box_2d": [
+     960.0,
+     249.0,
+     967.0,
+     271.0
+    ]
+   },
+   {
+    "text": "Drug Facts (Continued)",
+    "box_2d": [
+     792.0,
+     448.0,
+     804.0,
+     570.0
+    ]
+   },
+   {
+    "text": "Warnings\nFor external use only",
+    "box_2d": [
+     807.0,
+     448.0,
+     824.0,
+     513.0
+    ]
+   },
+   {
+    "text": "Flammable, keep away from fire or flame.",
+    "box_2d": [
+     827.0,
+     448.0,
+     835.0,
+     576.0
+    ]
+   },
+   {
+    "text": "Do not use If you are allergic to any of\nthe ingredients.",
+    "box_2d": [
+     836.0,
+     448.0,
+     851.0,
+     563.0
+    ]
+   },
+   {
+    "text": "When using this product Do not get\ninto eyes. If contact occurs, rinse thoroughly\nwith water.",
+    "box_2d": [
+     854.0,
+     447.0,
+     876.0,
+     574.0
+    ]
+   },
+   {
+    "text": "Stop use and ask a doctor If irritation or\nrash develops and continues for more than\n72 hours.",
+    "box_2d": [
+     879.0,
+     447.0,
+     900.0,
+     575.0
+    ]
+   },
+   {
+    "text": "Keep out of reach of children.\nIf swallowed, call Poison Help at\n1-800-222-1222 or go to PoisonHelp.org.",
+    "box_2d": [
+     903.0,
+     447.0,
+     925.0,
+     565.0
+    ]
+   },
+   {
+    "text": "*Effective at killing 99.9% of Escherichia coli,\nStaphylococcus aureus under\nlaboratory settings",
+    "box_2d": [
+     945.0,
+     442.0,
+     963.0,
+     580.0
+    ]
+   },
+   {
+    "text": "Drug Facts (Continued)",
+    "box_2d": [
+     792.0,
+     640.0,
+     804.0,
+     761.0
+    ]
+   },
+   {
+    "text": "Directions\nAdults and children 6 years and older\nSpray onto hands and rub them together\nuntil dry. Recommended for repeated use.",
+    "box_2d": [
+     807.0,
+     639.0,
+     837.0,
+     767.0
+    ]
+   },
+   {
+    "text": "Children under 6 years of age\nShould be supervised when using this\nproduct.",
+    "box_2d": [
+     838.0,
+     639.0,
+     860.0,
+     757.0
+    ]
+   },
+   {
+    "text": "Other information\nStore between 15-30°C (59-86°F)\nAvoid freezing and excessive heat above\n40°C (104°F)",
+    "box_2d": [
+     865.0,
+     640.0,
+     897.0,
+     765.0
+    ]
+   },
+   {
+    "text": "Inactive ingredients\nWATER, PEG-40 HYDROGENATED CASTOR OIL,\nFRAGRANCE, GLYCERIN, TOCOPHERYL ACETATE,\nALOE BARBADENSIS GEL, ACRYLATES/C10-30\nALKYL ACRYLATE CROSSPOLYMER, AMINOMETHYL\nPROPANOL, DENATONIUM BENZOATE.",
+    "box_2d": [
+     902.0,
+     640.0,
+     947.0,
+     764.0
+    ]
+   },
+   {
+    "text": "Drug Facts (Continued)",
+    "box_2d": [
+     790.0,
+     828.0,
+     801.0,
+     949.0
+    ]
+   },
+   {
+    "text": "Questions or comments?\nCall 1-800-632-6900",
+    "box_2d": [
+     805.0,
+     826.0,
+     822.0,
+     924.0
+    ]
+   },
+   {
+    "text": "PROUDLY DISTRIBUTED\nBY THE KROGER CO.\nCINCINNATI, OHIO 45202\nMADE IN CHINA",
+    "box_2d": [
+     838.0,
+     853.0,
+     859.0,
+     930.0
+    ]
+   },
+   {
+    "text": "FOR MORE PRODUCT INFORMATION,\nSCAN UPC USING YOUR KROGER APP\nOR CALL 800-632-6900",
+    "box_2d": [
+     876.0,
+     837.0,
+     897.0,
+     943.0
+    ]
+   },
+   {
+    "text": "Quality Guaranteed\nKroger.com/guarantee\n800-632-6900",
+    "box_2d": [
+     902.0,
+     853.0,
+     924.0,
+     927.0
+    ]
+   }
+  ]
+ }
+}
