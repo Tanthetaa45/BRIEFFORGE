@@ -313,61 +313,122 @@ export function LandingPage({ fontClassName = "" }: { fontClassName?: string }) 
         </div>
       </header>
 
-      {/* Hero Section with Interactive 3D Three.js Scene */}
+      {/* Hero Section with Interactive 3D Three.js Scene & Floating Cards */}
       <section id="top" className="relative overflow-hidden">
         <HeroCanvas />
 
-        <div className="relative z-10 mx-auto max-w-6xl px-5 pb-20 pt-16 sm:px-8 sm:pb-28 sm:pt-24">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-            className="max-w-2xl space-y-7"
-          >
-            <div className="inline-flex items-center gap-2 rounded-full border border-pink-300/30 bg-rose-950/60 px-3.5 py-1.5 text-xs font-medium text-pink-200 backdrop-blur-md">
-              <Zap className="h-3.5 w-3.5 text-rose-400" />
-              <span>LangGraph Agent · Grounded PyMuPDF · 15-Rule Ripple Engine</span>
-            </div>
+        <div className="relative z-10 mx-auto max-w-6xl px-5 pb-20 pt-14 sm:px-8 sm:pb-24 sm:pt-20">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: "easeOut" }}
+              className="space-y-6 lg:col-span-7"
+            >
+              <div className="inline-flex items-center gap-2 rounded-full border border-pink-300/30 bg-[#14050a]/85 px-3.5 py-1.5 text-xs font-medium text-pink-200 backdrop-blur-md">
+                <Zap className="h-3.5 w-3.5 text-rose-400" />
+                <span>LangGraph Agent · Grounded PyMuPDF · 15-Rule Ripple Engine</span>
+              </div>
 
-            <h1 className={`${styles.displayHeading} text-4xl font-bold leading-[1.06] sm:text-6xl`}>
-              <span className={styles.gradientText}>
-                Turn packaging emails into verified revision briefs.
-              </span>
-            </h1>
+              <h1 className={`${styles.displayHeading} text-4xl font-bold leading-[1.06] sm:text-6xl`}>
+                <span className={styles.gradientText}>
+                  Turn packaging emails into verified revision briefs.
+                </span>
+              </h1>
 
-            <p className="text-base leading-relaxed text-pink-100/75 sm:text-lg">
-              Brand managers write casual emails; print agencies need exact artwork coordinates.
-              BriefForge locates every requested change on your PDF, uncovers the knock-on
-              changes the email forgot, and locks nothing until a human approves.
-            </p>
+              <p className="max-w-xl text-base leading-relaxed text-pink-100/78 sm:text-lg">
+                Brand managers write casual emails; print agencies need exact artwork coordinates.
+                BriefForge locates every requested change on your PDF, uncovers the knock-on
+                changes the email forgot, and locks nothing until a human approves.
+              </p>
 
-            <div className="flex flex-wrap items-start gap-4 pt-1">
-              <GoogleSignInButton variant="hero" />
+              <div className="flex flex-wrap items-start gap-4 pt-1">
+                <GoogleSignInButton variant="hero" />
 
-              <a
-                href="#how-it-works"
-                className={`${styles.magneticBtn} inline-flex items-center gap-2 rounded-xl border border-pink-300/25 bg-rose-950/40 px-5 py-3 text-sm font-medium text-pink-100 backdrop-blur-md hover:border-pink-300/50 hover:bg-rose-900/40`}
-              >
-                <span>See how it works</span>
-                <ArrowDown className="h-4 w-4 text-pink-300" />
-              </a>
-            </div>
+                <a
+                  href="#how-it-works"
+                  className={`${styles.magneticBtn} inline-flex items-center gap-2 rounded-xl border border-pink-300/25 bg-[#120509]/85 px-5 py-3 text-sm font-medium text-pink-100 backdrop-blur-md hover:border-pink-300/55 hover:bg-rose-950/60`}
+                >
+                  <span>See how it works</span>
+                  <ArrowDown className="h-4 w-4 text-pink-300" />
+                </a>
+              </div>
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs text-pink-200/70">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-pink-300" />
-                Closed-world PDF element IDs
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-rose-400" />
-                Code-verified oz & servings math
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Lock className="h-3.5 w-3.5 text-pink-300" />
-                Human sign-off & audit log
-              </span>
-            </div>
-          </motion.div>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs text-pink-200/75">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-pink-300" />
+                  Closed-world PDF element IDs
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-rose-400" />
+                  Code-verified oz & servings math
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Lock className="h-3.5 w-3.5 text-pink-300" />
+                  Human sign-off & audit log
+                </span>
+              </div>
+            </motion.div>
+
+            {/* Right Column: Hero Showcase Cards over 3D Scene */}
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.12, ease: "easeOut" }}
+              className="space-y-4 lg:col-span-5"
+            >
+              <div className={`${styles.glassCard} rounded-2xl p-5`}>
+                <div className="flex items-center justify-between gap-2">
+                  <span className={`${styles.monoText} text-[11px] font-semibold uppercase tracking-wider text-pink-300`}>
+                    STEP 01 · EMAIL → ARTWORK DIFF
+                  </span>
+                  <span className="rounded-full border border-rose-400/40 bg-rose-600/20 px-2.5 py-0.5 text-[10px] font-semibold text-pink-200">
+                    Verbatim S1
+                  </span>
+                </div>
+                <p className={`${styles.displayHeading} mt-2.5 text-base font-semibold text-rose-50`}>
+                  Net Weight: 480g → 600g
+                </p>
+                <p className="mt-1 text-xs text-pink-100/70">
+                  Located exact Back Panel text block (<code className={styles.monoText}>elem_042</code>) with zero guessed coordinates.
+                </p>
+              </div>
+
+              <div className={`${styles.glassCard} rounded-2xl p-5`}>
+                <div className="flex items-center justify-between gap-2">
+                  <span className={`${styles.monoText} text-[11px] font-semibold uppercase tracking-wider text-rose-300`}>
+                    STEP 02 · 15-RULE RIPPLE ENGINE
+                  </span>
+                  <span className="rounded-full border border-pink-300/35 bg-pink-400/15 px-2.5 py-0.5 text-[10px] font-semibold text-pink-200">
+                    R-WEIGHT-02 / 03
+                  </span>
+                </div>
+                <p className={`${styles.displayHeading} mt-2.5 text-base font-semibold text-rose-50`}>
+                  NET WT 21.16 OZ (1 LB 5.2 OZ) · ~7 servings
+                </p>
+                <p className="mt-1 text-xs text-pink-100/70">
+                  Automatic imperial conversion & serving count recomputed deterministically in Python code.
+                </p>
+              </div>
+
+              <div className={`${styles.glassCard} rounded-2xl p-5`}>
+                <div className="flex items-center justify-between gap-2">
+                  <span className={`${styles.monoText} text-[11px] font-semibold uppercase tracking-wider text-pink-300`}>
+                    STEP 03 · HUMAN SIGN-OFF GATE
+                  </span>
+                  <span className="rounded-full border border-rose-500/45 bg-rose-600/25 px-2.5 py-0.5 text-[10px] font-semibold text-rose-100">
+                    4 Exports Ready
+                  </span>
+                </div>
+                <p className={`${styles.displayHeading} mt-2.5 text-base font-semibold text-rose-50`}>
+                  + 7 Do-Not-Change Guardrails Locked
+                </p>
+                <p className="mt-1 text-xs text-pink-100/70">
+                  Barcodes, allergens & untouched panels stay protected across PDF, XLSX, CSV, and annotated PNG.
+                </p>
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 

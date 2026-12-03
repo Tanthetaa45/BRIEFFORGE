@@ -21,7 +21,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Suspense, useRef } from "react";
 import { AnalysisSummary } from "@/components/analysis/AnalysisSummary";
 import { AnalysisTimeline } from "@/components/analysis/AnalysisTimeline";
@@ -141,6 +141,7 @@ function ConnectionStatusBadge({
 }
 
 function SessionAnalysisContent() {
+  const router = useRouter();
   const params = useParams<{ sessionId: string }>();
   const sessionId = params.sessionId;
   const { session: activeMeta } = useSession();
@@ -174,8 +175,22 @@ function SessionAnalysisContent() {
               Refresh
             </Button>
           ) : null}
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<ArrowLeft className="h-3.5 w-3.5" />}
+            onClick={() => {
+              if (window.history.length > 1) {
+                router.back();
+              } else {
+                router.push("/dashboard");
+              }
+            }}
+          >
+            Back
+          </Button>
           <Link href="/dashboard">
-            <Button variant="secondary" size="sm" icon={<ArrowLeft className="h-3.5 w-3.5" />}>
+            <Button variant="secondary" size="sm">
               New Request
             </Button>
           </Link>

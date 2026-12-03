@@ -8,6 +8,7 @@
  */
 "use client";
 
+import { GoogleOAuthProvider } from "@react-oauth/google";
 import {
   createContext,
   useCallback,
@@ -22,6 +23,7 @@ import type { AuthStatus, AuthUser, GoogleAuthResponse } from "./types";
 
 const TOKEN_KEY = "briefforge.auth_token";
 const USER_KEY = "briefforge.auth_user";
+const GOOGLE_CLIENT_ID = (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "").trim();
 
 export const AUTH_BYPASS = process.env.NEXT_PUBLIC_AUTH_BYPASS === "true";
 
@@ -31,6 +33,7 @@ interface AuthContextValue {
   token: string | null;
   authBypass: boolean;
   signInWithGoogleCredential: (credential: string) => Promise<AuthUser>;
+  signInWithGoogleAccessToken: (accessToken: string) => Promise<AuthUser>;
   logout: () => Promise<void>;
 }
 
@@ -150,43 +153,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const signInWithGoogleCredential = useCallback(async (credential: string): Promise<AuthUser> => {
-    let res: Response;
-    try {
-      res = await fetch(apiUrl("/api/auth/google"), {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({ credential }),
-      });
-    } catch {
-      throw new Error("Unable to reach the BriefForge backend to verify Google Sign-In.");
-    }
+  const exchangeGoogleToken = useCallback(
+    async (requestBody: { credential?: string; access_token?: string }): Promise<AuthUser> => {
+      let res: Response;
+      try {
+        res = await fetch(apiUrl("/api/auth/google"), {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify(requestBody),
+        });
+      } catch {
+        throw new Error("Unable to reach the BriefForge backend to verify Google Sign-In.");
+      }
 
-    let payload: unknown = null;
-    try {
-      payload = await res.json();
-    } catch {
-      // Ignore non-JSON body.
-    }
+      let payload: unknown = null;
+      try {
+        payload = await res.json();
+      } catch {
+        // Ignore non-JSON body.
+      }
 
-    if (!res.ok) {
-      const detail =
-        payload && typeof payload === "object" && "detail" in payload
-          ? String((payload as { detail: unknown }).detail)
-          : `Google Sign-In failed (HTTP ${res.status}).`;
-      throw new Error(detail);
-    }
+      if (!res.ok) {
+        const detail =
+          payload && typeof payload === "object" && "detail" in payload
+            ? String((payload as { detail: unknown }).detail)
+            : `Google Sign-In failed (HTTP ${res.status}).`;
+        throw new Error(detail);
+      }
 
-    const data = payload as GoogleAuthResponse;
-    writeAuthStorage(data.token, data.user);
-    setToken(data.token);
-    setUser(data.user);
-    setStatus("authenticated");
-    return data.user;
-  }, []);
+      const data = payload as GoogleAuthResponse;
+      writeAuthStorage(data.token, data.user);
+      setToken(data.token);
+      setUser(data.user);
+      setStatus("authenticated");
+      return data.user;
+    },
+    [],
+  );
+
+  const signInWithGoogleCredential = useCallback(
+    (credential: string) => exchangeGoogleToken({ credential }),
+    [exchangeGoogleToken],
+  );
+
+  const signInWithGoogleAccessToken = useCallback(
+    (accessToken: string) => exchangeGoogleToken({ access_token: accessToken }),
+    [exchangeGoogleToken],
+  );
 
   const logout = useCallback(async () => {
     const currentToken = readStoredToken();
@@ -212,12 +228,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       token,
       authBypass: AUTH_BYPASS,
       signInWithGoogleCredential,
+      signInWithGoogleAccessToken,
       logout,
     }),
-    [status, user, token, signInWithGoogleCredential, logout],
+    [status, user, token, signInWithGoogleCredential, signInWithGoogleAccessToken, logout],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  const tree = <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  if (!GOOGLE_CLIENT_ID) return tree;
+  return <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>{tree}</GoogleOAuthProvider>;
 }
 
 export function useAuth(): AuthContextValue {

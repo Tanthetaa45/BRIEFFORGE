@@ -200,12 +200,16 @@ export function HeroCanvas() {
 
     let rafId = 0;
     let paused = document.hidden;
-    const clock = new THREE.Clock();
+    let elapsed = 0;
+    let lastFrameMs = performance.now();
 
     const animate = () => {
       if (paused) return;
       rafId = window.requestAnimationFrame(animate);
-      const elapsed = clock.getElapsedTime();
+      const nowMs = performance.now();
+      const dt = Math.min((nowMs - lastFrameMs) / 1000, 0.1);
+      lastFrameMs = nowMs;
+      elapsed += dt;
 
       const targetRotY = -0.4 + pointerX * 0.35 + elapsed * 0.18;
       const targetRotX = 0.22 + pointerY * 0.2 + scrollFactor * 0.35;
@@ -227,7 +231,7 @@ export function HeroCanvas() {
         window.cancelAnimationFrame(rafId);
       } else {
         paused = false;
-        clock.getDelta();
+        lastFrameMs = performance.now();
         animate();
       }
     };

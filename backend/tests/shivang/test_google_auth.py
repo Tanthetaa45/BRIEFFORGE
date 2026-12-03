@@ -78,3 +78,40 @@ def test_expired_and_missing_jwt_rejected() -> None:
     client = TestClient(app)
     assert client.get("/api/auth/me").status_code == 401
     assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {expired}"}).status_code == 401
+
+
+def test_google_access_token_signin_and_audience_check(monkeypatch: pytest.MonkeyPatch) -> None:
+    class FakeResponse:
+        def __init__(self, status_code: int, payload: dict) -> None:
+            self.status_code = status_code
+            self._payload = payload
+
+        def json(self) -> dict:
+            return self._payload
+
+    def fake_httpx_get(url: str, **kwargs: object) -> FakeResponse:
+        if "tokeninfo" in url:
+            params = kwargs.get("params") or {}
+            if params == {"access_token": "wrong-aud-token"}:
+                return FakeResponse(200, {"aud": "other-client-id"})
+            return FakeResponse(200, {"aud": "test-google-client-id.apps.googleusercontent.com"})
+        return FakeResponse(
+            200,
+            {
+                "sub": "google-oauth-sub-999",
+                "email": "oauth@briefforge.test",
+                "email_verified": True,
+                "name": "OAuth User",
+                "picture": "https://example.com/oauth.png",
+            },
+        )
+
+    monkeypatch.setattr(google_auth.httpx, "get", fake_httpx_get)
+    client = TestClient(app)
+
+    bad = client.post("/api/auth/google", json={"access_token": "wrong-aud-token"})
+    assert bad.status_code == 401
+
+    ok = client.post("/api/auth/google", json={"access_token": "valid-oauth-access-token"})
+    assert ok.status_code == 200
+    assert ok.json()["user"]["email"] == "oauth@briefforge.test"

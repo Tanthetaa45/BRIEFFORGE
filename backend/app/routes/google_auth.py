@@ -20,6 +20,7 @@ import secrets
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+import httpx
 import jwt
 from fastapi import APIRouter, Header, HTTPException
 from google.auth.transport import requests as google_requests
@@ -38,7 +39,8 @@ _TOKEN_TTL_HOURS = 24
 
 
 class GoogleAuthRequest(BaseModel):
-    credential: str
+    credential: str | None = None
+    access_token: str | None = None
 
 
 def _jwt_secret() -> str:
@@ -83,6 +85,54 @@ def verify_google_credential(credential: str) -> dict[str, Any]:
     return dict(info)
 
 
+def verify_google_access_token(access_token: str) -> dict[str, Any]:
+    """Verify a Google OAuth2 access token server-side via tokeninfo audience check + userinfo."""
+    client_id = _google_client_id()
+    if not client_id:
+        raise HTTPException(
+            status_code=503,
+            detail="Google Sign-In is not configured on the server (missing GOOGLE_CLIENT_ID).",
+        )
+    try:
+        tokeninfo_res = httpx.get(
+            "https://oauth2.googleapis.com/tokeninfo",
+            params={"access_token": access_token},
+            timeout=10.0,
+        )
+    except Exception as exc:  # noqa: BLE001
+        log.warning("Google tokeninfo verification error: %s", exc)
+        raise HTTPException(status_code=502, detail="Could not verify Google access token with Google.") from exc
+
+    if tokeninfo_res.status_code != 200:
+        raise HTTPException(status_code=401, detail="Invalid or expired Google access token.")
+
+    token_meta = tokeninfo_res.json()
+    aud = str(token_meta.get("aud") or "")
+    azp = str(token_meta.get("azp") or "")
+    if client_id not in (aud, azp):
+        raise HTTPException(status_code=401, detail="Google access token audience mismatch.")
+
+    try:
+        userinfo_res = httpx.get(
+            "https://www.googleapis.com/oauth2/v3/userinfo",
+            headers={"Authorization": f"Bearer {access_token}"},
+            timeout=10.0,
+        )
+    except Exception as exc:  # noqa: BLE001
+        log.warning("Google userinfo fetch error: %s", exc)
+        raise HTTPException(status_code=502, detail="Could not fetch Google user profile.") from exc
+
+    if userinfo_res.status_code != 200:
+        raise HTTPException(status_code=401, detail="Unable to read Google profile for this access token.")
+
+    info = userinfo_res.json()
+    if not info.get("sub") or not info.get("email"):
+        raise HTTPException(status_code=401, detail="Google token did not include required user claims.")
+    if info.get("email_verified") is False:
+        raise HTTPException(status_code=401, detail="Google email address is not verified.")
+    return dict(info)
+
+
 def _issue_jwt(user: dict[str, Any]) -> tuple[str, str]:
     now = datetime.now(UTC)
     exp = now + timedelta(hours=_TOKEN_TTL_HOURS)
@@ -109,12 +159,13 @@ def _extract_bearer_token(authorization: str | None) -> str:
 
 @router.post("/google")
 def google_sign_in(body: GoogleAuthRequest) -> dict[str, Any]:
-    """Verify a Google ID token, upsert user in auth.db, and return a signed JWT + user profile."""
-    credential = body.credential.strip()
-    if not credential:
-        raise HTTPException(status_code=400, detail="Missing Google credential token.")
+    """Verify a Google ID token or access token, upsert user in auth.db, and return a signed JWT + user profile."""
+    credential = (body.credential or "").strip()
+    access_token = (body.access_token or "").strip()
+    if not credential and not access_token:
+        raise HTTPException(status_code=400, detail="Missing Google credential or access token.")
 
-    claims = verify_google_credential(credential)
+    claims = verify_google_credential(credential) if credential else verify_google_access_token(access_token)
     user = auth_db.find_or_create_google_user(
         google_sub=str(claims["sub"]),
         email=str(claims["email"]),
