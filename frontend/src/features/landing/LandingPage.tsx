@@ -4,6 +4,13 @@
  *   Dual Dark (Obsidian Black + Crimson + Baby Pink) and Light (Intense Baby Pink + Crimson + Black),
  *   shared ThemeToggle in navbar, interactive 3D packaging carton mesh, GSAP + Framer Motion reveals,
  *   concise sections, live brief preview, and always-visible Google Sign-In CTA leading to /dashboard.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Rendered by app/page.tsx (`/`); uses HeroCanvas, CustomCursor, GoogleSignInButton, ThemeToggle and
+ *   landing.module.css; reads AuthContext to switch between Sign in and Open Dashboard.
+ *
+ * ON THE FRONTEND
+ *   The whole landing page: hero, how-it-works sections, brief preview, sign-in calls to action.
  */
 "use client";
 

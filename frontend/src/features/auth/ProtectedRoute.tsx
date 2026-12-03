@@ -2,6 +2,12 @@
  * WHAT THIS FILE IS FOR
  *   Client-side route guard for Dashboard pages (/dashboard and /sessions/[sessionId]).
  *   Redirects unauthenticated users to "/" while allowing NEXT_PUBLIC_AUTH_BYPASS=true in dev.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Wraps app/dashboard/page.tsx and app/sessions/[sessionId]/page.tsx; reads status from AuthContext.
+ *
+ * ON THE FRONTEND
+ *   'Checking your session…' while loading, then either the page or a redirect to the landing page.
  */
 "use client";
 

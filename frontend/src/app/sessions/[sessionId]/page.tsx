@@ -1,6 +1,7 @@
 /*
  * WHAT THIS FILE IS FOR
- *   Session route `/sessions/{id}`: the whole revision workflow for one job, on one page.
+ *   Session route `/sessions/{id}`: the whole revision workflow for one job, on one page. Wrapped in
+ *   ProtectedRoute (features/auth): requires Google sign-in unless NEXT_PUBLIC_AUTH_BYPASS=true.
  *
  * WHERE IT SITS IN THE WORKFLOW
  *   useAnalysisSession (lib/use-analysis-session.ts) streams GET /sessions/{id}/analyze (SSE) and loads state/elements;

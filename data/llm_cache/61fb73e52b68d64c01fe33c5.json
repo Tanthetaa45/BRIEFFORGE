@@ -1,0 +1,24 @@
+{
+ "model": "gemini-3.5-flash",
+ "answered_by": "gemini-3.5-flash-lite",
+ "system_sha": "ab9249ad9ac3",
+ "user": "REQUESTED CHANGES:\nC1 [weight/replace] pack count / capsules statement: 30 LIQUID-FILLED CAPSULES -> 45 LIQUID-FILLED CAPSULES\nC2 [copy/replace] front red banner text: Indoor & Outdoor Allergies -> Fast Relief for Indoor & Outdoor Allergies\nC3 [recipe/replace] Inactive ingredients: FD&C blue no. 1 -> titanium dioxide\nC4 [copy/replace] consumer line: 1-800-CLARITIN (1-800-252-7484) -> 1-800-555-0199\nC5 [barcode/leave_empty] barcode: - -> -\n\nCARTON TEXT (id (panel): text):\nE002 (region_top_centre): 0 41100 80798 7\nE003 (region_top_centre): Non-Drowsy*\nE004 (region_top_centre): Claritin®\nE005 (region_top_centre): Liquid Gels\nE006 (region_top_centre): 30 CAPSULES FOR 30 DAYS OF RELIEF\nE007 (region_top_left): Bayer\nE008 (region_top_right): Pat.: patents.livewell.bayer.com\nE009 (region_top_centre): Bayer, the Bayer Cross, Claritin and the Claritin Vista are registered trademarks of Bayer.\nE010 (region_top_right): © 2024 Bayer. Dist. by: Bayer HealthCare LLC\nE011 (region_top_right): Whippany, NJ 07981 92031297\nE012 (region_middle_right): Drug Facts\nE013 (region_middle_centre): Active ingredient (in each capsule) Purpose\nE014 (region_middle_centre): Loratadine 10 mg..................................................................Antihistamine\nE015 (region_middle_centre): Uses temporarily relieves these symptoms due to hay\nE016 (region_middle_right): fever or other upper respiratory allergies:\nE017 (region_middle_right): ■ runny nose ■ itchy, watery eyes\nE018 (region_middle_right): ■ sneezing ■ itching of the nose or throat\nE019 (region_middle_right): Warnings\nE020 (region_middle_centre): Do not use if you have ever had an allergic reaction to this\nE021 (region_middle_right): product or any of its ingredients.\nE022 (region_top_centre): Ask a doctor before use if you have liver or kidney disease.\nE023 (region_top_centre): Your doctor should determine if you need a different dose.\nE024 (region_top_centre): When using this product do not take more than directed.\nE025 (region_t",
+ "response": {
+  "proposals": [
+   {
+    "element_id": "E006",
+    "change_id": "C1",
+    "why": "The capsule count changed from 30 to 45, making this statement mentioning 30 capsules and 30 days incorrect.",
+    "proposed_new_value": "45 CAPSULES FOR 45 DAYS OF RELIEF",
+    "evidence": "30 CAPSULES FOR 30 DAYS OF RELIEF"
+   },
+   {
+    "element_id": "E052",
+    "change_id": "C1",
+    "why": "The capsule count changed from 30 to 45, making this statement mentioning 30 capsules incorrect.",
+    "proposed_new_value": "45 CAPSULES FOR 45 DAYS OF RELIEF",
+    "evidence": "30 CAPSULES FOR 30 DAYS OF RELIEF"
+   }
+  ]
+ }
+}

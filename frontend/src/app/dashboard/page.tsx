@@ -2,6 +2,13 @@
  * WHAT THIS FILE IS FOR
  *   Protected Dashboard route `/dashboard`: hosts the original UploadWorkspace inside AppShell.
  *   Replaces the root `/` upload screen without modifying UploadWorkspace itself.
+ *
+ * WHERE IT SITS IN THE WORKFLOW
+ *   Next.js App Router route; ProtectedRoute (features/auth) lets signed-in users (or AUTH_BYPASS) through,
+ *   then AppShell -> UploadWorkspace -> POST /sessions -> /sessions/{id}.
+ *
+ * ON THE FRONTEND
+ *   The upload screen: artwork PDF, email, optional content sheet, or the bundled sample.
  */
 import { ProtectedRoute } from "@/features/auth/ProtectedRoute";
 import { AppShell } from "@/components/layout/AppShell";

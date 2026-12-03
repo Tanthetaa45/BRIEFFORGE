@@ -1,0 +1,21 @@
+# WHAT THIS FILE IS FOR
+#   Keeps every checkout byte-identical on macOS, Linux and Windows: text files always use LF line
+#   endings (Git for Windows would otherwise convert them to CRLF), and binary inputs are never touched.
+#
+# WHERE IT SITS IN THE WORKFLOW
+#   git checkout / clone -> files on disk. Matters for data/eval/heldout/MANIFEST.sha256 (fingerprints of
+#   the frozen cases), the committed LLM cache and the sample inputs, which must match on every machine.
+#
+# ON THE FRONTEND
+#   Nothing.
+
+* text=auto eol=lf
+
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.xlsx  binary
+*.ico   binary
+*.woff  binary
+*.woff2 binary

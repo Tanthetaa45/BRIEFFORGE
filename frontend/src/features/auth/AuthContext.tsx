@@ -5,6 +5,10 @@
  *
  * WHERE IT SITS IN THE WORKFLOW
  *   Provided in app/layout.tsx; consumed by GoogleSignInButton, ProtectedRoute, LandingPage, and AppShell.
+ *
+ * ON THE FRONTEND
+ *   Nothing on its own; decides whether the user is signed in, which gates /dashboard and /sessions/{id}
+ *   and shows the account / Sign out controls.
  */
 "use client";
 
